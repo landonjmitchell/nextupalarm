@@ -126,6 +126,12 @@ h2.huge{font-size:84px;letter-spacing:-.02em;margin-bottom:8px}
   .cmp{font-size:15px}.cmp th,.cmp td{padding:11px 8px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#p-close{min-height:min(var(--vh),760px)}
+#p-close::before{background:linear-gradient(180deg,var(--g) 0,rgba(0,0,0,.18) 22%,rgba(0,0,0,.3) 70%,var(--g) 100%)}
+#p-close h2{text-shadow:0 2px 18px rgba(0,0,0,.55)}
+#p-close section{background:radial-gradient(ellipse 62% 42% at 50% 50%,rgba(8,10,14,.5),rgba(8,10,14,0) 100%)}
+#p-close .bgimg{object-position:center 40%}
+@media (max-width:760px){.slist li:nth-child(n+4){display:none}}
 *{box-sizing:border-box}
 #tour{color:#fff;font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
