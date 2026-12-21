@@ -38,7 +38,6 @@ section.plain{padding:84px 0}
 .lookup::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--g) 0,rgba(0,0,0,.26) 22%,rgba(0,0,0,.22) 60%,var(--g) 100%);pointer-events:none}
 .lookup .in{position:relative;z-index:2}
 .lookup h2{font-size:64px;text-shadow:0 2px 24px rgba(0,0,0,.5);margin:0}
-.lookup .tag{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:14px;z-index:2;font-size:12px;color:#cfcac4;background:rgba(0,0,0,.4);border-radius:99px;padding:3px 10px}
 .tgrid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px 24px}
 .tgrid li{display:grid;grid-template-rows:32px auto 1fr;justify-items:center;align-content:start;gap:8px;text-align:center}
 .tgrid li .ic{align-self:center}
@@ -269,8 +268,6 @@ html.np #barbox{left:calc(50% + 4px);width:calc(100% - 176px)}
 #fknob .halo{fill:#15181c;stroke:#fff;stroke-width:2}#fdot{transition:fill .4s}
 #fknob .fr{fill:none;stroke:#fff;stroke-width:2;opacity:0}#flat:focus-visible .fr{opacity:1}
 @media (max-width:820px){#flat .cseg{top:19px;height:6px;border-radius:3px}#flat .tick{top:15.5px;width:13px;height:13px;margin-left:-6.5px}#flat .tick svg{width:13px;height:13px}}
-#ftag{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);font:600 12.5px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;white-space:nowrap;color:#fff;background:rgba(0,0,0,.45);padding:5px 9px;border-radius:999px;opacity:0;transition:opacity .2s;font-style:normal;font-variant-numeric:tabular-nums}
-#flat.held #ftag,#flat.moving #ftag{opacity:1}
 #nojs{display:none}
 html:not(.js) #tour{height:auto;min-height:0}
 html:not(.js) #stage{position:relative;inset:auto;overflow:visible}

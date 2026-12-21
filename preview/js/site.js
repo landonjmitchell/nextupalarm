@@ -67,7 +67,7 @@ function slideTo(){if(!G||G.rt==null)return;
 let Fl=null,held=false;
 const segBounds=()=>CHS.map((c,k)=>{const f=j=>j/(N-1),a=k?(f(CHS[k-1][1].slice(-1)[0])+f(c[1][0]))/2:0,b=k<CHS.length-1?(f(c[1].slice(-1)[0])+f(CHS[k+1][1][0]))/2:1;return [a,b,c[2]]});
 function drawBar(){const box=$('barbox');
-  box.innerHTML=`<div id="flat" role="slider" tabindex="0" aria-label="Through the day" aria-valuemin="1" aria-valuemax="${N}">${segBounds().map(([a,b,c])=>`<i class="cseg" data-a="${a}" data-b="${b}" style="left:calc(${(a*100).toFixed(3)}% + ${a?3:0}px);width:calc(${((b-a)*100).toFixed(3)}% - ${(a?3:0)+(b<1?3:0)}px);--c:${c}"><i></i></i>`).join('')}${S.map((s,i)=>`<b class="tick" aria-hidden="true" style="left:${(i/(N-1)*100).toFixed(3)}%;--c:${CHS[chOf(i)][2]}"><svg viewBox="-7 -7 14 14"><circle class="cd" r="4.4"/></svg></b>`).join('')}<span id="fknob"><svg viewBox="-18 -18 36 36" aria-hidden="true"><circle class="fr" r="14.5"/><circle class="halo" r="10.5"/><circle id="fdot" r="6.2"/></svg><em id="ftag" aria-hidden="true"></em></span></div>`;
+  box.innerHTML=`<div id="flat" role="slider" tabindex="0" aria-label="Through the day" aria-valuemin="1" aria-valuemax="${N}">${segBounds().map(([a,b,c])=>`<i class="cseg" data-a="${a}" data-b="${b}" style="left:calc(${(a*100).toFixed(3)}% + ${a?3:0}px);width:calc(${((b-a)*100).toFixed(3)}% - ${(a?3:0)+(b<1?3:0)}px);--c:${c}"><i></i></i>`).join('')}${S.map((s,i)=>`<b class="tick" aria-hidden="true" style="left:${(i/(N-1)*100).toFixed(3)}%;--c:${CHS[chOf(i)][2]}"><svg viewBox="-7 -7 14 14"><circle class="cd" r="4.4"/></svg></b>`).join('')}<span id="fknob"><svg viewBox="-18 -18 36 36" aria-hidden="true"><circle class="fr" r="14.5"/><circle class="halo" r="10.5"/><circle id="fdot" r="6.2"/></svg></span></div>`;
   Fl=$('flat');flatAt(pos);markBar();
   const pOf=e=>{const r=Fl.getBoundingClientRect();return Math.max(0,Math.min(N-1,(e.clientX-r.left)/r.width*(N-1)))};
   Fl.addEventListener('pointerdown',e=>{held=true;Fl.classList.add('held');Fl.setPointerCapture(e.pointerId);halt();setPos(pOf(e));e.preventDefault()});
@@ -78,8 +78,7 @@ function drawBar(){const box=$('barbox');
 function flatAt(p){if(!Fl)return;const pf=p/(N-1);$('fknob').style.left=(pf*100).toFixed(3)+'%';
   Fl.querySelectorAll('.cseg').forEach(e=>{const a=+e.dataset.a,b=+e.dataset.b;e.firstChild.style.width=(Math.max(0,Math.min(1,(pf-a)/(b-a)))*100)+'%'});
   Fl.querySelectorAll('.tick').forEach((t,i)=>t.classList.toggle('past',i<=p+.02));
-  $('fdot').style.fill=CHS[chOf(Math.max(0,Math.min(N-1,Math.round(p))))][2];
-  $('ftag').textContent=clock(Math.round(tOf(Math.max(0,Math.min(N-1,p)))),true)[0]}
+  $('fdot').style.fill=CHS[chOf(Math.max(0,Math.min(N-1,Math.round(p))))][2];}
 function drawChaps(){const c=$('chaps'),sb=segBounds();
   c.innerHTML=CHS.map((h,j)=>`<button type="button" data-i="${h[1][0]}" aria-label="${h[0]}" style="left:${(sb[j][0]*100).toFixed(3)}%;width:${((sb[j][1]-sb[j][0])*100).toFixed(3)}%"><span class="lg">${h[0]}</span></button>`).join('');
   c.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)go(+b.dataset.i)})}
