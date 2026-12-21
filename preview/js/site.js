@@ -4,15 +4,15 @@
 const $=id=>document.getElementById(id);
 const STRIPS='tour/strips/',SCREENS='tour/screens/',UI='tour/ui/',REC='tour/rec/';
 const S=[['Meet Next Up',9*60+41],['Search',11*60+20],['Your shows',14*60+30],['Now Playing',19*60+40],['Set the alarm',21*60+30],
- ['Sleep',22*60+30],['Look Around',1440+75],['Wake up',1440+7*60+15],['Free',1440+7*60+40],['Download',1440+18*60+45]],N=S.length;
+ ['Sleep',22*60+30],['Look Around',1440+75],['Wake up',1440+7*60+15],['Download',1440+18*60+45]],N=S.length;
 const CHS=[['Next Up',[0],'#BED2AA'],['Podcasts',[1,2,3],'#F9A99B'],['Alarms',[4],'#C9D4F2'],['Sleep',[5],'#C9B5F4'],
- ['Look Around',[6],'#BED2AA'],['Wake Up',[7],'#FFD5A9'],['Download',[8,9],'#F9A99B']];
+ ['Look Around',[6],'#BED2AA'],['Wake Up',[7],'#FFD5A9'],['Download',[8],'#F9A99B']];
 const chOf=i=>CHS.findIndex(c=>c[1].includes(i));
 const SW=8442,SH=2622;
 const R3N=["l0115","tue-0941","tue-1030","tue-1120","tue-1230","tue-1430","tue-1530","tue-1630","tue-1730","tue-1830","tue-1905","tue-1920","tue-1940","tue-1955","tue-2015","tue-2045","tue-2130","tue-2200","tue-2230","tue-2250","wed-0015","wed-0215","wed-0315","wed-0415","wed-0515","wed-0600","wed-0620","wed-0640","wed-0650","wed-0700","wed-0715","wed-0740","wed-0745","wed-0830","wed-0930","wed-1030","wed-1130","wed-1230","wed-1330","wed-1630","wed-1730","wed-1815","wed-1845"];
 const tmin=n=>(n.startsWith('wed')?1440:0)+(+n.slice(4,6))*60+(+n.slice(6,8));
 const SKY7='l0115';
-const STRIP=['tue-0941','tue-1120','tue-1430','tue-1940','tue-2130','tue-2230',SKY7,'wed-0715','wed-0740','wed-1845'];
+const STRIP=['tue-0941','tue-1120','tue-1430','tue-1940','tue-2130','tue-2230',SKY7,'wed-0715','wed-1845'];
 const R3L=R3N.includes(SKY7)?R3N:R3N.concat([SKY7]),r3url=n=>`${STRIPS}${n}.webp`;
 const R3SKIP=new Set(['tue-1330','wed-1430','wed-1530']);
 const SUNRISE=['wed-0640','wed-0650','wed-0700','wed-0715'];
@@ -117,7 +117,7 @@ function geom(){
   const u=G.sw/PIC,rad=(36*k)+'px';
   ['turn','glimpse','tbar','scr'].forEach(id=>{const g=$(id).style;g.left=G.sx+'px';g.top=G.sy+'px';g.width=G.sw+'px';g.height=G.sh+'px';g.borderRadius=rad});
   $('scr').style.setProperty('--u',u+'px');
-  {const d=$('dl').style;d.setProperty('--u',u+'px');d.left=G.sx+'px';d.width=G.sw+'px';d.top=(G.sy+160*u)+'px'}
+  {const d=$('dl').style;d.setProperty('--u',u+'px');d.left=G.sx+'px';d.width=G.sw+'px';d.top=(G.sy+G.sh/2-135*u)+'px'}
   tbar();
   ['prev','next'].forEach(id=>$(id).style.top=(G.sy+G.sh/2-($(id).offsetHeight||96)/2)+'px');
   const bo=$('body').style;bo.left=(cx-PR[2]*k/2)+'px';bo.top=top+'px';bo.width=PR[2]*k+'px';bo.height=ph+'px';bo.borderRadius=(44*k)+'px';
@@ -164,9 +164,8 @@ const WD=[
  {h:'Drift off to<br>{cy}',l:'Fall asleep to a podcast, rain, white noise, or other comforting sounds. Set a timer, or play to the end of the episode.'},
  {h:'See the night sky<br>where you are.',l:'The sun, moon, stars, and seasons move as they do outside your window. Turn on Constellations to see their shapes.'},
  {h:'Wake up to<br>{cy}',l:'Choose a podcast or a classic alarm sound. When the alarm sound rings first, one tap starts your podcast.'},
- {h:'Always free to<br>{cy}',l:'Wake up to a podcast seven times for free. After that, a one-time purchase unlocks unlimited podcast wake-ups.'},
  {h:'Your new daily podcast player<br>is ready to download.',l:'Free on the App Store. No account, no subscription, no ads from Next Up, no data collected.'}];
-const TURNS=[1,2,5,7,8];
+const TURNS=[1,2,5,7];
 const headHTML=(i,w)=>WD[i].h.replace('{cy}',`<span class="cy${i===2?'':' tn'}">${w}</span>`);
 const R2=[[10,357,583,74],[10,436,583,74],[10,515,583,74],[10,592,583,74],[10,668,583,74],[10,748,583,74],[10,826,583,74],[10,902,583,74]];
 const R3={q:[12,198,579,70],l:[12,271,579,70],d:[12,343,579,70],f:[12,415,579,70],grid:[14,806,575,292,1]};
@@ -188,8 +187,6 @@ const SC=[
  {},
  {pic:'',w:'your morning podcast.',rest:'s8-playing.ui',pre:[[6030,{pic:'s8-playing.ui'}]],c0:10250,P:13800,cyc:[
    [0,{w:'a classic alarm sound.',pic:'s8-ringing.ui'}],[4600,{w:'a sound, then your podcast.',pic:'s8-alert'}],[9200,{w:'your morning podcast.',pic:'s8-playing.ui'}]]},
- {pic:'s9-a.ui',w:'listen to podcasts.',c0:3260,P:9600,cyc:[
-   [0,{w:'wake up to an alarm sound.',pic:'s9-b.ui'}],[3200,{w:'drift off to sleep sounds.',pic:'s9-c.ui'}],[6400,{w:'listen to podcasts.',pic:'s9-a.ui'}]]},
  {pic:'s10-home.ui',rec:'s10',after:'hold',dl:1}];
 const allTurns=i=>{const sc=SC[i];if(!sc.w)return [''];return [sc.w].concat((sc.cyc||[]).filter(e=>e[1].w).map(e=>e[1].w))};
 const picsOf=i=>{const sc=SC[i],s=new Set();if(sc.pic)s.add(sc.pic);(sc.pre||[]).concat(sc.cyc||[]).forEach(e=>{if(e[1].pic)s.add(e[1].pic)});return [...s]};
@@ -210,7 +207,6 @@ const AX=[
  ['Drift off to a bedtime story, white noise, your favorite podcast, the sound of rain, something boring, or a sleepy meditation.','On the phone: the Sleep tab at 10:30 PM, under the moon over Mt. Hood. A sleep timer plays each choice in turn: a podcast to the end of its episode, a sound until the 7:15 AM alarm, or a 30-minute timer.'],
  ['See the night sky where you are.','On the phone: Look Around at 1:15 AM, stars over Mt. Hood and the lake. Beside it, the constellation lines of Lyra and the Northern Cross, and now and then a shooting star, reflected in the lake.'],
  ['Wake up to your morning podcast, a classic alarm sound, or a sound, then your podcast.','On the phone: the sky brightens to sunrise over Mt. Hood. Then three ways the 7:15 AM alarm can go, one after another: it plays History Daily; or it rings with an alarm sound; or the iPhone’s alert shows a Next Up button that starts the podcast.'],
- ['Always free to listen to podcasts, wake up to an alarm sound, and drift off to sleep sounds.','On the phone: the home screen at 7:40 AM, the sun just over the ridge, adding one free part at a time: a podcast in the mini player, an alarm card, and White Noise on a one-hour timer.'],
  ['Your new daily podcast player is ready to download.','On the phone: the Next Up app icon and Apple’s Download on the App Store badge, over the home screen at 6:45 PM golden hour.']];
 const scr=$('scr'),lay=[...scr.querySelectorAll('img')],hlEl=scr.querySelector('.lit');
 let front=0,shownPic=null,vid=null,run=null;
@@ -266,9 +262,9 @@ function paint(){
 let pos=cur,arrivedAt=null,lastSettled=cur,gl=0,stT=0,wq=0,seq=0;
 const tOf=p=>{const a=Math.min(N-2,Math.floor(p)),b=a+1;return S[a][1]+(S[b][1]-S[a][1])*(p-a)};
 function setPos(p){pos=Math.max(0,Math.min(N-1,p));render()}
-const GL=['s1-home.ui','s2-search','s3-library','s4-now-playing.ui','s5-editor','s6-a','','','s9-a.ui','s10-home.ui'].map(n=>n?picURL(n):'');GL[6]=UI+'s7-buttons.webp';
+const GL=['s1-home.ui','s2-search','s3-library','s4-now-playing.ui','s5-editor','s6-a','','','s10-home.ui'].map(n=>n?picURL(n):'');GL[6]=UI+'s7-buttons.webp';
 let glLive=-1,glT=0;
-const TB=['moss-nu','coral-pod','coral-pod','coral-nu4','moon-nu','lav-sleep','','','coral-nu','coral-nu'],TBV=[...new Set(TB.filter(Boolean))];
+const TB=['moss-nu','coral-pod','coral-pod','coral-nu4','moon-nu','lav-sleep','','','coral-nu'],TBV=[...new Set(TB.filter(Boolean))];
 function tbar(){if(!G)return;const box=$('tbar');
   if(!box.children.length)box.innerHTML=`<img class="veil" src="${UI}tb-veil.webp" alt=""><div class="tbi">`+TBV.map(v=>`<img data-v="${v}" src="${UI}tb-${v}.webp" alt="">`).join('')+'</div>';
   const a=Math.max(0,Math.min(N-2,Math.floor(pos))),f=Math.max(0,Math.min(1,pos-a)),w={};if(glLive>=0)box.classList.add('live');
@@ -401,7 +397,7 @@ addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.
 addEventListener('resize',geom);
 {let rq=0;const again=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;geom()})};const ro=new ResizeObserver(again);
   ['top','chaps','barbox','stage'].forEach(id=>ro.observe($(id)));if(document.fonts)document.fonts.ready.then(again);$('top').querySelector('img').addEventListener('load',again)}
-const DWELL=[4500,21800,13200,5000,5000,17000,13600,18300,9900,6000],GAP=1400;
+const DWELL=[4500,21800,13200,5000,5000,17000,13600,18300,6000],GAP=1400;
 let playing=false,pT=0,pAnim=null;
 const showLen=()=>{let ms=0;for(let i=1;i<N;i++)ms+=GAP+DWELL[i]*(gentle?1.5:1);const t=Math.round(ms/5000)*5;return t<90?t+' s':Math.floor(t/60)+' min'+(t%60?' '+t%60+' s':'')};
 function placePlay(){const bb=$('barbox'),de=document.documentElement,o=$('stage').getBoundingClientRect();de.classList.remove('np');let r=bb.getBoundingClientRect();if(!r.width)return;
