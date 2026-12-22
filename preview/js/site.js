@@ -49,7 +49,8 @@ function s8go(){const my=seq,t0=performance.now()+80;s8m=['wed-0640','',0];if(qu
     if(e>=5000||quiet()){s8m=['wed-0715','',0];slideTo();return}
     const g=S8SEG.find(x=>e<x[1])||S8SEG[0];s8m=[g[2],g[3],Math.max(0,(e-g[0])/(g[1]-g[0]))];slideTo();requestAnimationFrame(step)};
   requestAnimationFrame(step)}
-const MID=6,Xof=p=>-G.rt+2*G.rt*p/(N-1),pOfX=x=>(x+G.rt)*(N-1)/(2*G.rt);
+const SPOS=[0,1,2,3,4,5,6,7,9],SPAN=SPOS[N-1],sAt=p=>{const a=Math.max(0,Math.min(N-2,Math.floor(p)));return SPOS[a]+(SPOS[a+1]-SPOS[a])*(p-a)};
+const MID=6,Xof=p=>-G.rt+2*G.rt*sAt(p)/SPAN,pOfX=x=>{const s=(x+G.rt)*SPAN/(2*G.rt);let i=0;while(i<N-2&&s>SPOS[i+1])i++;return i+(s-SPOS[i])/(SPOS[i+1]-SPOS[i])};
 function bmix(a,b,f,ease){const key=a+'|'+b+'|'+f.toFixed(3)+'|'+ease;if(key===mixK)return;mixK=key;
   $('still').querySelectorAll('i').forEach(el=>{const t=el.dataset.t,s=el.style,on=t===a||(t===b&&f>0);
     s.transition=ease?(on?'opacity .9s ease':'opacity 0s linear .9s,visibility 0s linear .9s'):'none';s.visibility=on?'visible':'hidden';
@@ -111,7 +112,7 @@ function geom(){
     $('band').classList.toggle('shaded',lm==='track');$('band').classList.toggle('edged',lm==='track');
     b.left=inset+'px';b.right=inset+'px';
     G.rp=Math.max(0,lm==='track'?(W-2*inset)*.38-G.sw/2-6:W/2-G.pw/2-70);
-    G.rt=402*(N-1)/2*sc;G.off=Xof(MID);
+    G.rt=402*SPAN/2*sc;G.off=Xof(MID);
     $('still').querySelectorAll('i').forEach(el=>{const s=el.style;s.left=(W/2-bw/2-inset+G.off)+'px';s.width=bw+'px';s.top='0';s.height=SH*sc+'px'});
     G.seg=G.rt>0?2*G.rt/(N-1):W*.5;G.sgn=G.rp>=G.rt*.5?1:-1}
   const u=G.sw/PIC,rad=(36*k)+'px';
