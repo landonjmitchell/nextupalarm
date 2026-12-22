@@ -171,7 +171,7 @@ const headHTML=(i,w)=>WD[i].h.replace('{cy}',`<span class="cy${i===2?'':' tn'}">
 const R2=[[10,357,583,74],[10,436,583,74],[10,515,583,74],[10,592,583,74],[10,668,583,74],[10,748,583,74],[10,826,583,74],[10,902,583,74]];
 const R3={q:[12,198,579,70],l:[12,271,579,70],d:[12,343,579,70],f:[12,415,579,70],grid:[14,806,575,292,1]};
 const SC=[
- {pic:'s1-home.ui',rec:'s1',after:'hold'},
+ {pic:'s1-home.ui'},
  {pic:'s2-search',w:'good news.',hl:R2[1],lead:1,c0:1980,P:21110,cyc:[
    [0,{w:'sports updates.',hl:R2[2]}],[1900,{w:'cozy mysteries.',hl:R2[3]}],[3800,{w:'standup comedy.',hl:R2[4]}],[5700,{w:'affirmations.',hl:R2[5]}],
    [7600,{w:'Spanish lessons.',hl:R2[6]}],[9500,{w:'campfire stories.',hl:R2[7]}],[11400,{w:'science.',hl:R2[0]}],
