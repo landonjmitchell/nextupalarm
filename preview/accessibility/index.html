@@ -12,49 +12,18 @@
 <link rel="icon" href="/preview/favicon.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/preview/apple-touch-icon.png">
 <link rel="stylesheet" href="/preview/css/site.css?v=09fda3f2">
-<style>
-/* The accessibility page (Landon, Dec 22 2026 9:22 AM: "Let's add an accessibility page"). Words only, in the home page's look.
-   Every size is in rem, so the page follows the reader's own text size. */
-.a11y{font-size:1.0625rem}
-.a11y .in{max-width:47.5rem}
-.a11y .top{padding-top:max(20px,env(safe-area-inset-top,0px))}
-.a11y .top a{display:inline-flex;gap:12px;align-items:center;min-height:44px;color:var(--t);text-decoration:none;font:600 1.25rem/1.2 var(--np)}
-.a11y .top a:hover{text-decoration:underline;text-underline-offset:4px}
-.a11y .top img{width:36px;height:36px;border-radius:22.4%;display:block}
-.a11y main{padding:3rem 0 4.5rem}
-.a11y h1{font:600 clamp(2.25rem,6vw,3rem)/1.1 var(--np);letter-spacing:-.01em;margin:0 0 .75rem}
-.a11y .lead{font-size:1.25rem;line-height:1.5;color:var(--t2);margin:0}
-.a11y h2{font-size:1.75rem;margin:3.25rem 0 .5rem}
-.a11y h2+p{color:var(--t2);margin:0 0 .75rem}
-.a11y dl{margin:0}
-.a11y dl>div{display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr);gap:.25rem 2rem;padding:1rem 0;border-top:1px solid var(--l)}
-.a11y dl>div:last-child{border-bottom:1px solid var(--l)}
-.a11y dt{font-weight:600}.a11y dd{margin:0;color:var(--t2)}.a11y dd b{color:var(--t);font-weight:600}
-.a11y main ul{margin:0;padding-left:1.25rem;color:var(--t2);display:grid;gap:.5rem}
-.a11y main p,.a11y dd,.a11y li{text-wrap:pretty}.a11y main .mail+p{color:var(--t2)}
-.a11y main p a{color:var(--t);text-underline-offset:3px}
-.a11y .mail{margin:1.5rem 0}
-.a11y .mail a{display:inline-block;background:#fff;color:#0d0f12;font-weight:600;text-decoration:none;padding:.75rem 1.375rem;border-radius:99px}
-.a11y .mail a:hover{background:#e3e6ea}
-.a11y .date{color:var(--t2);font-size:.9375rem;margin:2.5rem 0 0}
-.a11y footer{font-size:.875rem;padding-top:1.75rem}
-.a11y .flinks{display:flex;flex-wrap:wrap;gap:0 1.75rem;margin-bottom:1rem;font-size:1rem}
-.a11y .flinks a{display:inline-block;padding:.5rem 0}
-.a11y .flinks [aria-current]{color:var(--t)}
-.a11y .tm{color:var(--t2)}
-@media(max-width:38em){.a11y dl>div{grid-template-columns:minmax(0,1fr)}}
-</style>
+<link rel="stylesheet" href="/preview/css/words.css?v=51666e9b">
 </head>
-<body class="a11y">
+<body class="pg">
 <a class="skip" href="#main">Skip to the page</a>
-<header class="top"><div class="in"><a href="/preview/"><img src="/preview/tour/ui/icon.webp" alt="" width="36" height="36">Next Up</a></div></header>
-<main id="main" tabindex="-1"><div class="in">
-<h1>Accessibility</h1>
-<p class="lead">We want everyone to be able to use Next Up. We do our best to make that true, in the app and on this website, and we keep working on it.</p>
+<header class="pgtop"><div class="in"><a href="/preview/"><img src="/preview/tour/ui/icon.webp" alt="" width="36" height="36">Next Up</a></div></header>
+<main id="main" tabindex="-1">
+<div class="in hd"><h1>Accessibility</h1>
+<p class="lead">We want everyone to be able to use Next Up. We do our best to make that true, in the app and on this website, and we keep working on it.</p></div>
 
-<h2>In the app</h2>
-<p>Next Up works with many of the accessibility settings on your iPhone.</p>
-<dl>
+<section class="ch"><div class="in g"><header><h2>In the app</h2><p class="sub">Next Up works with many of the accessibility settings on your iPhone.</p></header>
+<div class="body">
+<dl class="pairs">
 <div><dt>VoiceOver</dt><dd>Buttons and controls say what they are and what they do. A double-tap works on Slide to Stop, so you don’t need to slide.</dd></div>
 <div><dt>Voice Control and Switch Control</dt><dd>Use Next Up by voice or with a switch. You can stop an alarm this way too.</dd></div>
 <div><dt>Larger Text</dt><dd>Words grow with the text size you choose, and screens rearrange to make room.</dd></div>
@@ -63,29 +32,35 @@
 <div><dt>Reduce Motion</dt><dd>Screens fade instead of sliding, and the sky stops drifting. To keep the sky still, go to <b>Explore</b> › <b>Look and Feel</b> › <b>Sky Motion</b>.</dd></div>
 <div><dt>Transcripts</dt><dd>When a show includes a transcript, you can read it on the player.</dd></div>
 </dl>
+</div></div></section>
 
-<h2>On this website</h2>
-<p>Our goal is to meet the Web Content Accessibility Guidelines (WCAG) 2.2, level AA.</p>
-<dl>
+<section class="ch"><div class="in g"><header><h2>On this website</h2><p class="sub">Our goal is to meet the Web Content Accessibility Guidelines (WCAG) 2.2, level&nbsp;AA.</p></header>
+<div class="body">
+<dl class="pairs">
 <div><dt>Your way around</dt><dd>Use a keyboard, a screen reader, touch, or a mouse. You never have to swipe or drag.</dd></div>
 <div><dt>Motion</dt><dd>The home page follows your Reduce Motion setting. A button there pauses anything that moves.</dd></div>
 <div><dt>Text size</dt><dd>You can zoom in to 400% without scrolling sideways.</dd></div>
 </dl>
+</div></div></section>
 
-<h2>What isn’t there yet</h2>
+<section class="ch"><div class="in g"><header><h2>What isn’t there yet</h2></header>
+<div class="body">
 <ul>
 <li>Transcripts come from each show, so many episodes don’t have one.</li>
 <li>Transcripts don’t follow along with the audio.</li>
 </ul>
+</div></div></section>
 
-<h2 id="tell-us">Tell us what to fix</h2>
+<section class="ch" id="tell-us"><div class="in g"><header><h2>Tell us what to fix</h2></header>
+<div class="body">
 <p>We do our best, but we can’t promise that every part works well for every person and every setting. If something gets in your way, or you have an idea to make Next Up easier to use, please tell us.</p>
 <p class="mail"><a href="mailto:support@nextup.fm?subject=Accessibility">Email us about accessibility</a></p>
 <p>Or write to <a href="mailto:support@nextup.fm?subject=Accessibility">support@nextup.fm</a>. It helps to say what you were trying to do, and which settings you use, such as VoiceOver or Larger Text.</p>
 <p class="date">Last updated <time datetime="2026-12-22">December 22, 2026</time></p>
-</div></main>
+</div></div></section>
+</main>
 <footer><div class="in">
-<ul class="flinks"><li><a href="/preview/">Home</a></li><li><a href="/preview/support/">Support</a></li><li><a href="/preview/accessibility/" aria-current="page">Accessibility</a></li><li><a href="/privacy-policy/">Privacy Policy</a></li></ul>
+<nav aria-label="Next Up’s pages"><ul class="flinks"><li><a href="/preview/">Home</a></li><li><a href="/preview/faq/">Common questions</a></li><li><a href="/preview/support/">Support</a></li><li><a href="/preview/accessibility/" aria-current="page">Accessibility</a></li><li><a href="/preview/privacy-policy/">Privacy Policy</a></li></ul></nav>
 <span class="tm">© Landon J. Mitchell. Podcasts belong to their creators. Apple, the Apple logo, and iPhone are trademarks of Apple Inc., registered in the U.S. and other countries and regions. App Store and Apple Podcasts are service marks of Apple Inc., registered in the U.S. and other countries and regions.</span>
 </div></footer>
 </body>
