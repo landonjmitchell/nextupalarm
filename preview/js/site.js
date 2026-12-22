@@ -446,20 +446,23 @@ if(!gentle&&'IntersectionObserver' in window){let nudged=false;const io=new Inte
 })();
 (()=>{
 'use strict';
-const RM=matchMedia('(prefers-reduced-motion: reduce)');
-const isStill=()=>!!(window.nuStill&&window.nuStill());
-document.querySelectorAll('.lookup').forEach(sec=>{
-  const f=[...sec.querySelectorAll('.vid img')],b=sec.querySelector('.pmo');if(f.length<2)return;
-  let seen=false,tm=0;
-  const label=()=>{if(!b)return;const s=isStill();b.setAttribute('aria-pressed',String(s));b.setAttribute('aria-label',s?'Resume motion':'Pause motion');b.querySelector('span').textContent=s?'Motion paused':'Pause motion'};
-  if(b){if(window.nuSetStill)b.addEventListener('click',()=>window.nuSetStill(!isStill()));else b.hidden=true}
-  const run=()=>!isStill()&&!RM.matches&&!document.hidden&&seen;
-  const step=()=>{clearTimeout(tm);if(!run())return;const i=f.findIndex(x=>x.classList.contains('on')),j=(i+1)%f.length,n=f[j];
-    if(!n.complete||!n.naturalWidth){tm=setTimeout(step,500);return}
-    f[i].classList.remove('on');n.classList.add('on');tm=setTimeout(step,j===f.length-1?6000:3400)};
-  const kick=()=>{clearTimeout(tm);if(run())tm=setTimeout(step,3400)};
-  document.addEventListener('nu:still',()=>{label();kick()});
-  document.addEventListener('visibilitychange',kick);
-  new IntersectionObserver(es=>{seen=es[0].isIntersecting;if(seen)f.forEach(x=>{if(x.dataset.srcset){x.srcset=x.dataset.srcset;x.src=x.dataset.src;delete x.dataset.srcset}});kick()},{threshold:.1}).observe(sec);
-  label()});
+const EACH=6000,RM=matchMedia('(prefers-reduced-motion: reduce)');
+let still=RM.matches||!!(window.nuStill&&window.nuStill());
+const all=[...document.querySelectorAll('.turn')].map(sec=>{
+  const li=[...sec.querySelectorAll('.sets li')],[pause,prev,next]=sec.querySelectorAll('.ar button'),n=Math.ceil(li.length/3);
+  let at=0,tm=0,seen=false,held=false;
+  const show=i=>{at=(i+n)%n;li.forEach(x=>x.classList.toggle('on',+x.dataset.n===at))};
+  const run=()=>{clearTimeout(tm);if(!still&&seen&&!held&&!document.hidden)tm=setTimeout(()=>{show(at+1);run()},EACH)};
+  const mark=()=>{pause.classList.toggle('off',still);pause.setAttribute('aria-label',still?'Play the shows':'Pause the shows');run()};
+  pause.addEventListener('click',()=>set(!still));
+  prev.addEventListener('click',()=>{show(at-1);run()});
+  next.addEventListener('click',()=>{show(at+1);run()});
+  sec.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){held=true;run()}});
+  sec.addEventListener('pointerleave',()=>{held=false;run()});
+  sec.addEventListener('focusin',()=>{if(!still&&sec.querySelector(':focus-visible'))set(true)});
+  document.addEventListener('visibilitychange',run);
+  new IntersectionObserver(es=>{seen=es[es.length-1].isIntersecting;run()},{threshold:.6}).observe(sec);
+  mark();return mark});
+function set(v){still=v;all.forEach(f=>f())}
+document.addEventListener('nu:still',e=>set(!!e.detail||RM.matches));
 })();
