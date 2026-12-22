@@ -148,7 +148,7 @@ function flow(){if(!G)return;const wh=$('wh');
     const want=(wh.innerHTML.match(/<br/gi)||[]).length+1,n=()=>Math.round(wh.offsetHeight/(parseFloat(getComputedStyle(wh).lineHeight)||base*1.1));
     let f=f0;while(f>base*.8&&n()>want){f--;wh.style.fontSize=f+'px'}if(TURNS.includes(si))fitFs[fk]=f}}
 let measK='',measR=null;
-function measure(w,hs,ls){const k=`${w}|${hs}|${ls}`;if(k===measK)return measR;const mh=$('mh'),ml=$('ml');
+function measure(w,hs,ls){const mh=$('mh'),ml=$('ml'),cs=getComputedStyle(mh),k=`${w}|${hs}|${ls}|${cs.letterSpacing}|${cs.wordSpacing}|${cs.lineHeight}`;if(k===measK)return measR;
   mh.style.cssText=`width:${w}px;font-size:${hs}px;text-align:center;margin:0;font-weight:600;line-height:1.12;letter-spacing:-.01em;text-wrap:balance`;
   ml.style.cssText=`width:${w}px;font-size:${ls}px;text-align:center;margin:0;line-height:1.42;text-wrap:balance`;
   let a=0,b=0;WD.forEach((d,i)=>{allTurns(i).forEach(t=>{mh.innerHTML=headHTML(i,t);a=Math.max(a,mh.offsetHeight)});ml.textContent=d.l;b=Math.max(b,ml.offsetHeight)});
