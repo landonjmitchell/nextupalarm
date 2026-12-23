@@ -163,7 +163,7 @@ const WD=[
  {h:'Control what’s playing,<br>see what’s next.',l:'Change the speed, skip ahead, set a sleep timer, and choose what plays next.'},
  {h:'Set an alarm<br>that plays a podcast.',l:'Pick a show, pick a time, and repeat on the days new episodes come out. The newest ones download while you sleep.'},
  {h:'Drift off to<br>{cy}',l:'Fall asleep to a podcast, rain, white noise, or other comforting sounds. Set a timer, or play to the end of the episode.'},
- {h:'See the night sky<br>where you are.',l:'The sun, moon, stars, and seasons move as they do outside your window. Turn on Constellations to see their shapes.'},
+ {h:'See the night sky<br>where you are.',l:'The sun, moon, and stars move as they do outside your window. Turn on Constellations to see their shapes.'},
  {h:'Wake up to<br>{cy}',l:'Choose a podcast or a classic alarm sound. When the alarm sound rings first, one tap starts your podcast.'},
  {h:'Your new daily podcast player<br>is ready to download.',l:'Free on the App Store. No account, no subscription, no ads from Next Up, no data collected.'}];
 const TURNS=[1,2,5,7];
