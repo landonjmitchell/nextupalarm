@@ -158,7 +158,7 @@ function shades(){[['sh1','wh'],['sh2','wl']].forEach(([s,w])=>{const e=$(w),sh=
   sh.left=(r.left-o.left-ox-r.width*.35)+'px';sh.top=(r.top-o.top-r.height*.6)+'px';sh.width=(r.width*1.7)+'px';sh.height=(r.height*2.2)+'px';sh.opacity=1})}
 const WD=[
  {h:'Meet Next Up,<br><span class="h2">your new daily podcast player.</span>',l:'A podcast player with a built-in alarm clock, sleep timer, and white noise, under a sky that follows your day.'},
- {h:'Find your daily dose of<br>{cy}',l:'Search podcasts by name or topic, or import your shows from Apple Podcasts and other podcast apps.'},
+ {h:'Find your daily dose of<br>{cy}',l:'Search shows, episodes, and topics, or import your shows from Apple Podcasts and other podcast apps.'},
  {h:'{cy}',l:'Get new episodes as they come out, download them, and save your favorites.'},
  {h:'Control what’s playing,<br>see what’s next.',l:'Change the speed, skip ahead, set a sleep timer, and choose what plays next.'},
  {h:'Set an alarm<br>that plays a podcast.',l:'Pick a show, pick a time, and repeat on the days new episodes come out. The newest ones download while you sleep.'},
