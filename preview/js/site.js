@@ -172,22 +172,22 @@ const R2=[[10,357,583,74],[10,436,583,74],[10,515,583,74],[10,592,583,74],[10,66
 const R3={q:[12,198,579,70],l:[12,271,579,70],d:[12,343,579,70],f:[12,415,579,70],grid:[14,806,575,292,1]};
 const SC=[
  {pic:'s1-home.ui'},
- {pic:'s2-search',w:'good news.',hl:R2[1],lead:1,c0:1980,P:21110,cyc:[
-   [0,{w:'sports updates.',hl:R2[2]}],[1900,{w:'cozy mysteries.',hl:R2[3]}],[3800,{w:'standup comedy.',hl:R2[4]}],[5700,{w:'affirmations.',hl:R2[5]}],
-   [7600,{w:'Spanish lessons.',hl:R2[6]}],[9500,{w:'campfire stories.',hl:R2[7]}],[11400,{w:'science.',hl:R2[0]}],
-   [14120,{pic:'s2-results',hl:null}],[18620,{pic:'s2-search',hl:R2[0]}],[19130,{w:'good news.',hl:R2[1]}]]},
- {pic:'s3-library',w:'<span class="tn">Subscribe</span> to<br>the shows you love.',hl:R3.grid,c0:2610,P:13050,cyc:[
-   [0,{w:'Line up what plays next<br>in your <span class="tn">Queue</span>.',hl:R3.q}],[2610,{w:'See <span class="tn">what’s new</span><br>from every show.',hl:R3.l}],
-   [5220,{w:'<span class="tn">Download</span> episodes<br>to play offline.',hl:R3.d}],[7830,{w:'Save your<br><span class="tn">favorite</span> episodes.',hl:R3.f}],
-   [10440,{w:'<span class="tn">Subscribe</span> to<br>the shows you love.',hl:R3.grid}]]},
+ {pic:'s2-search',w:'good news.',hl:R2[1],lead:1,c0:1800,P:19510,cyc:[
+   [0,{w:'sports updates.',hl:R2[2]}],[1700,{w:'cozy mysteries.',hl:R2[3]}],[3400,{w:'standup comedy.',hl:R2[4]}],[5100,{w:'affirmations.',hl:R2[5]}],
+   [6800,{w:'Spanish lessons.',hl:R2[6]}],[8500,{w:'campfire stories.',hl:R2[7]}],[10200,{w:'science.',hl:R2[0]}],
+   [12700,{pic:'s2-results',hl:null}],[17200,{pic:'s2-search',hl:R2[0]}],[17710,{w:'good news.',hl:R2[1]}]]},
+ {pic:'s3-library',w:'<span class="tn">Subscribe</span> to<br>the shows you love.',hl:R3.grid,c0:2500,P:12500,cyc:[
+   [0,{w:'Line up what plays next<br>in your <span class="tn">Queue</span>.',hl:R3.q}],[2500,{w:'See <span class="tn">what’s new</span><br>from every show.',hl:R3.l}],
+   [5000,{w:'<span class="tn">Download</span> episodes<br>to play offline.',hl:R3.d}],[7500,{w:'Save your<br><span class="tn">favorite</span> episodes.',hl:R3.f}],
+   [10000,{w:'<span class="tn">Subscribe</span> to<br>the shows you love.',hl:R3.grid}]]},
  {pic:'s4-now-playing.ui'},
  {pic:'s5-editor'},
- {pic:'s6-a',rec:'s6',after:'turn',w:'a bedtime story.',c0:2805,P:16830,cyc:[
-   [0,{w:'white noise.',pic:'s6-b'}],[2805,{w:'your favorite podcast.',pic:'s6-f'}],[5610,{w:'the sound of rain.',pic:'s6-d'}],
-   [8415,{w:'something boring.',pic:'s6-c'}],[11220,{w:'a sleepy meditation.',pic:'s6-e'}],[14025,{w:'a bedtime story.',pic:'s6-a'}]]},
+ {pic:'s6-a',rec:'s6',after:'turn',w:'a bedtime story.',c0:2700,P:15950,cyc:[
+   [0,{w:'white noise.',pic:'s6-b'}],[2650,{w:'your favorite podcast.',pic:'s6-f'}],[5300,{w:'the sound of rain.',pic:'s6-d'}],
+   [7950,{w:'something boring.',pic:'s6-c'}],[10600,{w:'a sleepy meditation.',pic:'s6-e'}],[13250,{w:'a bedtime story.',pic:'s6-a'}]]},
  {},
- {pic:'',w:'your morning podcast.',rest:'s8-playing.ui',pre:[[6030,{pic:'s8-playing.ui'}]],c0:10250,P:13800,cyc:[
-   [0,{w:'a classic alarm sound.',pic:'s8-ringing.ui'}],[4600,{w:'a sound, then your podcast.',pic:'s8-alert'}],[9200,{w:'your morning podcast.',pic:'s8-playing.ui'}]]},
+ {pic:'',w:'your morning podcast.',rest:'s8-playing.ui',pre:[[6030,{pic:'s8-playing.ui'}]],c0:9650,P:12600,cyc:[
+   [0,{w:'a classic alarm sound.',pic:'s8-ringing.ui'}],[4200,{w:'a sound, then your podcast.',pic:'s8-alert'}],[8400,{w:'your morning podcast.',pic:'s8-playing.ui'}]]},
  {pic:'s9-home.ui',bar:1,dl:1}];
 const allTurns=i=>{const sc=SC[i];if(!sc.w)return [''];return [sc.w].concat((sc.cyc||[]).filter(e=>e[1].w).map(e=>e[1].w))};
 const picsOf=i=>{const sc=SC[i],s=new Set();if(sc.pic)s.add(sc.pic);(sc.pre||[]).concat(sc.cyc||[]).forEach(e=>{if(e[1].pic)s.add(e[1].pic)});return [...s]};
@@ -348,7 +348,7 @@ function starMirror(x,host,dpr){const st=starNow;if(!st)return;const f=(performa
   x.save();x.strokeStyle=g;x.lineWidth=2*dpr;x.lineCap='round';x.shadowColor=`rgba(220,232,255,${(.4*op).toFixed(3)})`;x.shadowBlur=5*dpr;
   x.beginPath();x.moveTo(X(tx),Y(ty));x.lineTo(X(hx),Y(hy));x.stroke();x.restore()}
 addEventListener('resize',()=>{ripMaskKey=''});
-function arrive(i){arrivedAt=i;lastSettled=i;seq++;runStart(i);if(i===7)s8go();
+function arrive(i){arrivedAt=i;lastSettled=i;seq++;runStart(i);playRest(i);if(i===7)s8go();
   if(i===6){const t=$('turn'),g=$('glimpse');t.style.transition='none';g.classList.remove('live');turnGo();glLive=6;glimpse();
     void t.offsetWidth;requestAnimationFrame(()=>{t.style.transition='';if(arrivedAt===6)g.classList.add('live')})}
   clearTimeout(glT);
@@ -397,9 +397,9 @@ addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.
 addEventListener('resize',geom);
 {let rq=0;const again=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;geom()})};const ro=new ResizeObserver(again);
   ['top','chaps','barbox','stage'].forEach(id=>ro.observe($(id)));if(document.fonts)document.fonts.ready.then(again);$('top').querySelector('img').addEventListener('load',again)}
-const DWELL=[4500,21800,13200,5000,5000,17000,13600,18300,6000],GAP=1400;
+const DWELL=[4500,17500,12350,5000,5000,15800,13600,17450,5000],TRAVEL=890,dwell=i=>DWELL[i]*(gentle?1.5:1),travel=()=>gentle?0:TRAVEL;
 let playing=false,pT=0,pAnim=null;
-const showLen=()=>{let ms=0;for(let i=1;i<N;i++)ms+=GAP+DWELL[i]*(gentle?1.5:1);const t=Math.round(ms/5000)*5;return t<90?t+' s':Math.floor(t/60)+' min'+(t%60?' '+t%60+' s':'')};
+const showLen=()=>{let ms=0;for(let i=1;i<N;i++)ms+=travel()+dwell(i);const t=Math.round(ms/5000)*5;return t<90?t+' s':Math.floor(t/60)+' min'+(t%60?' '+t%60+' s':'')};
 function placePlay(){const bb=$('barbox'),de=document.documentElement,o=$('stage').getBoundingClientRect();de.classList.remove('np');let r=bb.getBoundingClientRect();if(!r.width)return;
   if(r.left-o.left<72){de.classList.add('np');r=bb.getBoundingClientRect()}const b=$('play'),L=$('plen'),bx=Math.max(8,r.left-o.left-64),by=r.top-o.top+r.height/2-20;
   b.style.left=bx+'px';b.style.top=by+'px';L.textContent=showLen();
@@ -414,8 +414,9 @@ function ring(ms){if(pAnim)pAnim.cancel();pAnim=$('pring').animate([{strokeDasho
 function ringOff(){if(pAnim){pAnim.cancel();pAnim=null}}
 const atStop=()=>Math.round(pos);
 function playNext(){if(!playing)return;const i=atStop();if(i>=N-1){playing=false;ringOff();setPlay('again');return}
-  go(i+1);const wait=GAP+DWELL[i+1]*(gentle?1.5:1);ring(wait);pT=setTimeout(playNext,wait)}
-function startPlay(){playing=true;setPlay('pause');hinted=true;if(atStop()>=N-1){go(0);const w=GAP+DWELL[0];ring(w);pT=setTimeout(playNext,w)}else playNext()}
+  ring(travel()+dwell(i+1));go(i+1)}
+function playRest(i){if(!playing)return;clearTimeout(pT);pT=setTimeout(playNext,dwell(i))}
+function startPlay(){playing=true;setPlay('pause');hinted=true;if(atStop()>=N-1){ring(1500+dwell(0));go(0)}else playNext()}
 function stopPlay(){if(!playing)return;playing=false;clearTimeout(pT);ringOff();setPlay('play')}
 $('play').addEventListener('click',e=>{e.stopPropagation();if(!playing&&still)setStill(false);playing?stopPlay():startPlay()});
 function motion(){if(quiet()){stopPlay();runHold();ripStop();clearTimeout(starT);clearTimeout(hushT);phBack();document.body.classList.remove('hush','hush1','hush2')}
