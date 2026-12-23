@@ -172,10 +172,9 @@ const R2=[[10,357,583,74],[10,436,583,74],[10,515,583,74],[10,592,583,74],[10,66
 const R3={q:[12,198,579,70],l:[12,271,579,70],d:[12,343,579,70],f:[12,415,579,70],grid:[14,806,575,292,1]};
 const SC=[
  {pic:'s1-home.ui'},
- {pic:'s2-search',w:'good news.',hl:R2[1],lead:1,c0:1800,P:19510,cyc:[
-   [0,{w:'sports updates.',hl:R2[2]}],[1700,{w:'cozy mysteries.',hl:R2[3]}],[3400,{w:'standup comedy.',hl:R2[4]}],[5100,{w:'affirmations.',hl:R2[5]}],
-   [6800,{w:'Spanish lessons.',hl:R2[6]}],[8500,{w:'campfire stories.',hl:R2[7]}],[10200,{w:'science.',hl:R2[0]}],
-   [12700,{pic:'s2-results',hl:null}],[17200,{pic:'s2-search',hl:R2[0]}],[17710,{w:'good news.',hl:R2[1]}]]},
+ {pic:'s2-search',w:'good news.',hl:R2[1],lead:1,c0:1800,P:14710,cyc:[
+   [0,{w:'cozy mysteries.',hl:R2[3]}],[1800,{w:'standup comedy.',hl:R2[4]}],[3600,{w:'Spanish lessons.',hl:R2[6]}],[5400,{w:'science.',hl:R2[0]}],
+   [7900,{pic:'s2-results',hl:null}],[12400,{pic:'s2-search',hl:R2[0]}],[12910,{w:'good news.',hl:R2[1]}]]},
  {pic:'s3-library',w:'<span class="tn">Subscribe</span> to<br>the shows you love.',hl:R3.grid,c0:2500,P:12500,cyc:[
    [0,{w:'Line up what plays next<br>in your <span class="tn">Queue</span>.',hl:R3.q}],[2500,{w:'See <span class="tn">what’s new</span><br>from every show.',hl:R3.l}],
    [5000,{w:'<span class="tn">Download</span> episodes<br>to play offline.',hl:R3.d}],[7500,{w:'Save your<br><span class="tn">favorite</span> episodes.',hl:R3.f}],
@@ -201,7 +200,7 @@ function setW(i,fade){const W=$('words'),put=()=>{shownI=i;$('wh').innerHTML=hea
   else{clearTimeout(wtim);wordsFor=i;put();W.classList.remove('out')}}
 const AX=[
  ['Meet Next Up, your new daily podcast player.','On the phone: Next Up’s home screen at 9:41 AM, under a morning sky over Mt. Hood and the lake. A card shows tomorrow’s 7:15 AM alarm with History Daily, and Hidden Brain plays in the mini player.'],
- ['Find your daily dose of good news, sports updates, cozy mysteries, standup comedy, affirmations, Spanish lessons, campfire stories, or science.','On the phone: Search, with those eight recent searches. Then “science” is searched, and Apple’s podcast results for it appear.'],
+ ['Find your daily dose of good news, cozy mysteries, standup comedy, Spanish lessons, or science.','On the phone: Search, with recent searches for science, good news, sports updates, cozy mysteries, standup comedy, affirmations, Spanish lessons, and campfire stories. Then “science” is searched, and Apple’s podcast results for it appear.'],
  ['Subscribe to the shows you love. Line up what plays next in your Queue. See what’s new from every show. Download episodes to play offline. Save your favorite episodes.','On the phone: the Podcasts tab, with rows for the Queue, new episodes, downloads and favorites, and a grid of podcast covers.'],
  ['Control what’s playing, see what’s next.','On the phone: Now Playing at 7:40 PM, with LeVar Burton Reads playing, playback controls, and the next episode listed below.'],
  ['Set an alarm that plays a podcast.','On the phone: Edit Alarm, set for 7:15 AM on weekdays, to play the newest History Daily episode, with Early Bird as the alarm sound.'],
@@ -397,7 +396,7 @@ addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.
 addEventListener('resize',geom);
 {let rq=0;const again=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;geom()})};const ro=new ResizeObserver(again);
   ['top','chaps','barbox','stage'].forEach(id=>ro.observe($(id)));if(document.fonts)document.fonts.ready.then(again);$('top').querySelector('img').addEventListener('load',again)}
-const DWELL=[4500,17500,12350,5000,5000,15800,13600,17450,5000],TRAVEL=890,dwell=i=>DWELL[i]*(gentle?1.5:1),travel=()=>gentle?0:TRAVEL;
+const DWELL=[4500,12700,12350,5000,5000,15800,13600,17450,5000],TRAVEL=890,dwell=i=>DWELL[i]*(gentle?1.5:1),travel=()=>gentle?0:TRAVEL;
 let playing=false,pT=0,pAnim=null;
 const showLen=()=>{let ms=0;for(let i=1;i<N;i++)ms+=travel()+dwell(i);const t=Math.round(ms/5000)*5;return t<90?t+' s':Math.floor(t/60)+' min'+(t%60?' '+t%60+' s':'')};
 function placePlay(){const bb=$('barbox'),de=document.documentElement,o=$('stage').getBoundingClientRect();de.classList.remove('np');let r=bb.getBoundingClientRect();if(!r.width)return;
