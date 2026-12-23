@@ -161,7 +161,7 @@ html.js:not(.tour-ok) :is(#body,.arrow,#play,#pausemo,#chaps,#dl,#isl){visibilit
 #scr img,#scr video{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity .45s ease}
 #scr video{z-index:3;transition:opacity .35s ease}#scr video.out{transition:opacity .7s ease}
 #scr .lit{position:absolute;z-index:4;border-radius:calc(14 * var(--u,1px));background:rgba(255,255,255,.1);opacity:0;transition:opacity .3s ease}
-#scr .lit.ring{background:transparent;box-shadow:inset 0 0 0 calc(4 * var(--u,1px)) #C5D9A8}
+#scr .lit.ring{background:transparent;box-shadow:inset 0 0 0 calc(4 * var(--u,1px)) #F9A99B} 
 #dl{position:absolute;z-index:6;display:flex;flex-direction:column;align-items:center;gap:calc(22 * var(--u,1px));opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s;text-decoration:none;border-radius:12px}
 #dl.on{opacity:1;visibility:visible;transition:opacity .45s ease .2s}
 #dl img.icon{width:calc(132 * var(--u,1px));height:calc(132 * var(--u,1px));border-radius:22.4%;box-shadow:0 8px 24px rgba(0,0,0,.3)}

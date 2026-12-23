@@ -2,11 +2,11 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const STRIPS='tour/strips/',SCREENS='tour/screens/',UI='tour/ui/',REC='tour/rec/';
+const STRIPS='tour/strips/',SCREENS='tour/screens/',UI='tour/ui/',REC='tour/rec/',MV='?v=a443ef95'; 
 const S=[['Meet Next Up',9*60+41],['Search',11*60+20],['Your shows',14*60+30],['Now Playing',19*60+40],['Set the alarm',21*60+30],
  ['Sleep',22*60+30],['Look Around',1440+75],['Wake up',1440+7*60+15],['Download',1440+7*60+40]],N=S.length;
-const CHS=[['Next Up',[0],'#BED2AA'],['Podcasts',[1,2,3],'#F9A99B'],['Alarms',[4],'#C9D4F2'],['Sleep',[5],'#C9B5F4'],
- ['Look Around',[6],'#BED2AA'],['Wake Up',[7],'#FFD5A9'],['Download',[8],'#F9A99B']];
+const CHS=[['Next Up',[0],'#BED2AA'],['Podcasts',[1,2,3],'#F9A99B'],['Alarms',[4],'#FFD5A9'],['Sleep',[5],'#C9B5F4'],
+ ['Look Around',[6],'#C9D4F2'],['Wake Up',[7],'#FFD5A9'],['Download',[8],'#BED2AA']];
 const chOf=i=>CHS.findIndex(c=>c[1].includes(i));
 const SW=8442,SH=2622;
 const R3N=["l0115","tue-0941","tue-1030","tue-1120","tue-1230","tue-1430","tue-1530","tue-1630","tue-1730","tue-1830","tue-1905","tue-1920","tue-1940","tue-1955","tue-2015","tue-2045","tue-2130","tue-2200","tue-2230","tue-2250","wed-0015","wed-0215","wed-0315","wed-0415","wed-0515","wed-0600","wed-0620","wed-0640","wed-0650","wed-0700","wed-0715","wed-0740","wed-0745","wed-0830","wed-0930","wed-1030","wed-1130","wed-1230","wed-1330","wed-1630","wed-1730","wed-1815","wed-1845"];
@@ -191,7 +191,7 @@ const SC=[
  {pic:'s9-home.ui',bar:1,dl:1}];
 const allTurns=i=>{const sc=SC[i];if(!sc.w)return [''];return [sc.w].concat((sc.cyc||[]).filter(e=>e[1].w).map(e=>e[1].w))};
 const picsOf=i=>{const sc=SC[i],s=new Set();if(sc.pic)s.add(sc.pic);(sc.pre||[]).concat(sc.cyc||[]).forEach(e=>{if(e[1].pic)s.add(e[1].pic)});return [...s]};
-const picURL=n=>`${SCREENS}${n}.webp`;
+const picURL=n=>`${SCREENS}${n}.webp${MV}`;
 let shownI=null,wordsFor=null,wtim=0,wdir=1;
 function tintW(i){const W=$('words');W.classList.toggle('tint',TURNS.includes(i));W.style.setProperty('--tint',CHS[chOf(i)][2])}
 function setW(i,fade){const W=$('words'),put=()=>{shownI=i;$('wh').innerHTML=headHTML(i,SC[i].w||'');$('wl').textContent=WD[i].l;tintW(i);flow();shades();
@@ -225,7 +225,7 @@ function recStart(name,after){if(gentle)return;const v=document.createElement('v
   v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.setAttribute('aria-hidden','true');
   v.addEventListener('playing',()=>{v.style.opacity=1},{once:true});
   v.addEventListener('ended',()=>{if(after==='stills')recOut()});
-  v.src=REC+name+(v.canPlayType('video/mp4; codecs="avc1.42E01E"')?'.mp4':'.webm');scr.appendChild(v);
+  v.src=REC+name+(v.canPlayType('video/mp4; codecs="avc1.42E01E"')?'.mp4':'.webm')+MV;scr.appendChild(v);
   if(!quiet())v.play().catch(()=>{recOut()})}
 function evAt(r,n){if(n<r.pre.length)return r.pre[n];if(!r.cyc.length)return null;const j=n-r.pre.length,m=r.cyc.length,k=Math.floor(j/m),e=r.cyc[j%m];return [r.c0+k*r.P+e[0],e[1]]}
 const elapsed=r=>(r.hAt!=null?r.hAt:performance.now())-r.t0-r.held;
@@ -265,9 +265,9 @@ const tOf=p=>{const a=Math.min(N-2,Math.floor(p)),b=a+1;return S[a][1]+(S[b][1]-
 function setPos(p){pos=Math.max(0,Math.min(N-1,p));render()}
 const GL=['s1-home.ui','s2-search','s3-library','s4-now-playing.ui','s5-editor','s6-a','','','s9-home.ui'].map(n=>n?picURL(n):'');GL[6]=UI+'s7-buttons.webp';
 let glLive=-1,glT=0;
-const TB=['moss-nu','coral-pod','coral-pod','coral-nu4','moon-nu','lav-sleep','','','coral-nu'],TBV=[...new Set(TB.filter(Boolean))];
+const TB=['moss-nu','coral-pod','coral-pod','coral-nu4','peach-nu','lav-sleep','','','moss-nu9'],TBV=[...new Set(TB.filter(Boolean))];
 function tbar(){if(!G)return;const box=$('tbar');
-  if(!box.children.length)box.innerHTML=`<img class="veil" src="${UI}tb-veil.webp" alt=""><div class="tbi">`+TBV.map(v=>`<img data-v="${v}" src="${UI}tb-${v}.webp" alt="">`).join('')+'</div>';
+  if(!box.children.length)box.innerHTML=`<img class="veil" src="${UI}tb-veil.webp${MV}" alt=""><div class="tbi">`+TBV.map(v=>`<img data-v="${v}" src="${UI}tb-${v}.webp${MV}" alt="">`).join('')+'</div>';
   const a=Math.max(0,Math.min(N-2,Math.floor(pos))),f=Math.max(0,Math.min(1,pos-a)),w={};if(glLive>=0)box.classList.add('live');
   if(!(glLive>=0&&Math.abs(pos-glLive)<.004&&!SC[glLive].bar))[[TB[a],1-f],[TB[a+1],f]].forEach(([v,x])=>{if(v)w[v]=(w[v]||0)+x});
   box.querySelector('.veil').style.opacity=Object.values(w).reduce((p,x)=>p+x,0).toFixed(3);
