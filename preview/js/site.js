@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const STRIPS='tour/strips/',SCREENS='tour/screens/',UI='tour/ui/',REC='tour/rec/',MV='?v=a443ef95'; 
+const STRIPS='tour/strips/',SCREENS='tour/screens/',UI='tour/ui/',REC='tour/rec/',MV='?v=aaf98729'; 
 const S=[['Meet Next Up',9*60+41],['Search',11*60+20],['Your shows',14*60+30],['Now Playing',19*60+40],['Set the alarm',21*60+30],
  ['Sleep',22*60+30],['Look Around',1440+75],['Wake up',1440+7*60+15],['Download',1440+7*60+40]],N=S.length;
 const CHS=[['Next Up',[0],'#BED2AA'],['Podcasts',[1,2,3],'#F9A99B'],['Alarms',[4],'#FFD5A9'],['Sleep',[5],'#C9B5F4'],
