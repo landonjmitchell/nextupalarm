@@ -67,7 +67,7 @@ html:not(.js) .ar{display:none}
 .cmp .val{font-weight:600;color:var(--t)}
 .who{color:var(--t3);font-size:.875rem;margin:12px 0 0}.who+.who{margin-top:8px}
 .said{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:26px 28px}.said figure{margin:0}
-.said .from{display:block;font:600 1.0625rem/1.5rem var(--np)}
+.said .from{display:block;color:var(--peach);font:600 1.0625rem/1.5rem var(--np)}
 .said b{display:block;font:600 1.125rem/1.35 var(--np);margin:6px 0 4px}.said blockquote{margin:0;color:var(--t2)}
 .said figcaption{color:var(--t3);font-size:.90625rem;margin-top:8px}
 .stars{display:flex;align-items:center;gap:3px;height:1.5rem;margin-left:-3px;color:var(--peach)}.stars .ic{width:18px;height:18px}
@@ -94,7 +94,7 @@ footer a{color:var(--t2)}
   .in{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   h2,.ch h2{font-size:1.9375rem}
   .open{padding:56px 0 52px}.open h2{font-size:2.375rem}
-  .jump{margin-top:20px;gap:0 12px}.jump a{font-size:1rem}
+  .jump{margin-top:20px;gap:0 22px}.jump a{font-size:1.0625rem}
   .ch .sub{font-size:1.0625rem;max-width:none}
   .rows,.rows.tri{grid-template-columns:1fr;gap:20px}.rows.lead2{margin-bottom:20px}
   .turn{margin-top:28px}
