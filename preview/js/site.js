@@ -2038,6 +2038,10 @@ const STILL_HOURS = [
   { until: 28.4, hour: 23 },
   { until: 99, hour: 30 },
 ];
+const FOLLOWS = 2.6;
+const FASTEST = 4;
+const TOO_FAR = 10;
+const AWAY_TIME = 400;
 const SUN_RADIUS = 7;
 const MOON_RADIUS = 8;
 const SKY_ROOM = 150;
@@ -2048,6 +2052,13 @@ function moonlitPath(age) {
   const side = isWaxing ? 1 : 0;
   const inner = bulge > 0 === isWaxing ? 0 : 1;
   return `M0 ${-r}A${r} ${r} 0 0 ${side} 0 ${r}A${Math.abs(bulge).toFixed(2)} ${r} 0 0 ${inner} 0 ${-r}Z`;
+}
+function withPaces(places) {
+  const paces = places.slice(1).map(({ y, hour }, i) => (hour - places[i].hour) / (y - places[i].y));
+  return places.map((place, i) => {
+    const [before = 0, after = 0] = [paces[i - 1], paces[i]];
+    return { ...place, pace: before && after ? (2 * before * after) / (before + after) : 0 };
+  });
 }
 const topOf = (element) => element.getBoundingClientRect().top + scrollY;
 function startDay() {
@@ -2060,13 +2071,16 @@ function startDay() {
   const links = findAll('.section-links a');
   const linked = links.map((link) => find(link.getAttribute('href')));
   const features = linked.filter((section) => section.id !== 'price');
-  const skies = findAll('.day-sky');
-  const [, skyAtFoot, skyAtTop] = skies;
+  const skyAtFoot = find('.day-sky.is-foot');
+  const skyAtTop = find('.sky-at-top');
+  const edgeAtTop = find('.sky-edge.is-top');
+  const edgeAtFoot = find('.sky-edge.is-foot');
   const caption = find('.time-of-day');
   const steps = find('.section-steps');
   const ending = byId('closing');
   const footer = document.querySelector('.ending footer');
   let sizes = null;
+  let featureHours = [];
   let drawnFor = '';
   const drawRidge = ({ windowWidth, left, across, foot, climb }) => {
     const wanted = [windowWidth, left, across, foot].join();
@@ -2100,7 +2114,7 @@ function startDay() {
     day.style.setProperty('--sky-starts', px(Math.round(row - start)));
     const places = [intro, ...linked, find('#good-to-know'), ending].map(topOf);
     const [atIntro, atPodcasts, atAlarms, atSleep, atSky, atPrice, atFacts, atEnding] = places;
-    const hours = [
+    const hours = withPaces([
       { y: atIntro - height * 0.35, hour: 4.6 },
       { y: mix(atIntro, atPodcasts, 0.6), hour: 6.2 },
       { y: atPodcasts, hour: 7.4 },
@@ -2112,10 +2126,9 @@ function startDay() {
       { y: mix(atSky, atPrice, 0.85), hour: 28.4 },
       { y: atFacts, hour: 30 },
       { y: atEnding, hour: 31 },
-    ];
+    ]);
     const right = windowWidth - left - across;
     sizes = {
-      start,
       height,
       across,
       climb,
@@ -2126,8 +2139,9 @@ function startDay() {
       atEnding,
       row,
       restsAt: rest + foot - height,
-      featuresAt: features.map(topOf),
+      start,
     };
+    featureHours = features.map((section) => hourAt(topOf(section)));
     turn();
   };
   const hourAt = (y) => {
@@ -2136,7 +2150,9 @@ function startDay() {
     if (next === 0) return hours[0].hour;
     if (next < 0) return hours.at(-1).hour;
     const [from, to] = [hours[next - 1], hours[next]];
-    return mix(from.hour, to.hour, shareBetween(from.y, to.y, y));
+    const share = shareBetween(from.y, to.y, y);
+    const swing = from.pace * share * (1 - share) ** 2 - to.pace * share ** 2 * (1 - share);
+    return mix(from.hour, to.hour, smooth(share)) + swing * (to.y - from.y);
   };
   const colorSky = (hour) => {
     const next = Math.max(
@@ -2167,23 +2183,18 @@ function startDay() {
     const lit = moonlitPath(mix(0.08, 0.92, shareBetween(0, 1, night)));
     findAll('.moon-lit').forEach((path) => path.setAttribute('d', lit));
   };
-  const tintSunAndMoon = (spot) => {
-    const { height, featuresAt } = sizes;
+  const tintSunAndMoon = (hour) => {
     const at = Math.max(
       0,
-      featuresAt.findLastIndex((y) => y - height * 0.12 < spot),
+      featureHours.findLastIndex((from) => from - 1 < hour),
     );
     const tintOf = (section) => section.style.getPropertyValue('--tint');
     day.style.setProperty('--orb-from', tintOf(features[Math.max(0, at - 1)]));
     day.style.setProperty('--orb-to', tintOf(features[at]));
-    day.style.setProperty(
-      '--orb-share',
-      `${(100 * smooth(shareBetween(-0.12, 0.12, (spot - featuresAt[at]) / height))).toFixed(1)}%`,
-    );
+    day.style.setProperty('--orb-share', `${(100 * smooth(shareBetween(-1, 1, hour - featureHours[at]))).toFixed(1)}%`);
   };
   const moveRidge = (shown) => {
     const { across, left, right, restsAt } = sizes;
-    const past = Math.max(0, scrollY - restsAt);
     day.style.setProperty('--shown', shown);
     steps.classList.toggle('is-shown', shown > 0.5);
     const opened = smooth(shareBetween(restsAt - 300, restsAt, scrollY));
@@ -2191,37 +2202,88 @@ function startDay() {
       'd',
       `M0 0H${(-left * opened).toFixed(1)}M${across} 0H${(across + right * opened).toFixed(1)}`,
     );
-    skyAtFoot.style.opacity = shown * (1 - smooth(shareBetween(0, 110, past)));
-    skyAtFoot.style.setProperty('--past-rest', px(Math.min(past, 400)));
+    const stays = 1 - smooth(shareBetween(restsAt + 60, restsAt + 170, scrollY));
+    skyAtFoot.style.opacity = stays;
+    day.style.setProperty('--in-sky', shown * stays);
+    edgeAtFoot.hidden = shown < 1 || scrollY > restsAt;
   };
-  const moveLinks = (shown) => {
+  const moveLinks = () => {
     const { height, row, atEnding } = sizes;
     const stays = 1 - smooth(shareBetween(atEnding - height * 0.98, atEnding - height * 0.72, scrollY));
     nav.style.setProperty('--pinned', smooth(shareBetween(row - 110, row, scrollY)).toFixed(3));
     nav.style.opacity = stays;
     nav.style.visibility = stays > 0.02 ? '' : 'hidden';
-    skyAtTop.style.setProperty('--under-links', shareBetween(row, row + 50, scrollY).toFixed(2));
-    skyAtTop.style.opacity = shown * stays;
+    const covers = shareBetween(row, row + 50, scrollY) * stays;
+    skyAtTop.style.opacity = covers;
+    edgeAtTop.hidden = covers < 0.1;
     const current = linked.findLast((section) => section.getBoundingClientRect().top < height * 0.5);
     links.forEach((link, i) => {
       if (linked[i] === current) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
   };
-  const turn = () => {
-    const { start, height, atIntro } = sizes;
-    day.style.setProperty('--sky-down', px(Math.max(0, start - scrollY)));
-    const spot = scrollY + height * 0.55;
-    const hour = hourAt(spot);
+  const paintSky = (hour) => {
     colorSky(hour);
     const { words } = TIMES_OF_DAY.find(({ until }) => hour < until);
     if (words) caption.textContent = words;
     caption.classList.toggle('is-out', !words);
+  };
+  const orbs = findAll('.sun-and-moon');
+  let pageHour = 0;
+  let hour = null;
+  let speed = 0;
+  let paintedAt = 0;
+  let awaySince = 0;
+  let isFollowing = false;
+  const showOrbs = (isShown) => orbs.forEach((orb) => orb.classList.toggle('is-away', !isShown));
+  const paintOrbs = () => {
     moveSunAndMoon(reduceMotion ? STILL_HOURS.find(({ until }) => hour < until).hour : hour);
-    tintSunAndMoon(spot);
+    tintSunAndMoon(hour);
+  };
+  const jump = () => {
+    hour = pageHour;
+    speed = 0;
+    paintOrbs();
+  };
+  const follow = (now) => {
+    const seconds = clamp((now - paintedAt) / 1000, 0, 1 / 30);
+    paintedAt = now;
+    const ahead = pageHour - hour;
+    if (awaySince) {
+      if (now - awaySince > AWAY_TIME) {
+        jump();
+        if (Math.abs(ahead) < 0.05) awaySince = 0;
+        showOrbs(!awaySince);
+      }
+    } else if (Math.abs(ahead) > TOO_FAR) {
+      awaySince = now;
+      showOrbs(false);
+    } else {
+      speed = clamp(speed + FOLLOWS * (FOLLOWS * ahead - 2 * speed) * seconds, -FASTEST, FASTEST);
+      hour += speed * seconds;
+      paintOrbs();
+    }
+    isFollowing = Boolean(awaySince) || Math.abs(pageHour - hour) > 0.01 || Math.abs(speed) > 0.02;
+    if (isFollowing) requestAnimationFrame(follow);
+  };
+  const followPage = (isOverDay) => {
+    pageHour = hourAt(scrollY + sizes.height * 0.55);
+    paintSky(pageHour);
+    if (hour === null || !isOverDay || reduceMotion) jump();
+    else if (!isFollowing) {
+      isFollowing = true;
+      paintedAt = performance.now();
+      requestAnimationFrame(follow);
+    }
+  };
+  const turn = () => {
+    const { height, atIntro, atEnding, start } = sizes;
     const shown = smooth(shareBetween(atIntro - height * 0.4, atIntro - height * 0.1, scrollY));
+    followPage(shown > 0);
     moveRidge(shown);
-    moveLinks(shown);
+    moveLinks();
+    day.style.setProperty('--middle', px(Math.max(0, scrollY + height / 2 - start)));
+    document.documentElement.classList.toggle('is-at-ending', scrollY > atEnding - height / 2);
   };
   let frame = 0;
   addEventListener(

@@ -12,7 +12,7 @@
 <link rel="icon" href="/preview/icon-192.png" sizes="192x192" type="image/png" />
 <link rel="apple-touch-icon" href="/preview/apple-touch-icon.png" />
 <link rel="preload" as="font" type="font/woff" href="/preview/fonts/national-park-400.woff?v=6a48c406" crossorigin />
-<link rel="stylesheet" href="/preview/css/site.css?v=7d6857df" />
+<link rel="stylesheet" href="/preview/css/site.css?v=87319230" />
     <link rel="canonical" href="https://nextup.fm/" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Next&nbsp;Up:&nbsp;Daily Podcast Player" />
@@ -66,7 +66,7 @@
         true,
       );
     </script>
-    <script src="/preview/js/site.js?v=82dfe0ef" defer></script>
+    <script src="/preview/js/site.js?v=d9e0fa3b" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#features">Skip the tour</a>
@@ -187,8 +187,9 @@
         </div>
       </section>
       <div class="day">
-  <div class="day-sky-track" aria-hidden="true">
-  <div class="day-sky"><svg class="sun-and-moon">
+  <div class="day-sky-track at-foot" aria-hidden="true">
+  <div class="window-foot">
+    <div class="day-sky"><svg class="sun-and-moon">
   <g clip-path="url(#over-ridge)">
     <circle class="sun" r="7" />
     <g class="moon">
@@ -197,6 +198,7 @@
     </g>
   </g>
 </svg></div>
+  </div>
 </div>
   <section class="intro" id="features" tabindex="-1">
     <div class="container">
@@ -992,7 +994,13 @@
     </div>
   </section>
   <div class="day-sky-track is-over" aria-hidden="true">
-  <div class="day-sky is-foot"><svg class="sun-and-moon">
+  <div class="sky-edge is-top" hidden></div>
+  <div class="sky-at-top"></div>
+</div>
+<div class="ridge-track at-foot">
+  <div class="sky-edge is-foot" aria-hidden="true" hidden></div>
+  <div class="ridge window-foot">
+    <div class="day-sky is-foot" aria-hidden="true"><svg class="sun-and-moon">
   <g clip-path="url(#over-ridge)">
     <circle class="sun" r="7" />
     <g class="moon">
@@ -1001,12 +1009,6 @@
     </g>
   </g>
 </svg></div>
-</div>
-<div class="day-sky-track is-over" aria-hidden="true">
-  <div class="day-sky is-top"></div>
-</div>
-<div class="ridge-track">
-  <div class="ridge">
     <svg class="ridge-line" aria-hidden="true">
       <defs>
         <clipPath id="over-ridge"><path /></clipPath>

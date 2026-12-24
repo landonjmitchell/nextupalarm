@@ -796,6 +796,9 @@ html:not(.js) .shows-controls {
   --text-secondary: #b3bac6;
   --text-tertiary: #959cab;
   --section-space: 5rem;
+  --past-window: 200px;
+  --sky-now: color-mix(in oklab, var(--sky-from), var(--sky-to) var(--sky-share));
+  --sky-now-low: color-mix(in oklab, var(--sky-from-low), var(--sky-to-low) var(--sky-share));
   position: relative;
 }
 :root {
@@ -803,6 +806,17 @@ html:not(.js) .shows-controls {
 }
 html:has(.day) {
   scroll-padding: 24px 0 130px;
+}
+.at-foot {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: clip;
+}
+.window-foot {
+  position: sticky;
+  bottom: 0;
+  height: 0;
 }
 .day-sky-track {
   position: absolute;
@@ -812,14 +826,32 @@ html:has(.day) {
 .day-sky-track.is-over {
   z-index: 2;
 }
-.day-sky {
+.sky-edge {
   position: sticky;
+  flex: none;
+  pointer-events: auto;
+}
+.sky-edge.is-top {
   top: 0;
-  height: 100lvh;
-  max-height: 100%;
+  height: 6px;
+  margin-bottom: -6px;
+  background-color: var(--sky-now);
+}
+.sky-edge.is-foot {
+  bottom: 0;
+  height: 12px;
+  background-color: var(--sky-now-low);
+}
+.day-sky-track:first-child {
+  background: linear-gradient(var(--sky-now) 0 0) 0 0 / 100% var(--middle, 0) no-repeat var(--sky-now-low);
+}
+.day-sky {
+  position: absolute;
+  inset: auto 0 calc(-1 * var(--past-window));
+  height: calc(100lvh + 2 * var(--past-window));
   background: linear-gradient(
-    color-mix(in oklab, var(--sky-from), var(--sky-to) var(--sky-share)) 35%,
-    color-mix(in oklab, var(--sky-from-low), var(--sky-to-low) var(--sky-share))
+    var(--sky-now) calc(var(--past-window) + 35lvh),
+    var(--sky-now-low) calc(100% - var(--past-window))
   );
 }
 .day-sky-track:first-child::before {
@@ -831,27 +863,40 @@ html:has(.day) {
   background: linear-gradient(var(--page), transparent);
 }
 .day-sky.is-foot {
-  opacity: 0;
-  mask: var(--stencil) 0 calc(100dvh - var(--sky-down, 0px) - var(--stencil-height) - var(--past-rest, 0px)) / 100%
-    var(--stencil-height) no-repeat;
+  mask:
+    linear-gradient(#000 0 0) 0 100% / 100% var(--past-window) no-repeat,
+    var(--stencil) 0 calc(100% - var(--past-window)) / 100% var(--stencil-height) no-repeat;
 }
-.day-sky.is-top {
+.sky-at-top {
   --solid: 62px;
   --gone: 120px;
+  position: sticky;
+  top: calc(-1 * var(--past-window));
+  height: calc(var(--past-window) + var(--gone));
   opacity: 0;
-  mask-image: linear-gradient(
-    #000 calc(var(--under-links, 0) * var(--solid)),
-    transparent calc(var(--under-links, 0) * var(--gone))
-  );
+  background: var(--sky-now);
+  mask-image: linear-gradient(#000 calc(var(--past-window) + var(--solid)), transparent);
+}
+.sun-and-moon,
+.ridge-line {
+  position: absolute;
+  left: var(--left);
+  bottom: calc(var(--foot) * 1px - 2px);
+  display: block;
+  overflow: visible;
 }
 .sun-and-moon {
   --orb: color-mix(in oklab, var(--orb-from), var(--orb-to) var(--orb-share));
-  position: absolute;
-  left: var(--left);
-  top: calc(100dvh - var(--sky-down, 0px) - var(--foot) * 1px + 2px);
-  translate: 0 -100%;
-  overflow: visible;
-  opacity: var(--shown, 0);
+  bottom: calc(var(--foot) * 1px - 2px + var(--past-window));
+}
+.day-sky-track .sun-and-moon {
+  opacity: var(--in-sky, 0);
+}
+.sun-and-moon > g {
+  transition: opacity 0.4s;
+}
+.sun-and-moon.is-away > g {
+  opacity: 0;
 }
 .sun,
 .moon-lit,
@@ -865,24 +910,10 @@ html:has(.day) {
   position: absolute;
   inset: 0 0 auto;
   z-index: 2;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  overflow: clip;
   pointer-events: none;
 }
 .ridge {
-  position: sticky;
-  bottom: 0;
-  height: 0;
   opacity: var(--shown, 0);
-}
-.ridge-line {
-  position: absolute;
-  left: var(--left);
-  bottom: calc(var(--foot) * 1px - 2px);
-  display: block;
-  overflow: visible;
 }
 .ridge-line > path {
   fill: none;
@@ -952,7 +983,7 @@ html:has(.day) {
   :root {
     --ridge-room: 4rem;
   }
-  .day-sky.is-top {
+  .sky-at-top {
     --solid: 6px;
     --gone: 64px;
   }
@@ -968,6 +999,9 @@ html:has(.day) {
   --night: 7 8 11;
   position: relative;
   overflow: clip;
+}
+html.is-at-ending {
+  background: #07080b;
 }
 .closing {
   position: relative;
