@@ -2011,6 +2011,7 @@ const SKY_COLORS = [
 ];
 const ORB_RADIUS = 8;
 const BEHIND = { down: { along: 0.9, under: 32 }, up: { along: 0, under: 0 } };
+const OPENS = { from: 0.2, to: 0.35, dark: 5.48 };
 function withPaces(places) {
   const paces = places.slice(1).map(({ y, hour }, i) => (hour - places[i].hour) / (y - places[i].y));
   return places.map((place, i) => {
@@ -2042,6 +2043,7 @@ function startDay() {
   const edgeAtFoot = find('.sky-edge.is-foot');
   const steps = find('.section-steps');
   const orbs = findAll('.orb');
+  const moon = find('.orb[data-moves="up"]');
   const ending = byId('closing');
   const footer = document.querySelector('.ending footer');
   let sizes = null;
@@ -2154,6 +2156,21 @@ function startDay() {
       orb.classList.toggle('is-past', own < now);
     });
   };
+  let isOpening = false;
+  const openMoon = () => {
+    const left = new DOMMatrix(getComputedStyle(moon).transform).e / parseFloat(moon.style.getPropertyValue('--aside'));
+    const along = mix(OPENS.to, BEHIND.up.along, left);
+    const dark = OPENS.dark * (1 - smooth(shareBetween(OPENS.from, OPENS.to, along)));
+    const r = ORB_RADIUS;
+    moon
+      .querySelector('.moon-lit')
+      .setAttribute('d', `M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${dark.toFixed(2)} ${r} 0 0 0 0 ${-r}Z`);
+    isOpening = moon.getAnimations().length > 0;
+    if (isOpening) requestAnimationFrame(openMoon);
+  };
+  moon.addEventListener('transitionrun', () => {
+    if (!isOpening) openMoon();
+  });
   const moveLinks = () => {
     const { height, row, atEnding, hasLinksOnTop, coversFrom } = sizes;
     const stays = 1 - smooth(shareBetween(atEnding - height * 0.98, atEnding - height * 0.8, scrollY));
