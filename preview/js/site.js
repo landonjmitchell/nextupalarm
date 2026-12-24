@@ -2312,16 +2312,17 @@ const NEXT_UP_TINT = 'var(--moss)';
 function startSectionSteps() {
   const [up, down] = document.querySelectorAll('.section-steps button');
   const ending = byId('closing');
-  const sections = [...document.querySelectorAll('.day .intro, .day .section:not(#good-to-know)'), ending];
+  const sections = [...document.querySelectorAll('.day .intro, .day .section'), ending];
   const findStops = () => {
     const room = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const end = document.documentElement.scrollHeight - innerHeight;
-    return sections.map((section) => {
-      const { top } = section.getBoundingClientRect();
+    return sections.reduce((found, section) => {
+      const { top, bottom } = section.getBoundingClientRect();
+      if (section.id === 'good-to-know' && bottom + scrollY <= found.at(-1).y + innerHeight) return found;
       const over = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
       const y = Math.min(end, Math.round(top + scrollY - over - (section === ending ? 0 : room)));
-      return { y, tint: section.style.getPropertyValue('--tint') || NEXT_UP_TINT };
-    });
+      return [...found, { y, tint: section.style.getPropertyValue('--tint') || NEXT_UP_TINT }];
+    }, []);
   };
   let stops = [];
   let headedFor = null;
