@@ -2029,7 +2029,7 @@ const SKY_COLORS = [
 const PARTS_OF_DAY = ['First light', 'By day', 'In the evening', 'At night', ''];
 const FADE_TIME = 400;
 const ORB = { radius: 8, room: 10, fade: 20 };
-const BEHIND = { down: 0.9, up: 0.1 };
+const BEHIND = { down: 0.9, up: 0.4 };
 function withPaces(places) {
   const paces = places.slice(1).map(({ y, hour }, i) => (hour - places[i].hour) / (y - places[i].y));
   return places.map((place, i) => {
