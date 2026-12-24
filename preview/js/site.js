@@ -1988,10 +1988,10 @@ function placeHood(width) {
   const left = Math.max(0, Math.min(middle - hood / 2, 24));
   return { hood, left, step: hood / (HOOD.length - 1) };
 }
-function ridgePath(width) {
+function ridgePath(width, beyond) {
   const { left, step } = placeHood(width);
   const points = HOOD.map((y, i) => `L${(left + i * step).toFixed(1)} ${(((y - GROUND) * step) / 16).toFixed(1)}`);
-  return `M0 0${points.join('')}L${width} 0`;
+  return `M${-beyond} 0${points.join('')}L${width + beyond} 0`;
 }
 function hoodPlace(width) {
   const { hood, left, step } = placeHood(width);
@@ -2018,10 +2018,13 @@ function withPaces(places) {
     return { ...place, pace: before && after ? (2 * before * after) / (before + after) : 0 };
   });
 }
-const placeOnArc = (along, across, climb) => ({
-  x: across * mix(across < 700 ? 0.4 : 0.235, 0.95, along),
-  up: climb * Math.sin(Math.PI * along) + ORB_RADIUS * 1.25,
-});
+function placeOnArc(along, across, climb) {
+  const { x, width } = hoodPlace(across);
+  return {
+    x: mix(x + width * 0.66, across * 0.95, along),
+    up: climb * Math.sin(Math.PI * along) + ORB_RADIUS * 1.25,
+  };
+}
 const topOf = (element) => element.getBoundingClientRect().top + scrollY;
 function startDay() {
   const day = document.querySelector('.day');
@@ -2047,14 +2050,14 @@ function startDay() {
     const wanted = [left, across, climb].join();
     if (wanted === drawnFor) return;
     drawnFor = wanted;
-    const path = ridgePath(across);
+    const path = ridgePath(across, left);
     day.style.setProperty('--left', px(left));
     const line = find('.ridge-line');
     line.setAttribute('viewBox', `0 ${-climb} ${across} ${climb + 2}`);
     line.setAttribute('width', across);
     line.setAttribute('height', climb + 2);
     find('.ridge-line .outline').setAttribute('d', path);
-    find('#over-ridge path').setAttribute('d', `${path}V${-2 * climb - 4 * ORB_RADIUS}H0Z`);
+    find('#over-ridge path').setAttribute('d', `${path}V${-2 * climb - 4 * ORB_RADIUS}H${-left}Z`);
     Object.entries(hoodPlace(across)).forEach(([name, value]) => find('.hood-light').setAttribute(name, value));
     orbs.forEach((orb) => {
       orb.querySelectorAll('[data-along]').forEach((shape) => {
