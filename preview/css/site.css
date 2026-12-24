@@ -878,6 +878,7 @@ html:has(.day) {
   --gone: 120px;
   position: sticky;
   top: calc(-1 * var(--past-window));
+  margin-top: calc(-1 * var(--past-window));
   height: calc(var(--past-window) + var(--gone));
   opacity: 0;
   background: var(--sky-now);

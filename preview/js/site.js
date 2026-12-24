@@ -2214,7 +2214,7 @@ function startDay() {
     const { height, row, atEnding, hasLinksOnTop, coversFrom } = sizes;
     const stays = 1 - smooth(shareBetween(atEnding - height * 0.98, atEnding - height * 0.8, scrollY));
     const clears = smooth(shareBetween(atEnding - height * 0.78, atEnding - height * 0.56, scrollY));
-    nav.style.setProperty('--pinned', smooth(shareBetween(row - 110, row, scrollY)).toFixed(3));
+    nav.style.setProperty('--pinned', hasLinksOnTop ? smooth(shareBetween(row - 110, row, scrollY)).toFixed(3) : 0);
     nav.style.opacity = stays;
     nav.style.visibility = stays > 0.02 ? '' : 'hidden';
     const covers = shareBetween(coversFrom, coversFrom + 50, scrollY) * (hasLinksOnTop ? 1 - clears : 1);
