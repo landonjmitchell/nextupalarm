@@ -2146,6 +2146,7 @@ function startDay() {
   const footer = document.querySelector('.ending footer');
   let sizes = null;
   let drawnFor = '';
+  let orbsFor = -1;
   const drawRidge = ({ left, across, climb }) => {
     const wanted = [left, across, climb].join();
     if (wanted === drawnFor) return;
@@ -2251,11 +2252,18 @@ function startDay() {
   const showOrb = (current) => {
     const sections = [intro, ...linked];
     const now = sections.indexOf(current);
-    orbs.forEach((orb) => {
+    if (now === orbsFor) return;
+    const isUnderWay = orbs.map((orb) => orb.getAnimations());
+    find('.ridge-line').classList.toggle('is-going-back', now < orbsFor);
+    orbsFor = now;
+    orbs.forEach((orb, i) => {
       const own = orb.dataset.during.split(' ').map((id) => sections.indexOf(byId(id)));
       orb.classList.toggle('is-here', own.includes(now));
       orb.classList.toggle('is-on-last', now >= own.at(-1));
       orb.classList.toggle('is-past', now > own.at(-1));
+      isUnderWay[i].forEach((change) => {
+        if (change.transitionProperty === 'opacity' || !own.includes(now)) change.updatePlaybackRate(4);
+      });
     });
   };
   const moveLinks = () => {

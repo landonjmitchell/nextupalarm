@@ -952,11 +952,20 @@ html:has(.day) {
   opacity: 1;
   transition: opacity 0.6s 0.4s;
 }
-.orb {
-  --goes-after: calc(var(--turn, 0) * 0.4s);
+.orb.is-phase {
+  --nth: var(--turn);
+  --starts: 0s;
+  --after: calc(var(--starts) + var(--nth) * 0.85s);
+  transition: opacity 1.3s var(--after);
 }
-.orb.is-past {
-  transition: opacity 0.9s var(--goes-after);
+.orb.is-phase.is-here {
+  --starts: -0.65s; 
+}
+.is-going-back .orb.is-phase {
+  --nth: calc(4 - var(--turn));
+}
+.is-going-back .orb.is-phase.is-here {
+  --starts: 0.35s; 
 }
 .orb.is-on-last {
   fill: var(--tint-last, var(--tint));
@@ -974,21 +983,31 @@ html:has(.day) {
     fill 0.8s 0.2s,
     transform var(--takes) var(--waits) var(--pace);
 }
-.orb[data-moves].is-here {
+.orb[data-moves].is-phase {
+  --fades: 1.3s var(--after);
+}
+.orb[data-moves="down"].is-here {
   --takes: 1.4s;
-  --fades: 0.6s 0.4s;
 }
 .orb[data-moves="up"].is-here {
   --takes: 1.6s;
   --pace: cubic-bezier(0.35, 0.3, 0.5, 1);
 }
+.orb[data-moves="up"].is-here:not(.is-on-last),
+.is-going-back .orb[data-moves="down"].is-here {
+  --fades: 0.6s 0.4s;
+}
 .orb[data-moves="down"].is-past,
 .orb[data-moves="up"]:not(.is-here, .is-past) {
+  --sets-after: 0s;
   --takes: 1.4s;
-  --waits: var(--goes-after);
+  --waits: var(--sets-after);
   --pace: ease-in;
-  --fades: 0s calc(1.4s + var(--goes-after));
+  --fades: 0s calc(1.4s + var(--sets-after));
   transform: translate(var(--aside, 0), var(--below, 0));
+}
+.orb[data-moves="down"].is-phase.is-past {
+  --sets-after: calc(var(--after) + 0.2s);
 }
 .section-steps {
   position: absolute;

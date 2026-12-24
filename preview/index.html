@@ -12,7 +12,7 @@
 <link rel="icon" href="/preview/icon-192.png" sizes="192x192" type="image/png" />
 <link rel="apple-touch-icon" href="/preview/apple-touch-icon.png" />
 <link rel="preload" as="font" type="font/woff" href="/preview/fonts/national-park-400.woff?v=6a48c406" crossorigin />
-<link rel="stylesheet" href="/preview/css/site.css?v=5273b85b" />
+<link rel="stylesheet" href="/preview/css/site.css?v=0e71c5b0" />
     <link rel="canonical" href="https://nextup.fm/" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Next&nbsp;Up:&nbsp;Daily Podcast Player" />
@@ -66,7 +66,7 @@
         true,
       );
     </script>
-    <script src="/preview/js/site.js?v=a424d1dc" defer></script>
+    <script src="/preview/js/site.js?v=8bbc2b06" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#features">Skip the tour</a>
@@ -1016,28 +1016,33 @@
           <g class="orb" data-during="alarms" data-moves="down" style="--tint: var(--peach)">
             <circle data-along="0.82" r="7" />
           </g>
-          <g class="orb" data-during="sleep sky" data-moves="up" style="--tint: var(--lavender); --tint-last: var(--moonlight)">
+          <g
+            class="orb is-phase"
+            data-during="sleep sky"
+            data-moves="up"
+            style="--tint: var(--lavender); --tint-last: var(--moonlight); --turn: 0"
+          >
             <g data-along="0.2">
               <circle class="moon-dark" r="8" />
               <path d="M0 -8A8 8 0 0 1 0 8A5.48 8 0 0 0 0 -8Z" />
             </g>
           </g>
-          <g class="orb" data-during="sky" style="--tint: var(--moonlight); --turn: 1">
+          <g class="orb is-phase" data-during="sky" style="--tint: var(--moonlight); --turn: 1">
             <g data-along="0.35">
               <circle class="moon-dark" r="8" />
               <path d="M0 -8A8 8 0 0 1 0 8A0.00 8 0 0 0 0 -8Z" />
             </g>
           </g>
-          <g class="orb" data-during="sky" style="--tint: var(--moonlight); --turn: 2">
+          <g class="orb is-phase" data-during="sky" style="--tint: var(--moonlight); --turn: 2">
             <circle data-along="0.5" r="8" />
           </g>
-          <g class="orb" data-during="sky" style="--tint: var(--moonlight); --turn: 3">
+          <g class="orb is-phase" data-during="sky" style="--tint: var(--moonlight); --turn: 3">
             <g data-along="0.65">
               <circle class="moon-dark" r="8" />
               <path d="M0 -8A8 8 0 0 0 0 8A0.00 8 0 0 0 0 -8Z" />
             </g>
           </g>
-          <g class="orb" data-during="sky" data-moves="down" style="--tint: var(--moonlight); --turn: 5">
+          <g class="orb is-phase" data-during="sky" data-moves="down" style="--tint: var(--moonlight); --turn: 4">
             <g data-along="0.8">
               <circle class="moon-dark" r="8" />
               <path d="M0 -8A8 8 0 0 0 0 8A5.48 8 0 0 1 0 -8Z" />
