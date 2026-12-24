@@ -109,13 +109,20 @@ const STOPS = [
     strip: 'tue-2130',
     facing: 4,
     tabBar: 'peach-nu',
-    dwell: 5000,
-    heading: 'Set an alarm<br>that plays a podcast.',
+    dwell: 8200,
+    heading: 'Set an alarm that<br><span class="turning">{ending}</span>',
     line: 'Pick a show, pick a time, and repeat on the days new episodes come out. The newest ones download while you sleep.',
-    spoken: 'Set an alarm that plays a podcast.',
+    spoken: 'Set an alarm that plays a podcast, or rings an alarm sound.',
     phone:
-      'On the phone: Edit Alarm, set for 7:15 AM on weekdays, to play the newest History Daily episode, with Early Bird as the alarm sound.',
-    screen: { picture: 's5-editor' },
+      'On the phone: Edit Alarm, set for 7:15 AM on weekdays, to play the newest History Daily episode, with Early Bird as the alarm sound. Then the same alarm with no podcast, only Early Bird.',
+    screen: {
+      picture: 's5-editor',
+      ending: 'plays a <span class="tinted">podcast</span>.',
+      opening: [
+        [2300, { ending: 'rings an <span class="tinted">alarm sound</span>.', picture: 's5-editor-sound' }],
+        [5300, { ending: 'plays a <span class="tinted">podcast</span>.', picture: 's5-editor' }],
+      ],
+    },
   },
   {
     name: 'Sleep',
@@ -123,11 +130,10 @@ const STOPS = [
     strip: 'tue-2230',
     facing: 5,
     tabBar: 'lav-sleep',
-    dwell: 15800,
+    dwell: 10500,
     heading: 'Drift off to<br><span class="turning tinted">{ending}</span>',
     line: 'Fall asleep to a podcast, rain, white noise, or other comforting sounds. Set a timer, or play to the end of the episode.',
-    spoken:
-      'Drift off to a bedtime story, white noise, your favorite podcast, the sound of rain, something boring, or a sleepy meditation.',
+    spoken: 'Drift off to a bedtime story, white noise, your favorite podcast, or something boring.',
     phone:
       'On the phone: the Sleep tab at 10:30 PM, under the moon over Mt. Hood. A sleep timer plays each choice in turn: a podcast to the end of its episode, a sound until the 7:15 AM alarm, or a 30-minute timer.',
     screen: {
@@ -135,14 +141,12 @@ const STOPS = [
       recording: 's6',
       ending: 'a bedtime story.',
       turnsFrom: 2700,
-      turnsEvery: 15950,
+      turnsEvery: 10650,
       turns: [
         [0, { ending: 'white noise.', picture: 's6-b' }],
         [2650, { ending: 'your favorite podcast.', picture: 's6-f' }],
-        [5300, { ending: 'the sound of rain.', picture: 's6-d' }],
-        [7950, { ending: 'something boring.', picture: 's6-c' }],
-        [10600, { ending: 'a sleepy meditation.', picture: 's6-e' }],
-        [13250, { ending: 'a bedtime story.', picture: 's6-a' }],
+        [5300, { ending: 'something boring.', picture: 's6-c' }],
+        [7950, { ending: 'a bedtime story.', picture: 's6-a' }],
       ],
     },
   },
@@ -231,6 +235,7 @@ const tour = {
   position: firstStop,
   current: firstStop,
   arrivedAt: null,
+  headedFor: null,
   lastSettled: firstStop,
   wordsShown: null,
   direction: 1,
@@ -240,7 +245,7 @@ const tour = {
   inView: true,
   layout: null,
 };
-const MEDIA_VERSION = '?v=de76d4c4';
+const MEDIA_VERSION = '?v=6c5d3d0d';
 const pictureURL = (name) => `tour/screens/${name}.webp${MEDIA_VERSION}`;
 const interfaceURL = (name) => `tour/ui/${name}.webp${MEDIA_VERSION}`;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -287,16 +292,14 @@ function stripsAlong(from, to, arrival) {
   for (let stop = from; stop < to; stop++) {
     const start = STOPS[stop].minute;
     const end = stop + 1 === to ? arrival.minute : STOPS[stop + 1].minute;
-    places.push({ at: stop, strip: STOPS[stop].strip, own: true });
+    places.push({ at: stop, strip: STOPS[stop].strip });
     STRIPS.filter((name) => name !== STOPS[LOOK_AROUND].strip && !SKIPPED.has(name))
       .map((name) => ({ name, minute: minuteOf(name) }))
       .filter(({ minute }) => minute > start && minute < end)
       .sort((a, b) => a.minute - b.minute)
-      .forEach(({ name, minute }) =>
-        places.push({ at: stop + (minute - start) / (end - start), strip: name, own: false }),
-      );
+      .forEach(({ name, minute }) => places.push({ at: stop + (minute - start) / (end - start), strip: name }));
   }
-  places.push({ at: to, strip: arrival.strip, own: true });
+  places.push({ at: to, strip: arrival.strip });
   return places;
 }
 const NIGHT_AND_DAY = stripsAlong(0, WAKE_UP, { strip: SUNRISE[0], minute: minuteOf(SUNRISE[0]) });
@@ -319,22 +322,27 @@ function stripsWithin(stop, reach) {
   });
   return names;
 }
+const stripsNear = (stop, reach) =>
+  new Set([stop, tour.headedFor ?? stop].flatMap((place) => [...stripsWithin(place, reach)]));
 function loadStripsNear(stop) {
-  stripsWithin(stop, 2).forEach((name) => {
+  stripsNear(stop, 2).forEach((name) => {
     const element = stripElement(name);
     if (!element || wanted.has(name)) return;
     wanted.add(name);
     const image = new Image();
-    image.onload = () => {
-      if (!wanted.has(name)) return;
-      element.style.backgroundImage = `url(${stripURL(name)})`;
-      ready.add(name);
-      lastBlend = '';
-      drawPosition();
-    };
     image.src = stripURL(name);
+    image.decode().then(
+      () => {
+        if (!wanted.has(name)) return;
+        element.style.backgroundImage = `url(${stripURL(name)})`;
+        ready.add(name);
+        lastBlend = '';
+        drawPosition();
+      },
+      () => wanted.delete(name),
+    );
   });
-  const kept = stripsWithin(stop, 3);
+  const kept = stripsNear(stop, 3);
   allStrips().forEach((element) => {
     const name = element.dataset.strip;
     if (!wanted.has(name) || kept.has(name) || element.style.visibility === 'visible') return;
@@ -343,18 +351,34 @@ function loadStripsNear(stop) {
     element.style.backgroundImage = '';
   });
 }
+const CAMP_WAIT = 1200; 
+function whenCampIsIn(from, to) {
+  const [start, end] = [Math.min(from, to), Math.max(from, to)];
+  const onTheWay = [...NIGHT_AND_DAY, ...MORNING].filter(({ at }) => at >= start && at <= end && end - start < 1.1);
+  const needed = new Set([STOPS[to].strip, ...onTheWay.map(({ strip }) => strip)]);
+  const isIn = () => [...needed].every((name) => ready.has(name) || !wanted.has(name));
+  const since = performance.now();
+  return new Promise((resolve) => {
+    const look = () => {
+      if (isIn() || performance.now() - since > CAMP_WAIT) resolve();
+      else setTimeout(look, 40);
+    };
+    look();
+  });
+}
 let lastBlend = '';
 let sunrise = null;
-function blend(under, over, amount) {
-  const key = `${under}|${over}|${amount.toFixed(3)}`;
+function blend(under, over, amount, upcoming = '') {
+  const key = `${under}|${over}|${amount.toFixed(3)}|${upcoming}`;
   if (key === lastBlend) return;
   lastBlend = key;
   allStrips().forEach(({ dataset: { strip }, style }) => {
     const isOver = strip === over && amount > 0;
     const isUnder = strip === under;
-    style.visibility = isOver || isUnder ? 'visible' : 'hidden';
+    const isUpcoming = strip === upcoming && !isUnder && !isOver;
+    style.visibility = isOver || isUnder || isUpcoming ? 'visible' : 'hidden';
     style.zIndex = isOver ? 2 : isUnder ? 1 : 0;
-    style.opacity = isOver ? amount : isUnder ? 1 : 0;
+    style.opacity = isOver ? amount : isUnder || isUpcoming ? 1 : 0;
   });
 }
 function blendCamp() {
@@ -363,11 +387,14 @@ function blendCamp() {
     return;
   }
   const { position } = tour;
-  const places = (position <= WAKE_UP ? NIGHT_AND_DAY : MORNING).filter(({ own, strip }) => own || ready.has(strip));
-  let i = 0;
-  while (i < places.length - 2 && position > places[i + 1].at) i++;
-  const [from, to] = [places[i], places[i + 1]];
-  blend(from.strip, to.strip, clamp((position - from.at) / (to.at - from.at), 0, 1));
+  const places = (position <= WAKE_UP ? NIGHT_AND_DAY : MORNING).filter(({ strip }) => ready.has(strip));
+  if (!places.length) return;
+  const next = places.findIndex(({ at }) => at > position);
+  const to = next < 0 ? places.length - 1 : next;
+  const from = Math.max(0, to - 1);
+  const amount = to === from ? 1 : shareBetween(places[from].at, places[to].at, position);
+  const ahead = tour.direction < 0 && amount ? from - 1 : amount ? to + 1 : to;
+  blend(places[from].strip, places[to].strip, amount, places[ahead]?.strip);
 }
 function startSunrise() {
   const { visit } = tour;
@@ -417,10 +444,9 @@ function positionAt(x) {
 const phoneShare = () => Math.min(1, tour.layout.phoneReach / tour.layout.trackReach);
 const phoneX = (position) => tour.layout.width / 2 + trackX(position) * phoneShare();
 const headingHTML = (stop, ending) => STOPS[stop].heading.replace('{ending}', ending);
-const hasEndings = (stop) => STOPS[stop].screen.ending !== undefined;
 function endingsOf(stop) {
-  const { ending = '', turns = [] } = STOPS[stop].screen;
-  return [ending, ...turns.map(([, change]) => change.ending).filter(Boolean)];
+  const { ending = '', opening = [], turns = [] } = STOPS[stop].screen;
+  return [ending, ...[...opening, ...turns].map(([, change]) => change.ending).filter(Boolean)];
 }
 const wordsStop = () => tour.wordsShown ?? tour.current;
 let measuredFor = '';
@@ -472,23 +498,24 @@ function placeBeside(stop) {
   byId('wash').classList.add('is-on');
   drawWash();
 }
-const fittedSizes = {};
 function fitHeading() {
   const heading = byId('stop-heading');
   const fullSize = Number(heading.dataset.size) || 0;
   if (!fullSize || tour.layout.mode === 'stacked') return;
   const stop = wordsStop();
-  const key = `${stop}|${tour.layout.width}|${fullSize}`;
-  let size = fittedSizes[key] || fullSize;
+  const measure = byId('measure-heading');
+  const fits = (size) => {
+    measure.style.cssText = `width:${heading.offsetWidth}px;font-size:${size}px`;
+    const lineHeight = parseFloat(getComputedStyle(measure).lineHeight) || size * 1.1;
+    return endingsOf(stop).every((ending) => {
+      measure.innerHTML = headingHTML(stop, ending);
+      const written = measure.querySelectorAll('br').length + 1;
+      return Math.round(measure.offsetHeight / lineHeight) <= written;
+    });
+  };
+  let size = fullSize;
+  while (size > fullSize * 0.75 && !fits(size)) size--;
   heading.style.fontSize = px(size);
-  const written = (heading.innerHTML.match(/<br/gi) || []).length + 1;
-  const drawn = () =>
-    Math.round(heading.offsetHeight / (parseFloat(getComputedStyle(heading).lineHeight) || fullSize * 1.1));
-  while (size > fullSize * 0.8 && drawn() > written) {
-    size--;
-    heading.style.fontSize = px(size);
-  }
-  if (hasEndings(stop)) fittedSizes[key] = size;
 }
 function placeWords() {
   if (!tour.layout) return;
@@ -596,6 +623,42 @@ function showEnding(stop, ending) {
   part.style.opacity = 1;
   placeWords();
   placeShades();
+}
+const CIRCLE_LENGTH = 66; 
+const CIRCLE_FADE = 300; 
+let circleFills = [];
+const knob = () => byId('slider-knob');
+const isRoundOn = () => knob().classList.contains('is-on-round');
+function fillCircle(seenAt, length = seenAt, options = {}) {
+  const full = { strokeDashoffset: 0, opacity: 1 };
+  const start = { strokeDashoffset: CIRCLE_LENGTH, opacity: 1 };
+  const frames =
+    length > seenAt
+      ? [
+          start,
+          { ...full, offset: seenAt / length },
+          { ...full, offset: 1 - CIRCLE_FADE / length },
+          { ...full, opacity: 0 },
+        ]
+      : [start, full];
+  return byId('round-circle').animate(frames, { duration: length, fill: 'forwards', ...options });
+}
+function startRound({ seenAt, backAt, every }) {
+  circleFills.forEach((animation) => animation.cancel());
+  const [seen, back, round] = [seenAt, backAt, every].map((time) => time * SLOWER);
+  circleFills = every
+    ? [
+        fillCircle(seen, back),
+        fillCircle(round - (back - seen), round, { delay: back, fill: 'none', iterations: Infinity }),
+      ]
+    : [fillCircle(seen)];
+  knob().classList.add('is-on-round');
+}
+const holdRound = () => circleFills.forEach((animation) => animation.pause());
+const releaseRound = () => circleFills.forEach((animation) => animation.play());
+function endRound() {
+  holdRound();
+  knob()?.classList.remove('is-on-round');
 }
 const FADE = 450; 
 const ENDING_GAP = 600; 
@@ -745,6 +808,14 @@ function scheduleStep() {
     Math.max(0, at - elapsed),
   );
 }
+function showRound(stop) {
+  const { screen: script, dwell } = STOPS[stop];
+  const { opening = [], turns = [], turnsFrom, turnsEvery } = script;
+  const changes = stop === LOOK_AROUND ? !reduceMotion : opening.length || turns.length;
+  if (!changes) return;
+  const [lastTurn] = turns.at(-1) ?? [0];
+  startRound({ seenAt: dwell, backAt: turnsFrom + lastTurn + ENDING_GAP, every: turnsEvery });
+}
 function openScreen(stop) {
   closeScreen();
   const script = STOPS[stop].screen;
@@ -772,12 +843,17 @@ function openScreen(stop) {
   });
   screen.classList.add('is-on');
   byId('download').classList.toggle('is-on', Boolean(script.showsDownload));
-  if (isResting()) visit.heldAt = performance.now();
-  else scheduleStep();
+  if (isResting()) {
+    visit.heldAt = performance.now();
+    return;
+  }
+  scheduleStep();
+  showRound(stop);
 }
 function closeScreen() {
   if (visit) clearTimeout(visit.timer);
   visit = null;
+  endRound();
   recording = null;
   pictureShown = null;
   screen.querySelectorAll('video').forEach((video) => video.remove());
@@ -789,6 +865,7 @@ function holdScreen() {
   if (!visit || visit.heldAt !== null) return;
   visit.heldAt = performance.now();
   clearTimeout(visit.timer);
+  holdRound();
   recording?.pause();
 }
 function releaseScreen() {
@@ -802,6 +879,8 @@ function releaseScreen() {
   visit.heldFor += performance.now() - visit.heldAt;
   visit.heldAt = null;
   scheduleStep();
+  if (isRoundOn() && visit.stop !== LOOK_AROUND) releaseRound();
+  else showRound(visit.stop);
   if (recording && !recording.ended) resumeRecording();
 }
 const GLIMPSES = STOPS.map(({ screen }, stop) => {
@@ -905,7 +984,7 @@ function drawSlider() {
     <div id="slider" role="slider" tabindex="0" aria-label="Through the day" aria-valuemin="1" aria-valuemax="${STOPS.length}">
       ${STRETCHES.map(segmentHTML).join('')}${STOPS.map((_, stop) => dotHTML(stop)).join('')}
       <span id="slider-knob"><svg viewBox="-18 -18 36 36" aria-hidden="true">
-        <circle class="focus-ring" r="14.5"/><circle class="halo" r="10.5"/><circle id="slider-dot" r="6.2"/>
+        <circle class="focus-ring" r="14.5"/><circle class="halo" r="10.5"/><g class="round"><circle id="round-circle" r="10.5"/></g><circle id="slider-dot" r="6.2"/>
       </svg></span>
     </div>`;
   slider = byId('slider');
@@ -918,7 +997,7 @@ function drawSlider() {
   const release = () => {
     if (!tour.sliderHeld) return;
     tour.sliderHeld = false;
-    goTo(Math.round(tour.position));
+    landOn(Math.round(tour.position));
   };
   slider.addEventListener('pointerdown', (event) => {
     tour.sliderHeld = true;
@@ -933,7 +1012,7 @@ function drawSlider() {
   slider.addEventListener('pointerup', release);
   slider.addEventListener('pointercancel', release);
   slider.addEventListener('keydown', (event) => {
-    const { current } = tour;
+    const current = placeAhead();
     const stop = {
       ArrowRight: current + 1,
       ArrowUp: current + 1,
@@ -1633,31 +1712,55 @@ const isGliding = () => glideFrame !== 0;
 function stopGliding() {
   cancelAnimationFrame(glideFrame);
   glideFrame = 0;
+  tour.headedFor = null;
 }
-const easeGlide = (t) => 1 - (1 - t) ** 3 * (1 + 0.6 * t);
-function glideTo(position) {
+const AFTER_DRAG = {
+  time: (distance) => (distance < 0.6 ? 320 + 520 * distance : Math.min(1500, 560 + 330 * distance ** 0.8)),
+  start: 0.6,
+};
+const FROM_REST = { time: (distance) => Math.min(2200, 800 + 450 * distance ** 0.8), start: 2.4 };
+const easeGlide = (t, start) => 1 - (1 - t) ** 3 * (1 + start * t);
+const travelTime = (stops) => (reduceMotion ? 0 : FROM_REST.time(stops));
+function glideTo(position, { time, start }) {
   stopGliding();
   if (reduceMotion) {
     setPosition(position);
     return;
   }
+  tour.headedFor = position;
   const from = tour.position;
-  const distance = Math.abs(position - from);
-  const duration = distance < 0.6 ? 320 + 520 * distance : Math.min(1500, 560 + 330 * distance ** 0.8);
+  const duration = time(Math.abs(position - from));
   const startedAt = performance.now();
   const step = (now) => {
-    const t = Math.min(1, (now - startedAt) / duration);
-    if (t >= 1) glideFrame = 0;
-    setPosition(from + (position - from) * easeGlide(t));
+    const t = clamp((now - startedAt) / duration, 0, 1);
+    if (t >= 1) {
+      glideFrame = 0;
+      tour.headedFor = null;
+    }
+    setPosition(from + (position - from) * easeGlide(t, start));
     if (t < 1) glideFrame = requestAnimationFrame(step);
   };
   glideFrame = requestAnimationFrame(step);
 }
+const isThere = (stop) => Math.abs(tour.position - stop) <= 0.003;
+function landOn(stop) {
+  const target = clamp(stop, 0, LAST);
+  tour.moved = true;
+  if (!isThere(target)) glideTo(target, AFTER_DRAG);
+}
 function goTo(stop) {
   const target = clamp(stop, 0, LAST);
   tour.moved = true;
-  if (Math.abs(tour.position - target) > 0.003) glideTo(target);
+  if (target === tour.headedFor) return;
+  const isMoving = isGliding();
+  if (!isMoving && tour.headedFor === null && isThere(target)) return;
+  tour.headedFor = target;
+  loadStripsNear(tour.current);
+  whenCampIsIn(tour.position, target).then(() => {
+    if (tour.headedFor === target) glideTo(target, isMoving ? AFTER_DRAG : FROM_REST);
+  });
 }
+const placeAhead = () => tour.headedFor ?? tour.current;
 const area = byId('drag-area');
 const DEAD_ZONE = 6; 
 const TRAIL = 6; 
@@ -1718,8 +1821,8 @@ function endDrag(event) {
   }
   const { phoneShift, screenLeft, screenWidth } = tour.layout;
   const left = screenLeft + phoneShift;
-  if (event.clientX < left - 8) goTo(tour.current - 1);
-  else if (event.clientX > left + screenWidth + 8) goTo(tour.current + 1);
+  if (event.clientX < left - 8) goTo(placeAhead() - 1);
+  else if (event.clientX > left + screenWidth + 8) goTo(placeAhead() + 1);
 }
 function landDrag(speed) {
   const { lastSettled, position } = tour;
@@ -1736,7 +1839,7 @@ function landDrag(speed) {
     const direction = grabsPhone() ? dragDirection : 1;
     stop += nudged ? Math.sign(position - lastSettled) : direction * Math.sign(speed);
   }
-  goTo(stop);
+  landOn(stop);
 }
 let scrolledAt = 0;
 let settleTimer = 0;
@@ -1755,8 +1858,7 @@ function settle() {
   const { lastSettled, position } = tour;
   let stop = Math.round(position);
   if (stop === lastSettled && Math.abs(position - lastSettled) >= 0.12) stop += Math.sign(position - lastSettled);
-  stop = clamp(stop, 0, LAST);
-  if (Math.abs(position - stop) > 0.003) glideTo(stop);
+  landOn(stop);
 }
 const OTHER_CONTROLS = 'input, textarea, select, [contenteditable], summary, details';
 function pressKey(event) {
@@ -1766,8 +1868,8 @@ function pressKey(event) {
   const inTour = target.closest?.('#tour');
   if (target.closest?.(OTHER_CONTROLS) || (target !== document.body && !inTour)) return;
   const stop = {
-    ArrowRight: tour.current + 1,
-    ArrowLeft: tour.current - 1,
+    ArrowRight: placeAhead() + 1,
+    ArrowLeft: placeAhead() - 1,
     ...(inTour ? { Home: 0, End: LAST } : {}),
   }[event.key];
   if (stop === undefined) return;
@@ -1783,8 +1885,8 @@ function listenForGestures() {
     area.classList.remove('is-dragging');
   });
   byId('stage').addEventListener('wheel', scrollSideways, { passive: false });
-  byId('previous-stop').addEventListener('click', () => goTo(tour.current - 1));
-  byId('next-stop').addEventListener('click', () => goTo(tour.current === LAST ? 0 : tour.current + 1));
+  byId('previous-stop').addEventListener('click', () => goTo(placeAhead() - 1));
+  byId('next-stop').addEventListener('click', () => goTo(tour.current === LAST ? 0 : placeAhead() + 1));
   addEventListener('keydown', pressKey);
 }
 const HINT_WAIT = 900; 
@@ -1824,8 +1926,6 @@ function lean() {
   };
   requestAnimationFrame(step);
 }
-const TRAVEL = reduceMotion ? 0 : 890; 
-const RETURN_TRAVEL = 1500; 
 const RING_LENGTH = 113.1; 
 const LABELS = { play: 'Play the day', pause: 'Pause the day', again: 'Play the day again' };
 let playing = false;
@@ -1834,7 +1934,7 @@ let ring = null;
 const restTime = (stop) => STOPS[stop].dwell * SLOWER;
 const stopHere = () => Math.round(tour.position);
 function playLength() {
-  const total = STOPS.slice(1).reduce((sum, _, i) => sum + TRAVEL + restTime(i + 1), 0);
+  const total = STOPS.slice(1).reduce((sum, _, i) => sum + travelTime(1) + restTime(i + 1), 0);
   const seconds = Math.round(total / 5000) * 5;
   if (seconds < 90) return `${seconds} s`;
   return `${Math.floor(seconds / 60)} min${seconds % 60 ? ` ${seconds % 60} s` : ''}`;
@@ -1865,7 +1965,7 @@ function playNext() {
     showState('again');
     return;
   }
-  fillRing(TRAVEL + restTime(stop + 1));
+  fillRing(travelTime(1) + restTime(stop + 1));
   goTo(stop + 1);
 }
 function restAt(stop) {
@@ -1881,7 +1981,7 @@ function startPlaying() {
     playNext();
     return;
   }
-  fillRing(RETURN_TRAVEL + restTime(0));
+  fillRing(travelTime(LAST) + restTime(0));
   goTo(0);
 }
 function stopPlaying() {

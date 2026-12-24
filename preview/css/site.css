@@ -2197,6 +2197,25 @@ body.hush-heading #heading-shade {
   fill: #15181c;
   stroke: #fff;
   stroke-width: 2;
+  transition: stroke-opacity 0.4s;
+}
+#slider-knob .round {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+#round-circle {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  transform: rotate(-90deg);
+  stroke-dasharray: 66;
+  stroke-dashoffset: 66;
+}
+#slider-knob.is-on-round .round {
+  opacity: 1;
+}
+#slider-knob.is-on-round .halo {
+  stroke-opacity: 0.32;
 }
 #slider-dot {
   transition: fill 0.4s;
