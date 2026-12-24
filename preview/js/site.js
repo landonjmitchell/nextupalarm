@@ -886,6 +886,8 @@ const STRETCHES = CHAPTERS.map(({ stops, tint }, i) => {
   return { start, end, tint };
 });
 const GAP = 3; 
+const LABEL_GAP = 10; 
+const PLAY_ROOM = 72; 
 let slider = null;
 function segmentHTML({ start, end, tint }) {
   const before = start ? GAP : 0;
@@ -961,7 +963,7 @@ function drawChapters() {
   const box = byId('chapters');
   box.innerHTML = CHAPTERS.map(({ name, stops }, i) => {
     const { start, end } = STRETCHES[i];
-    return `<button type="button" data-stop="${stops[0]}" aria-label="${name}" style="left: ${percent(start)}; width: ${percent(end - start)}"><span class="label">${name}</span></button>`;
+    return `<button type="button" data-stop="${stops[0]}" style="left: ${percent(start)}; width: ${percent(end - start)}"><span class="label">${name}</span></button>`;
   }).join('');
   box.addEventListener('click', ({ target }) => {
     const button = target.closest('button');
@@ -985,22 +987,22 @@ function markStop() {
   slider.setAttribute('aria-valuenow', current + 1);
   slider.setAttribute('aria-valuetext', `Stop ${current + 1}: ${STOPS[current].name}, ${timeOf(current)}`);
 }
-function placeChapters() {
-  if (!slider) return;
-  const box = byId('chapters');
+function placeSlider() {
+  const root = document.documentElement;
   const stage = byId('stage').getBoundingClientRect();
+  root.classList.remove('has-short-slider');
+  root.classList.toggle('has-short-slider', byId('slider-box').getBoundingClientRect().left - stage.left < PLAY_ROOM);
+  const box = byId('chapters');
   const { left, top, width } = slider.getBoundingClientRect();
   Object.assign(box.style, {
-    left: `${left - stage.left}px`,
-    top: `${top - stage.top - 17}px`,
-    width: `${width}px`,
+    left: px(left - stage.left),
+    top: px(top - stage.top - 17),
+    width: px(width),
   });
-  box.classList.remove('is-compact');
-  const labels = [...box.querySelectorAll('.label')]
-    .map((label) => label.getBoundingClientRect())
-    .filter((label) => label.width);
-  const touch = labels.some((label, i) => i > 0 && label.left < labels[i - 1].right + 10);
-  box.classList.toggle('is-compact', touch);
+  box.hidden = false;
+  const labels = [...box.querySelectorAll('.label')].map((label) => label.getBoundingClientRect());
+  box.hidden = labels.some((label, i) => i > 0 && label.left < labels[i - 1].right + LABEL_GAP);
+  return !box.hidden;
 }
 const BUTTONS_FADE = 1500;
 const HEADING_FADES = 3500;
@@ -1486,7 +1488,8 @@ function layOut() {
   const mode = layoutMode();
   const headerBottom = sizeHeader({ width, height, narrow, short: height < 560 });
   const top = headerBottom + (narrow ? 20 : 16);
-  const bottom = height - (byId('slider-box').offsetHeight + 38);
+  const chaptersShow = placeSlider();
+  const bottom = height - byId('slider-box').offsetHeight - (chaptersShow ? 38 : 18);
   const besideHeight = Math.min(bottom - top - 20, 760);
   const sizes = textSizes(mode, width, besideHeight);
   const heading = byId('stop-heading');
@@ -1527,7 +1530,6 @@ function layOut() {
   placeWords();
   placeShades();
   drawPosition();
-  markChapters();
   placePlay();
 }
 const SETTLED = 0.004; 
@@ -1906,16 +1908,8 @@ function listenForPlay() {
   );
 }
 function placePlay() {
-  const root = document.documentElement;
   const stage = byId('stage').getBoundingClientRect();
-  const sliderBox = byId('slider-box');
-  root.classList.remove('has-short-slider');
-  let slider = sliderBox.getBoundingClientRect();
-  if (!slider.width) return;
-  if (slider.left - stage.left < 72) {
-    root.classList.add('has-short-slider');
-    slider = sliderBox.getBoundingClientRect();
-  }
+  const slider = byId('slider-box').getBoundingClientRect();
   const middle = slider.top - stage.top + slider.height / 2;
   const left = Math.max(8, slider.left - stage.left - 64);
   const top = middle - 20;
@@ -1923,7 +1917,6 @@ function placePlay() {
   button.style.left = px(left);
   button.style.top = px(top);
   showState(button.dataset.state);
-  placeChapters();
   const pause = byId('pause-motion');
   pause.style.left = px(Math.min(stage.width - pause.offsetWidth - 6, slider.right - stage.left + 12));
   pause.style.top = px(middle - pause.offsetHeight / 2);
