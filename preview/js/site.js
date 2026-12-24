@@ -2029,7 +2029,7 @@ const SKY_COLORS = [
 const PARTS_OF_DAY = ['First light', 'By day', 'In the evening', 'At night', ''];
 const FADE_TIME = 400;
 const ORB = { radius: 8, room: 10, fade: 20 };
-const SETS_AT = 0.9;
+const BEHIND = { down: 0.9, up: 0.1 };
 function withPaces(places) {
   const paces = places.slice(1).map(({ y, hour }, i) => (hour - places[i].hour) / (y - places[i].y));
   return places.map((place, i) => {
@@ -2074,6 +2074,7 @@ function startDay() {
     line.setAttribute('width', across);
     line.setAttribute('height', climb + 2);
     find('.ridge-line .outline').setAttribute('d', path);
+    find('#over-ridge path').setAttribute('d', `${path}V${-2 * climb}H0Z`);
     Object.entries(hoodPlace(across)).forEach(([name, value]) => find('.hood-light').setAttribute(name, value));
     findAll('.in-gap [data-along]').forEach((orb) => {
       const along = Number(orb.dataset.along);
@@ -2089,12 +2090,13 @@ function startDay() {
     const section = byId(sky.dataset.before);
     const space = parseFloat(getComputedStyle(section.previousElementSibling).paddingBottom);
     const room = ORB.radius + ORB.room;
-    const sets = 'sets' in sky.dataset && !reduceMotion;
+    const moves = !reduceMotion && sky.dataset.moves;
+    const [orb] = orbs;
     return {
       sky,
-      from: topOf(section) - space + Math.max(...heights) + room,
-      to: topOf(section) + space + (sets ? 0 : Math.min(...heights) - room),
-      sun: sets && { orb: orbs[0], along: Number(orbs[0].dataset.along), up: heights[0] },
+      from: topOf(section) - space + room + (moves === 'up' ? -ORB.radius : Math.max(...heights)),
+      to: topOf(section) + space + (moves === 'down' ? 0 : Math.min(...heights) - room),
+      moving: moves && { orb, moves, along: Number(orb.dataset.along), up: heights[0] },
     };
   };
   const measure = () => {
@@ -2192,13 +2194,17 @@ function startDay() {
   const showInGaps = () => {
     const { height, across, foot, restsAt, gaps } = sizes;
     const line = Math.min(scrollY, restsAt) + height - foot;
-    gaps.forEach(({ sky, from, to, sun }) => {
+    gaps.forEach(({ sky, from, to, moving }) => {
       const seen = smooth(Math.min(shareBetween(from, from + ORB.fade, line), shareBetween(to, to - ORB.fade, line)));
       sky.style.opacity = seen;
       sky.classList.toggle('is-here', seen > 0);
-      if (!sun || !seen) return;
-      const share = shareBetween(from + ORB.fade, to - ORB.fade, line);
-      placeOrb(sun.orb, { along: mix(sun.along, SETS_AT, share), up: mix(sun.up, -ORB.radius, share), across });
+      if (!moving || !seen) return;
+      const { orb, moves, along, up } = moving;
+      const share =
+        moves === 'up'
+          ? shareBetween(from, to - 2 * ORB.fade, line)
+          : shareBetween(to - ORB.fade, from + ORB.fade, line);
+      placeOrb(orb, { along: mix(BEHIND[moves], along, share), up: mix(-ORB.radius, up, share), across });
     });
   };
   const moveLinks = () => {
