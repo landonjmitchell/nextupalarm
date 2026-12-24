@@ -223,6 +223,9 @@ function timeOf(stop) {
 const byId = (id) => document.getElementById(id);
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 const px = (number) => `${number}px`;
+const mix = (from, to, share) => from + (to - from) * share;
+const shareBetween = (from, to, value) => clamp((value - from) / (to - from), 0, 1);
+const smooth = (share) => share * share * (3 - 2 * share);
 const firstStop = clamp((Number(new URLSearchParams(location.search).get('stop')) || 1) - 1, 0, LAST);
 const tour = {
   position: firstStop,
@@ -1972,6 +1975,336 @@ function listenForPause() {
     { threshold: 0.15 },
   ).observe(byId('tour'));
 }
+const HOOD = [
+  639, 639, 639, 639, 639, 639, 639, 639, 639, 639, 639, 638, 635, 633, 630, 627, 622, 614, 608, 604, 601, 597, 595,
+  588, 584, 583, 582, 583, 586, 586, 585, 584, 582, 581, 578, 575, 571, 569, 565, 562, 560, 556, 553, 550, 547, 543,
+  539, 534, 528, 522, 516, 511, 506, 501, 496, 491, 487, 487, 487, 483, 478, 473, 470, 464, 456, 448, 436, 424, 408,
+  391, 378, 376, 377, 380, 398, 402, 418, 435, 445, 452, 464, 475, 486, 497, 505, 512, 517, 521, 524, 529, 534, 538,
+  542, 546, 551, 555, 555, 559, 563, 570, 572, 574, 576, 579, 583, 588, 588, 590, 593, 596, 599, 601, 603, 606, 608,
+  611, 614, 617, 618, 618, 620, 622, 623, 625, 629, 633, 635, 637, 640,
+];
+const GROUND = 640;
+function ridgePath(width) {
+  const isNarrow = width < 700;
+  const hood = Math.min(400, width * 0.64);
+  const middle = width * (isNarrow ? 0.33 : 0.2);
+  const left = Math.max(0, Math.min(middle - hood / 2, 24));
+  const step = hood / (HOOD.length - 1);
+  const points = HOOD.map((y, i) => `L${(left + i * step).toFixed(1)} ${(((y - GROUND) * step) / 16).toFixed(1)}`);
+  return `M0 0${points.join('')}L${width} 0`;
+}
+function ridgeStencil({ path, windowWidth, left, foot, climb }) {
+  const soft = climb * 0.72;
+  const above = Math.round(climb + soft);
+  const canvas = Object.assign(document.createElement('canvas'), { width: windowWidth, height: above + foot });
+  const pen = canvas.getContext('2d');
+  pen.translate(left, above);
+  const land = new Path2D(`${path}L${windowWidth} 0V${foot + 4}H${-left - 4}V0Z`);
+  pen.lineJoin = 'round';
+  const layers = 24;
+  for (let i = 0; i < layers; i++) {
+    pen.strokeStyle = 'rgb(0 0 0 / 0.14)';
+    pen.lineWidth = mix(2 * soft, 0, i / layers);
+    pen.stroke(land);
+  }
+  pen.fill(land);
+  return { image: `url(${canvas.toDataURL()})`, height: px(above + foot) };
+}
+const SUNRISE_HOUR = 5.4;
+const SUNSET_HOUR = 19.4;
+const MOONRISE_HOUR = 20.3;
+const MOONSET_HOUR = 28.4;
+const SKY_COLORS = [
+  { hour: 4, name: 'dawn' },
+  { hour: 6.2, name: 'morning' },
+  { hour: 9, name: 'day' },
+  { hour: 15.5, name: 'day' },
+  { hour: 19.2, name: 'dusk' },
+  { hour: 21.4, name: 'evening' },
+  { hour: 25, name: 'night' },
+  { hour: 28.5, name: 'late' },
+  { hour: 99, name: 'late' },
+];
+const TIMES_OF_DAY = [
+  { until: 7, words: 'First light' },
+  { until: 16.6, words: 'By day' },
+  { until: 20.2, words: 'In the evening' },
+  { until: 28.6, words: 'At night' },
+  { until: 99, words: '' },
+];
+const STILL_HOURS = [
+  { until: 14, hour: 10 },
+  { until: 20, hour: 17.6 },
+  { until: 28.4, hour: 23 },
+  { until: 99, hour: 30 },
+];
+const SUN_RADIUS = 7;
+const MOON_RADIUS = 8;
+const SKY_ROOM = 150;
+function moonlitPath(age) {
+  const isWaxing = age < 0.5;
+  const r = MOON_RADIUS;
+  const bulge = Math.cos(age * 2 * Math.PI) * r;
+  const side = isWaxing ? 1 : 0;
+  const inner = bulge > 0 === isWaxing ? 0 : 1;
+  return `M0 ${-r}A${r} ${r} 0 0 ${side} 0 ${r}A${Math.abs(bulge).toFixed(2)} ${r} 0 0 ${inner} 0 ${-r}Z`;
+}
+const topOf = (element) => element.getBoundingClientRect().top + scrollY;
+function startDay() {
+  const day = document.querySelector('.day');
+  const find = (selector) => day.querySelector(selector);
+  const findAll = (selector) => [...day.querySelectorAll(selector)];
+  const heading = find('.intro h2');
+  const intro = find('.intro');
+  const nav = find('.section-nav');
+  const links = findAll('.section-links a');
+  const linked = links.map((link) => find(link.getAttribute('href')));
+  const features = linked.filter((section) => section.id !== 'price');
+  const skies = findAll('.day-sky');
+  const [, skyAtFoot, skyAtTop] = skies;
+  const caption = find('.time-of-day');
+  const steps = find('.section-steps');
+  const ending = byId('closing');
+  const footer = document.querySelector('.ending footer');
+  let sizes = null;
+  let drawnFor = '';
+  const drawRidge = ({ windowWidth, left, across, foot, climb }) => {
+    const wanted = [windowWidth, left, across, foot].join();
+    if (wanted === drawnFor) return;
+    drawnFor = wanted;
+    const path = ridgePath(across);
+    day.style.setProperty('--left', px(left));
+    findAll('.ridge-line, .sun-and-moon').forEach((drawing) => {
+      drawing.setAttribute('viewBox', `0 ${-SKY_ROOM} ${across} ${SKY_ROOM + 2}`);
+      drawing.setAttribute('width', across);
+      drawing.setAttribute('height', SKY_ROOM + 2);
+    });
+    find('#over-ridge path').setAttribute('d', `${path}V${-SKY_ROOM}H0Z`);
+    find('.ridge-line > path').setAttribute('d', path);
+    const { image, height } = ridgeStencil({ path, windowWidth, left, foot, climb });
+    skyAtFoot.style.setProperty('--stencil', image);
+    skyAtFoot.style.setProperty('--stencil-height', height);
+  };
+  const measure = () => {
+    const windowWidth = document.documentElement.clientWidth;
+    const height = innerHeight;
+    const { left, width: across } = heading.getBoundingClientRect();
+    const style = getComputedStyle(day);
+    const [foot, climb] = ['--foot', '--climb'].map((name) => parseFloat(style.getPropertyValue(name)));
+    drawRidge({ windowWidth, left, across, foot, climb });
+    const start = topOf(day);
+    const rest = topOf(ending);
+    findAll('.day-sky-track').forEach((track) => (track.style.height = px(topOf(footer) - start)));
+    find('.ridge-track').style.height = px(rest + foot - start);
+    const row = topOf(intro) + intro.offsetHeight + parseFloat(getComputedStyle(nav).marginTop);
+    day.style.setProperty('--sky-starts', px(Math.round(row - start)));
+    const places = [intro, ...linked, find('#good-to-know'), ending].map(topOf);
+    const [atIntro, atPodcasts, atAlarms, atSleep, atSky, atPrice, atFacts, atEnding] = places;
+    const hours = [
+      { y: atIntro - height * 0.35, hour: 4.6 },
+      { y: mix(atIntro, atPodcasts, 0.6), hour: 6.2 },
+      { y: atPodcasts, hour: 7.4 },
+      { y: mix(atPodcasts, atAlarms, 0.5), hour: 12 },
+      { y: atAlarms, hour: 16.4 },
+      { y: mix(atAlarms, atSleep, 0.72), hour: 19.4 },
+      { y: atSleep, hour: 20.6 },
+      { y: atSky, hour: 24 },
+      { y: mix(atSky, atPrice, 0.85), hour: 28.4 },
+      { y: atFacts, hour: 30 },
+      { y: atEnding, hour: 31 },
+    ];
+    const right = windowWidth - left - across;
+    sizes = {
+      start,
+      height,
+      across,
+      climb,
+      left,
+      right,
+      hours,
+      atIntro,
+      atEnding,
+      row,
+      restsAt: rest + foot - height,
+      featuresAt: features.map(topOf),
+    };
+    turn();
+  };
+  const hourAt = (y) => {
+    const { hours } = sizes;
+    const next = hours.findIndex((place) => y < place.y);
+    if (next === 0) return hours[0].hour;
+    if (next < 0) return hours.at(-1).hour;
+    const [from, to] = [hours[next - 1], hours[next]];
+    return mix(from.hour, to.hour, shareBetween(from.y, to.y, y));
+  };
+  const colorSky = (hour) => {
+    const next = Math.max(
+      1,
+      SKY_COLORS.findIndex((color) => color.hour > hour),
+    );
+    const [from, to] = [SKY_COLORS[next - 1], SKY_COLORS[next]];
+    day.style.setProperty('--sky-from', `var(--${from.name})`);
+    day.style.setProperty('--sky-to', `var(--${to.name})`);
+    day.style.setProperty('--sky-from-low', `var(--${from.name}-low)`);
+    day.style.setProperty('--sky-to-low', `var(--${to.name}-low)`);
+    day.style.setProperty('--sky-share', `${(shareBetween(from.hour, to.hour, hour) * 100).toFixed(1)}%`);
+  };
+  const putInSky = (selector, share) => {
+    const { across, climb } = sizes;
+    const isUp = share > 0 && share < 1;
+    const x = across * mix(across < 700 ? 0.4 : 0.235, 0.95, share);
+    const y = mix(SUN_RADIUS * 1.6, SUN_RADIUS * 1.2, share) - climb * Math.sin(Math.PI * share);
+    findAll(selector).forEach((body) => {
+      body.style.display = isUp ? '' : 'none';
+      body.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+    });
+  };
+  const moveSunAndMoon = (hour) => {
+    putInSky('.sun', (hour - SUNRISE_HOUR) / (SUNSET_HOUR - SUNRISE_HOUR));
+    const night = (hour - MOONRISE_HOUR) / (MOONSET_HOUR - MOONRISE_HOUR);
+    putInSky('.moon', night);
+    const lit = moonlitPath(mix(0.08, 0.92, shareBetween(0, 1, night)));
+    findAll('.moon-lit').forEach((path) => path.setAttribute('d', lit));
+  };
+  const tintSunAndMoon = (spot) => {
+    const { height, featuresAt } = sizes;
+    const at = Math.max(
+      0,
+      featuresAt.findLastIndex((y) => y - height * 0.12 < spot),
+    );
+    const tintOf = (section) => section.style.getPropertyValue('--tint');
+    day.style.setProperty('--orb-from', tintOf(features[Math.max(0, at - 1)]));
+    day.style.setProperty('--orb-to', tintOf(features[at]));
+    day.style.setProperty(
+      '--orb-share',
+      `${(100 * smooth(shareBetween(-0.12, 0.12, (spot - featuresAt[at]) / height))).toFixed(1)}%`,
+    );
+  };
+  const moveRidge = (shown) => {
+    const { across, left, right, restsAt } = sizes;
+    const past = Math.max(0, scrollY - restsAt);
+    day.style.setProperty('--shown', shown);
+    steps.classList.toggle('is-shown', shown > 0.5);
+    const opened = smooth(shareBetween(restsAt - 300, restsAt, scrollY));
+    find('.ridge-reach').setAttribute(
+      'd',
+      `M0 0H${(-left * opened).toFixed(1)}M${across} 0H${(across + right * opened).toFixed(1)}`,
+    );
+    skyAtFoot.style.opacity = shown * (1 - smooth(shareBetween(0, 110, past)));
+    skyAtFoot.style.setProperty('--past-rest', px(Math.min(past, 400)));
+  };
+  const moveLinks = (shown) => {
+    const { height, row, atEnding } = sizes;
+    const stays = 1 - smooth(shareBetween(atEnding - height * 0.98, atEnding - height * 0.72, scrollY));
+    nav.style.setProperty('--pinned', smooth(shareBetween(row - 110, row, scrollY)).toFixed(3));
+    nav.style.opacity = stays;
+    nav.style.visibility = stays > 0.02 ? '' : 'hidden';
+    skyAtTop.style.setProperty('--under-links', shareBetween(row, row + 50, scrollY).toFixed(2));
+    skyAtTop.style.opacity = shown * stays;
+    const current = linked.findLast((section) => section.getBoundingClientRect().top < height * 0.5);
+    links.forEach((link, i) => {
+      if (linked[i] === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  const turn = () => {
+    const { start, height, atIntro } = sizes;
+    day.style.setProperty('--sky-down', px(Math.max(0, start - scrollY)));
+    const spot = scrollY + height * 0.55;
+    const hour = hourAt(spot);
+    colorSky(hour);
+    const { words } = TIMES_OF_DAY.find(({ until }) => hour < until);
+    if (words) caption.textContent = words;
+    caption.classList.toggle('is-out', !words);
+    moveSunAndMoon(reduceMotion ? STILL_HOURS.find(({ until }) => hour < until).hour : hour);
+    tintSunAndMoon(spot);
+    const shown = smooth(shareBetween(atIntro - height * 0.4, atIntro - height * 0.1, scrollY));
+    moveRidge(shown);
+    moveLinks(shown);
+  };
+  let frame = 0;
+  addEventListener(
+    'scroll',
+    () => {
+      if (frame || !sizes) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        turn();
+      });
+    },
+    { passive: true },
+  );
+  addEventListener('resize', measure);
+  new ResizeObserver(measure).observe(day);
+  document.fonts.ready.then(measure);
+}
+const GLIDE_TIME = 1200;
+const NEXT_UP_TINT = 'var(--moss)';
+function startSectionSteps() {
+  const [up, down] = document.querySelectorAll('.section-steps button');
+  const ending = byId('closing');
+  const sections = [...document.querySelectorAll('.day .intro, .day .section'), ending];
+  const findStops = () => {
+    const room = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const end = document.documentElement.scrollHeight - innerHeight;
+    return sections.reduce((found, section) => {
+      const { top, bottom } = section.getBoundingClientRect();
+      if (section.id === 'good-to-know' && bottom + scrollY <= found.at(-1).y + innerHeight) return found;
+      const y = Math.min(end, Math.round(top + scrollY - (section === ending ? 0 : room)));
+      return [...found, { y, tint: section.style.getPropertyValue('--tint') || NEXT_UP_TINT }];
+    }, []);
+  };
+  let stops = [];
+  let headedFor = null;
+  let glideTimer = 0;
+  const place = () => headedFor ?? scrollY;
+  const stopAbove = () => stops.findLast(({ y }) => y < place() - 8);
+  const stopBelow = () => stops.find(({ y }) => y > place() + 8);
+  const paint = () => {
+    [
+      [up, stopAbove()],
+      [down, stopBelow()],
+    ].forEach(([button, stop]) => {
+      button.setAttribute('aria-disabled', !stop);
+      button.style.setProperty('--goes-to', stop?.tint ?? NEXT_UP_TINT);
+    });
+  };
+  const measure = () => {
+    stops = findStops();
+    paint();
+  };
+  const arrive = () => (headedFor = null);
+  const step = (findStop) => () => {
+    stops = findStops();
+    const stop = findStop();
+    if (!stop) return;
+    headedFor = stop.y;
+    paint();
+    clearTimeout(glideTimer);
+    glideTimer = setTimeout(arrive, GLIDE_TIME);
+    scrollTo({ top: stop.y, behavior: reduceMotion ? 'instant' : 'smooth' });
+  };
+  up.addEventListener('click', step(stopAbove));
+  down.addEventListener('click', step(stopBelow));
+  addEventListener('scrollend', arrive);
+  addEventListener('wheel', arrive, { passive: true });
+  addEventListener('touchmove', arrive, { passive: true });
+  addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true });
+  addEventListener('resize', measure);
+  new ResizeObserver(measure).observe(document.querySelector('.day'));
+}
+function listenForMore() {
+  document.querySelectorAll('.show-more').forEach((button) => {
+    button.addEventListener('click', () => {
+      const section = button.closest('.section');
+      section.classList.add('is-open');
+      const first = section.querySelector('.is-extra');
+      first.tabIndex = -1;
+      first.focus({ preventScroll: true });
+    });
+  });
+}
 const TURN_TIME = 6000; 
 let showsPaused = reduceMotion || motion.paused;
 const refreshers = [];
@@ -2048,20 +2381,23 @@ const CLOUDS = [
 function startEnding() {
   const ending = document.getElementById('closing');
   const star = ending.querySelector('.shooting-star');
-  const badge = ending.querySelector('.app-store a');
+  const words = ending.querySelector('h2');
+  const badge = ending.querySelector('.app-store');
   let timer = 0;
   let onScreen = false;
   let seen = false;
   const findSky = (isRight) => {
     const box = ending.getBoundingClientRect();
-    const button = badge.getBoundingClientRect();
+    const button = badge.querySelector('a').getBoundingClientRect();
+    const middle = { left: box.left + box.width / 2, right: box.left + box.width / 2 };
+    const { left: untilX, right: fromX } = button.width ? button : middle;
     const picture = ending.querySelector(':scope > img').getBoundingClientRect();
     const scale = picture.width / NIGHT_WIDTH;
     const inEnding = (x, y) => [picture.left - box.left + x * scale, picture.top - box.top + y * scale];
     return {
-      left: isRight ? button.right - box.left : 0,
-      right: isRight ? box.width : button.left - box.left,
-      top: ending.querySelector('h2').getBoundingClientRect().bottom - box.top,
+      left: isRight ? fromX - box.left : 0,
+      right: isRight ? box.width : untilX - box.left,
+      top: words.getBoundingClientRect().bottom - box.top,
       bottom: inEnding(0, SUMMIT)[1],
       clouds: CLOUDS.map((cloud) => {
         const [left, top] = inEnding(cloud.left, cloud.top);
@@ -2108,7 +2444,7 @@ function startEnding() {
       schedule();
     },
     { rootMargin: '0px 0px -15% 0px', threshold: 1 },
-  ).observe(badge);
+  ).observe(words);
   document.addEventListener('visibilitychange', schedule);
   onPauseChange(schedule);
 }
@@ -2148,6 +2484,9 @@ function startTour() {
   hintOnce();
 }
 startTour();
+startDay();
+startSectionSteps();
+listenForMore();
 startShows();
 startEnding();
 })();
