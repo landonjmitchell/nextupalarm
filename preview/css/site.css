@@ -60,7 +60,8 @@ html:not(.js) .ar{display:none}
 .cmp{border-collapse:collapse;width:100%}
 .cmp th,.cmp td{padding:12px 18px;border-bottom:1px solid var(--l);text-align:center}
 .cmp th{font:600 1.125rem var(--np)}.cmp th small{display:block;font:500 .8125rem var(--sans);color:var(--acc);white-space:nowrap}
-.cmp tbody th{font:inherit;color:var(--t2)}
+.cmp thead th{vertical-align:baseline}  
+.cmp tbody th{font:inherit;color:var(--t2)}.cmp tbody th span{white-space:nowrap}
 .cmp th:first-child,.cmp td:first-child{text-align:left;padding-left:0}
 .cmp .yes{color:var(--acc);width:22px;height:22px;vertical-align:middle}
 .cmp .inf{color:var(--acc);width:30px;height:22px;vertical-align:middle}
@@ -103,7 +104,7 @@ footer a{color:var(--t2)}
   .turn{margin-top:28px}
   .sets{grid-template-columns:1fr;gap:14px}.sets li{align-items:center}.js .sets li{grid-column:1;grid-row:var(--c)}
   .views{grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px}
-  .cmp{font-size:.9375rem}.cmp th,.cmp td{padding:11px 8px}
+  .cmp{font-size:.9375rem}.cmp th,.cmp td{padding:11px 8px}.cmp th small{margin:0 -8px}  
   .said{grid-template-columns:1fr;gap:30px}
   .close{align-content:center;padding:56px 0}
   .close::before{background:linear-gradient(180deg,var(--g) 0,rgba(0,0,0,.3) 16%,rgba(0,0,0,.66) 38%,rgba(0,0,0,.66) 80%,var(--g) 100%)}
