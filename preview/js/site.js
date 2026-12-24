@@ -2249,9 +2249,10 @@ function startDay() {
     const sections = [intro, ...linked];
     const now = sections.indexOf(current);
     orbs.forEach((orb) => {
-      const own = sections.indexOf(byId(orb.dataset.during));
-      orb.classList.toggle('is-here', own === now);
-      orb.classList.toggle('is-past', own < now);
+      const own = orb.dataset.during.split(' ').map((id) => sections.indexOf(byId(id)));
+      orb.classList.toggle('is-here', own.includes(now));
+      orb.classList.toggle('is-on-last', now >= own.at(-1));
+      orb.classList.toggle('is-past', now > own.at(-1));
     });
   };
   const moveLinks = () => {
