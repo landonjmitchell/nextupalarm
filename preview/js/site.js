@@ -2093,7 +2093,7 @@ function ridgePath(width, beyond) {
   const points = HOOD.map((y, i) => `L${(left + i * step).toFixed(1)} ${(((y - GROUND) * step) / 16).toFixed(1)}`);
   return `M${-beyond} 0${points.join('')}L${width + beyond} 0`;
 }
-function hoodPlace(width) {
+function hoodLight(width) {
   const { hood, left, step } = placeHood(width);
   const height = ((GROUND - LIGHT_TOP) * step) / 16;
   return { x: left, y: -height, width: hood, height };
@@ -2119,7 +2119,7 @@ function withPaces(places) {
   });
 }
 function placeOnArc(along, across, climb) {
-  const { x, width } = hoodPlace(across);
+  const { x, width } = hoodLight(across);
   return {
     x: mix(x + width * 0.66, across * 0.95, along),
     up: climb * Math.sin(Math.PI * along) + ORB_RADIUS * 1.25,
@@ -2158,7 +2158,7 @@ function startDay() {
     line.setAttribute('height', climb + 2);
     find('.ridge-line .outline').setAttribute('d', path);
     find('#over-ridge path').setAttribute('d', `${path}V${-2 * climb - 4 * ORB_RADIUS}H${-left}Z`);
-    Object.entries(hoodPlace(across)).forEach(([name, value]) => find('.hood-light').setAttribute(name, value));
+    Object.entries(hoodLight(across)).forEach(([name, value]) => find('.hood-light').setAttribute(name, value));
     orbs.forEach((orb) => {
       orb.querySelectorAll('[data-along]').forEach((shape) => {
         const { x, up } = placeOnArc(Number(shape.dataset.along), across, climb);
@@ -2310,9 +2310,8 @@ function startDay() {
 const GLIDE_TIME = 1200;
 const NEXT_UP_TINT = 'var(--moss)';
 function startSectionSteps() {
-  const buttons = [...document.querySelectorAll('.section-steps button')];
-  const ups = buttons.filter((button, i) => i % 2 === 0);
-  const downs = buttons.filter((button) => !ups.includes(button));
+  const ups = document.querySelectorAll('.section-steps button:first-child');
+  const downs = document.querySelectorAll('.section-steps button:last-child');
   const ending = byId('closing');
   const sections = [byId('tour'), ...document.querySelectorAll('.day .intro, .day .section'), ending];
   const findStops = () => {

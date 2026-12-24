@@ -248,8 +248,6 @@ footer a {
 }
 .section-links a[aria-current] {
   border-bottom-color: var(--tint);
-}
-.section-links a[aria-current] {
   color: var(--text);
 }
 .section-links a:hover {
@@ -829,9 +827,6 @@ html:not(.js) .shows-controls {
 .day :is(.intro, .section) {
   scroll-margin-top: calc(-1 * var(--higher));
 }
-.day .intro {
-  --higher: 4rem;
-}
 html:has(.day) {
   scroll-padding: 24px 0 130px;
 }
@@ -1048,6 +1043,11 @@ html:has(.day) {
   --size: 44;
   display: block;
 }
+@media (min-width: 47.51em) {
+  .day .intro {
+    --higher: 4rem;
+  }
+}
 @media (max-width: 47.5em), (pointer: coarse) {
   .sky-edge:not([hidden]) {
     display: block;
@@ -1067,9 +1067,6 @@ html:has(.day) {
     --clear-sky: 58px;
     --words-whole: 78px;
     --section-space: 4rem;
-    --higher: 2.5rem;
-  }
-  .day .intro {
     --higher: 2.5rem;
   }
   :root {
