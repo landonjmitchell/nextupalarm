@@ -23,12 +23,12 @@ h3{font:600 1.25rem/1.25 var(--np);margin:0 0 6px}
 [tabindex="-1"]:focus{outline:none}
 .getit{margin:28px 0 0}.getit a{display:inline-block;border-radius:10px}.getit img{display:block;height:54px;width:auto}
 .getit a:focus-visible{outline-offset:4px}
-.open{padding:96px 0 84px}.open h2{font-size:4rem;margin:0}
+.open{padding:96px 0 64px}.open h2{font-size:4rem;margin:0}
 .jump{list-style:none;margin:30px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 34px}
 .jump a{display:block;font:600 1.25rem/2.75rem var(--np);color:var(--t);text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:8px;white-space:nowrap}
 .jump a:hover{color:var(--acc)}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-.ch{padding-bottom:72px}
+.ch{padding-bottom:64px}
 .g{display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
 .g::before{content:"";grid-column:1/-1;height:1px;background:var(--l);margin-bottom:26px}
 .ch h2{font-size:2.375rem;line-height:1.14}.ch .hl{white-space:nowrap}
@@ -86,12 +86,13 @@ footer a{color:var(--t2)}
 .totop{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0 0 20px -3px;font-size:1rem;color:var(--t);text-decoration:none}
 .totop .ic{width:20px;height:20px}.totop:hover{text-decoration:underline;text-underline-offset:4px}
 @media(min-width:56.3125em){
-  .ch .g{grid-template-columns:minmax(0,4.2fr) minmax(0,7.8fr);gap:52px}.g::before{margin-bottom:8px}
+  .ch .g{grid-template-columns:minmax(0,4.2fr) minmax(0,7.8fr);gap:52px}.g::before{margin-bottom:14px}
   .ch h2{font-size:clamp(1.8rem,2.7vw,2.35rem)}
   .ch .g>header{position:sticky;top:40px;align-self:start}
   .facts3 .rows.tri,.said{gap:26px 48px}
 }
-@media(max-width:56.25em){.ch{padding-bottom:52px}.rows.tri{grid-template-columns:1fr 1fr}}
+@media(min-width:56.3125em) and (max-width:69em){.sets{gap:14px}.sets li{gap:10px}.sets img{width:46px;height:46px;border-radius:10px}.sets b{font-size:.90625rem}.sets small{font-size:.84375rem}}
+@media(max-width:56.25em){.open{padding-bottom:52px}.ch{padding-bottom:52px}.rows.tri{grid-template-columns:1fr 1fr}}
 @media(max-width:47.5em){
   .in{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   h2,.ch h2{font-size:1.9375rem}
