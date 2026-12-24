@@ -325,7 +325,8 @@ function stripsWithin(stop, reach) {
 const stripsNear = (stop, reach) =>
   new Set([stop, tour.headedFor ?? stop].flatMap((place) => [...stripsWithin(place, reach)]));
 function loadStripsNear(stop) {
-  stripsNear(stop, 2).forEach((name) => {
+  const isFirst = !wanted.size;
+  (isFirst ? [STOPS[stop].strip] : stripsNear(stop, 2)).forEach((name) => {
     const element = stripElement(name);
     if (!element || wanted.has(name)) return;
     wanted.add(name);
@@ -338,6 +339,7 @@ function loadStripsNear(stop) {
         ready.add(name);
         lastBlend = '';
         drawPosition();
+        if (isFirst) loadStripsNear(tour.current);
       },
       () => wanted.delete(name),
     );
