@@ -948,17 +948,17 @@ html:has(.day) {
 .orb.is-phase {
   --nth: var(--turn);
   --starts: 0s;
-  --after: calc(var(--starts) + var(--nth) * 0.85s);
-  transition: opacity 1.3s var(--after);
+  --after: calc(var(--starts) + var(--nth) * 0.6s);
+  transition: opacity 1s var(--after);
 }
 .orb.is-phase.is-here {
-  --starts: -0.65s; 
+  --starts: -0.4s; 
 }
 .is-going-back .orb.is-phase {
   --nth: calc(4 - var(--turn));
 }
 .is-going-back .orb.is-phase.is-here {
-  --starts: 0.35s; 
+  --starts: 0.5s; 
 }
 .orb.is-on-last {
   fill: var(--tint-last, var(--tint));
@@ -977,7 +977,7 @@ html:has(.day) {
     transform var(--takes) var(--waits) var(--pace);
 }
 .orb[data-moves].is-phase {
-  --fades: 1.3s var(--after);
+  --fades: 1s var(--after);
 }
 .orb[data-moves="down"].is-here {
   --takes: 1.4s;
