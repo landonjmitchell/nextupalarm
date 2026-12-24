@@ -487,7 +487,7 @@ function placeBeside(stop) {
   heading.left = line.left = px(left);
   heading.textAlign = line.textAlign = 'left';
   heading.width = px(width);
-  line.width = px(Math.min(width, Math.round(27 * (parseFloat(line.fontSize) || 22))));
+  line.width = px(Math.min(onRight ? rightRoom : width, Math.round(27 * (parseFloat(line.fontSize) || 24))));
   heading.top = px(screenTop + screenHeight * 0.07);
   heading.bottom = 'auto';
   line.top = 'auto';
@@ -560,7 +560,7 @@ function drawWash() {
 }
 function placeShades() {
   placeShade(byId('heading-shade').style, byId('stop-heading'), 0.32);
-  placeShade(byId('line-shade').style, byId('stop-line'), 0.45);
+  placeShade(byId('line-shade').style, byId('stop-line'), tour.layout?.mode === 'beside' ? 0.7 : 0.45);
 }
 function placeShade(shade, words, strength) {
   if (!tour.layout || tour.layout.mode === 'stacked' || !words.textContent.trim()) {
@@ -1483,7 +1483,7 @@ function textSizes(mode, width, phoneHeight) {
   const screenHeight = (phoneHeight * SCREEN.height) / PHONE.height;
   return {
     heading: Math.round(Math.min(clamp(width / 30.5, 34, 44), Math.max(18, screenHeight * 0.1))),
-    line: Math.round(Math.min(clamp(width / 58, 19, 25), Math.max(13, screenHeight * 0.06))),
+    line: Math.round(Math.min(clamp(width / 50, 21, 28), Math.max(14, screenHeight * 0.067))),
   };
 }
 function stackWords({ width, height, narrow, top, bottom }, sizes, wordsWidth) {
