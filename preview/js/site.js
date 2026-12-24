@@ -495,14 +495,15 @@ function placeWords() {
   if (tour.layout.mode === 'beside') {
     placeBeside(clamp(wordsStop(), 0, LAST));
   } else {
-    ['wash', 'wash-left', 'wash-right'].forEach((id) => byId(id).classList.remove('is-on'));
+    ['wash-left', 'wash-right'].forEach((id) => byId(id).classList.remove('is-on'));
+    byId('wash').classList.add('is-on');
     byId('stop-words').classList.remove('is-beside-phone');
   }
   fitHeading();
 }
 function drawWash() {
   const { layout } = tour;
-  if (!layout || layout.mode !== 'beside') return;
+  if (!layout) return;
   const { screenHeight: height, screenWidth } = layout;
   const campWidth = layout.campRight - layout.campLeft;
   const left = layout.screenLeft + layout.phoneShift - layout.campLeft;
@@ -1439,7 +1440,6 @@ function placeCamp(layout) {
   layout.stopWidth = (2 * layout.trackReach) / LAST;
   layout.dragDirection = layout.phoneReach >= layout.trackReach * 0.5 ? 1 : -1;
   const camp = byId('camp');
-  camp.classList.toggle('is-shaded', beside);
   camp.classList.toggle('is-edged', beside);
   Object.assign(camp.style, {
     top: px(layout.screenTop),
