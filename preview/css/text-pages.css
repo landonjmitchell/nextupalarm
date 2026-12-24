@@ -1,0 +1,186 @@
+.text-page {
+  font-size: 1.0625rem;
+  min-height: var(--screen-height);
+  display: flex;
+  flex-direction: column;
+}
+.text-page main {
+  flex: 1 0 auto;
+} 
+.text-page-header {
+  padding-top: max(20px, env(safe-area-inset-top, 0px));
+}
+.text-page-header a {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  text-decoration: none;
+  font: 600 1.25rem/1.2 var(--font-display);
+}
+.text-page-header a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.text-page-header img {
+  width: 36px;
+  height: 36px;
+  border-radius: 22.4%;
+  display: block;
+}
+.text-page main {
+  padding: 4.5rem 0 0;
+}
+.text-page h1 {
+  font: 600 4rem/1.08 var(--font-display);
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-wrap: balance;
+}
+.text-page .page-lead {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin: 1rem 0 0;
+  max-width: 40rem;
+  text-wrap: pretty;
+}
+.text-page .page-lead b {
+  color: var(--text);
+  font-weight: 600;
+}
+.text-page .page-title {
+  padding-bottom: calc(var(--section-space) + 0.25rem);
+}
+.text-page .section h2 {
+  font-size: 1.75rem;
+}
+.text-page .section .accent {
+  white-space: normal;
+}
+.text-page .section .summary {
+  font-size: 1.0625rem;
+  text-wrap: pretty;
+}
+.text-page .section-body {
+  max-width: 42rem;
+  color: var(--text-secondary);
+}
+.text-page .section-body p {
+  margin: 0 0 1rem;
+  text-wrap: pretty;
+}
+.text-page .section-body > :last-child,
+.text-page .section-body > :last-child > :last-child,
+.questions > div > :last-child {
+  margin-bottom: 0;
+}
+.text-page .section-body b {
+  color: var(--text);
+  font-weight: 600;
+}
+.text-page .section-body a {
+  color: var(--text);
+  text-underline-offset: 3px;
+}
+.text-page .section-body ul {
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.625rem;
+}
+.text-page .section-body h3 {
+  color: var(--text);
+  margin: 0 0 0.375rem;
+  text-wrap: pretty;
+}
+.questions > div {
+  scroll-margin-top: 2.5rem;
+}
+.questions > div + div {
+  margin-top: 2rem;
+} 
+.text-page .settings {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.625rem 2.5rem;
+}
+.settings dt {
+  font: 600 1.125rem/1.35 var(--font-display);
+  color: var(--text);
+}
+.settings dd {
+  margin: 3px 0 0;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.text-page .section-body .email-button a {
+  display: inline-block;
+  background: #fff;
+  color: var(--on-white);
+  font-weight: 600;
+  text-decoration: none;
+  padding: 0.75rem 1.375rem;
+  border-radius: 99px;
+  overflow-wrap: anywhere;
+}
+.text-page .section-body .email-button a:hover {
+  background: #e3e6ea;
+}
+.text-page .updated {
+  font-size: 0.9375rem;
+}
+.text-page footer {
+  padding-top: calc(var(--section-space) - 0.5rem);
+}
+.text-page .footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+}
+.text-page .footer-links [aria-current] {
+  color: var(--text);
+}
+.text-page .legal {
+  color: var(--text-secondary);
+}
+@media (max-width: 56.25em) {
+  .text-page .section-grid {
+    --column-gap: 0rem;
+  }
+  .text-page .section header h2,
+  .text-page .section header:not(:has(.summary)) h2 {
+    margin-bottom: 0.75rem;
+  }
+  .text-page header:has(.summary) + .section-body {
+    margin-top: 1.25rem;
+  }
+  .text-page header + .section-body:has(> .questions) {
+    margin-top: 0.5rem;
+  }
+}
+@media (max-width: 47.5em) {
+  .text-page {
+    --section-space: 2.25rem;
+  }
+  .text-page main {
+    padding-top: 2.5rem;
+  }
+  .text-page h1 {
+    font-size: 2.375rem;
+  }
+  .text-page .page-lead {
+    font-size: 1.125rem;
+  }
+  .text-page .section h2 {
+    font-size: 1.5rem;
+  }
+  .text-page .settings {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}

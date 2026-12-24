@@ -1,0 +1,50 @@
+.not-found {
+  min-height: var(--screen-height);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 48px 24px;
+  background: #000 url(/preview/img/camp/tue-2130-1280.webp) center 42% / cover no-repeat;
+  position: relative;
+  isolation: isolate;
+}
+.not-found::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(13, 15, 18, 0.55), rgba(0, 0, 0, 0.35) 40%, var(--page));
+}
+.not-found img {
+  width: 72px;
+  height: 72px;
+  border-radius: 22.4%;
+  margin: 0 auto 18px;
+  display: block;
+}
+.not-found h1 {
+  font: 600 40px/1.1 var(--font-display);
+  margin: 0 0 10px;
+  text-wrap: balance;
+}
+.not-found p {
+  color: #ddd;
+  font-size: 18px;
+  margin: 0 auto 26px;
+  max-width: 36ch;
+  text-wrap: balance;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
+}
+.not-found .button {
+  display: inline-block;
+  background: #fff;
+  color: var(--on-white);
+  font-weight: 600;
+  text-decoration: none;
+  padding: 11px 20px;
+  border-radius: 999px;
+}
+.not-found .button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}

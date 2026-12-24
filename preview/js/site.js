@@ -1,467 +1,2072 @@
-"use strict";
-(()=>{
+(() => {
 'use strict';
-const $=id=>document.getElementById(id);
-const STRIPS='tour/strips/',SCREENS='tour/screens/',UI='tour/ui/',REC='tour/rec/',MV='?v=a9e9468a'; 
-const S=[['Meet Next Up',9*60+41],['Search',11*60+20],['Your shows',14*60+30],['Now Playing',19*60+40],['Set the alarm',21*60+30],
- ['Sleep',22*60+30],['Look Around',1440+75],['Wake up',1440+7*60+15],['Download',1440+7*60+40]],N=S.length;
-const CHS=[['Next Up',[0],'#BED2AA'],['Podcasts',[1,2,3],'#F9A99B'],['Alarms',[4],'#FFD5A9'],['Sleep',[5],'#C9B5F4'],
- ['Look Around',[6],'#C9D4F2'],['Wake Up',[7],'#FFD5A9'],['Download',[8],'#BED2AA']];
-const chOf=i=>CHS.findIndex(c=>c[1].includes(i));
-const SW=8442,SH=2622;
-const R3N=["l0115","tue-0941","tue-1030","tue-1120","tue-1230","tue-1430","tue-1530","tue-1630","tue-1730","tue-1830","tue-1905","tue-1920","tue-1940","tue-1955","tue-2015","tue-2045","tue-2130","tue-2200","tue-2230","tue-2250","wed-0015","wed-0215","wed-0315","wed-0415","wed-0515","wed-0600","wed-0620","wed-0640","wed-0650","wed-0700","wed-0715","wed-0740","wed-0745","wed-0830","wed-0930","wed-1030","wed-1130","wed-1230","wed-1330","wed-1630","wed-1730","wed-1815","wed-1845"];
-const tmin=n=>(n.startsWith('wed')?1440:0)+(+n.slice(4,6))*60+(+n.slice(6,8));
-const SKY7='l0115';
-const STRIP=['tue-0941','tue-1120','tue-1430','tue-1940','tue-2130','tue-2230',SKY7,'wed-0715','wed-0740'];
-const R3L=R3N.includes(SKY7)?R3N:R3N.concat([SKY7]),r3url=n=>`${STRIPS}${n}.webp`;
-const R3SKIP=new Set(['tue-1330','wed-1430','wed-1530']);
-const SUNRISE=['wed-0640','wed-0650','wed-0700','wed-0715'];
-function r3keys(a7){const ks=[],T=S.map(x=>x[1]),lo=a7?0:7,hi=a7?7:N-1;
-  for(let i=lo;i<=hi;i++){ks.push([i,a7&&i===7?'wed-0640':STRIP[i],1]);if(i===hi)break;
-    const a=T[i],b=a7&&i+1===7?1440+400:T[i+1];
-    R3N.filter(n=>{const t=tmin(n);return t>a&&t<b&&n!=='tue-2315'&&!R3SKIP.has(n)}).sort((x,y)=>tmin(x)-tmin(y)).forEach(n=>ks.push([i+(tmin(n)-a)/(b-a),n,0]))}
-  return ks}
-const R3A=r3keys(true),R3B=r3keys(false),r3ready=new Set();
-const gentle=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let still=false;try{still=localStorage.getItem('swipe.still')==='1'}catch{}
-let parked=false;
-const quiet=()=>still||parked;
-const q=new URLSearchParams(location.search);
-let cur=Math.max(0,Math.min(N-1,(+q.get('stop')||1)-1)),G=null;
-const clock=(m,long)=>{const d=m>=1440?(long?'Wednesday':'Wed'):(long?'Tuesday':'Tue');let h=Math.floor(m%1440/60),mi=m%60,ap=h<12?'AM':'PM';h=h%12||12;const t=`${h}:${String(mi).padStart(2,'0')} ${ap}`;return long?[t,d]:`${d} ${t}`};
-const PR=[0,0,260,544.13],SR=[9,9,242,526.13],PIC=603;
-$('band').innerHTML='<svg class="wsc" id="wsH" aria-hidden="true"><defs><linearGradient id="fT" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0d0f12"/><stop offset="1" stop-color="#0d0f12" stop-opacity="0"/></linearGradient><linearGradient id="fB" x1="0" x2="0" y1="1" y2="0"><stop offset="0" stop-color="#0d0f12"/><stop offset="1" stop-color="#0d0f12" stop-opacity="0"/></linearGradient></defs><path class="w" fill="rgba(8,11,18,.25)" fill-rule="evenodd"/><path class="t" fill="url(#fT)" fill-rule="evenodd"/><path class="b" fill="url(#fB)" fill-rule="evenodd"/></svg><b class="wsc" id="wsL"></b><b class="wsc" id="wsR"></b><b id="star"></b><div id="still">'+R3L.map(t=>`<i data-t="${t}"></i>`).join('')+'</div>';
-function needR3(i){const want=new Set();for(let j=Math.max(0,i-2);j<=Math.min(N-1,i+2);j++)want.add(STRIP[j]);
-  if(Math.abs(i-7)<=2)SUNRISE.forEach(n=>want.add(n));
-  R3A.concat(R3B).forEach(k=>{if(Math.abs(k[0]-i)<=1.05)want.add(k[1])});
-  want.forEach(n=>{const el=$('still').querySelector(`[data-t="${n}"]`);if(!el||el._ld)return;el._ld=1;const im=new Image();
-    im.onload=()=>{if(!el._ld)return;el.style.backgroundImage=`url(${r3url(n)})`;r3ready.add(n);mixK='';slideTo()};im.src=r3url(n)});
-  const keep=new Set();for(let j=Math.max(0,i-3);j<=Math.min(N-1,i+3);j++)keep.add(STRIP[j]);
-  if(Math.abs(i-7)<=3)SUNRISE.forEach(n=>keep.add(n));
-  R3A.concat(R3B).forEach(k=>{if(Math.abs(k[0]-i)<=2.05)keep.add(k[1])});
-  $('still').querySelectorAll('i').forEach(el=>{const n=el.dataset.t;if(!el._ld||keep.has(n)||el.style.visibility==='visible')return;
-    el._ld=0;el.style.backgroundImage='';r3ready.delete(n)});
-  if(Math.abs(i-6)<=2){const im=document.querySelector('#turn img');if(im&&im.dataset.src&&!im.getAttribute('src'))im.src=im.dataset.src}}
-let mixK='',s8m=null;
-const S8SEG=[[0,1000,'wed-0640','wed-0650'],[1000,2000,'wed-0650','wed-0700'],[2000,5000,'wed-0700','wed-0715']];
-function s8go(){const my=seq,t0=performance.now()+80;s8m=['wed-0640','',0];if(quiet()){s8m=['wed-0715','',0];slideTo();return}
-  const step=()=>{if(my!==seq||arrivedAt!==7)return;const e=performance.now()-t0;
-    if(e>=5000||quiet()){s8m=['wed-0715','',0];slideTo();return}
-    const g=S8SEG.find(x=>e<x[1])||S8SEG[0];s8m=[g[2],g[3],Math.max(0,(e-g[0])/(g[1]-g[0]))];slideTo();requestAnimationFrame(step)};
-  requestAnimationFrame(step)}
-const SPOS=[0,1,2,3,4,5,6,7,8],SPAN=SPOS[N-1],sAt=p=>{const a=Math.max(0,Math.min(N-2,Math.floor(p)));return SPOS[a]+(SPOS[a+1]-SPOS[a])*(p-a)};
-const MID=6,Xof=p=>-G.rt+2*G.rt*sAt(p)/SPAN,pOfX=x=>{const s=(x+G.rt)*SPAN/(2*G.rt);let i=0;while(i<N-2&&s>SPOS[i+1])i++;return i+(s-SPOS[i])/(SPOS[i+1]-SPOS[i])};
-function bmix(a,b,f,ease){const key=a+'|'+b+'|'+f.toFixed(3)+'|'+ease;if(key===mixK)return;mixK=key;
-  $('still').querySelectorAll('i').forEach(el=>{const t=el.dataset.t,s=el.style,on=t===a||(t===b&&f>0);
-    s.transition=ease?(on?'opacity .9s ease':'opacity 0s linear .9s,visibility 0s linear .9s'):'none';s.visibility=on?'visible':'hidden';
-    if(t===b&&f>0){s.zIndex=2;s.opacity=f}else if(t===a){s.zIndex=1;s.opacity=1}else{s.zIndex=0;s.opacity=0}})}
-function slideTo(){if(!G||G.rt==null)return;
-  const X=Xof(pos),xp=G.rt?X*Math.min(1,G.rp/G.rt):0,xc=X-xp,lim=Math.max(0,(G.W-G.tw)/2-16);G.dxp=xp;
-  const tx=`translateX(${xp.toFixed(2)}px)`;$('ph').style.transform=tx;$('dl').style.transform=tx;$('still').style.transform=`translateX(${(-xc).toFixed(2)}px)`;
-  washAt();$('words').style.transform=G.lm==='stack'?`translateX(${Math.max(-lim,Math.min(lim,xp)).toFixed(2)}px)`:'none';
-  {const mv=$('wmv').style;if(G.lm==='track'){const wi=shownI!=null?shownI:cur,d=Math.abs(pos-wi);
-    G.wdx=xp-(pxAt(wi)-G.W/2);mv.transform=`translateX(${G.wdx.toFixed(2)}px)`;mv.opacity=Math.max(0,1-Math.pow(d/.42,2)).toFixed(3)}
-   else{G.wdx=0;mv.transform='';mv.opacity=''}}
-  if(arrivedAt===7&&s8m){bmix(s8m[0],s8m[1],s8m[2],false);return}
-  const K=(pos<=7?R3A:R3B).filter(k=>k[2]||r3ready.has(k[1]));let k=0;while(k<K.length-2&&pos>K[k+1][0])k++;const f=Math.max(0,Math.min(1,(pos-K[k][0])/(K[k+1][0]-K[k][0])));
-  bmix(K[k][1],K[k+1][1],f,false)}
-let Fl=null,held=false;
-const segBounds=()=>CHS.map((c,k)=>{const f=j=>j/(N-1),a=k?(f(CHS[k-1][1].slice(-1)[0])+f(c[1][0]))/2:0,b=k<CHS.length-1?(f(c[1].slice(-1)[0])+f(CHS[k+1][1][0]))/2:1;return [a,b,c[2]]});
-function drawBar(){const box=$('barbox');
-  box.innerHTML=`<div id="flat" role="slider" tabindex="0" aria-label="Through the day" aria-valuemin="1" aria-valuemax="${N}">${segBounds().map(([a,b,c])=>`<i class="cseg" data-a="${a}" data-b="${b}" style="left:calc(${(a*100).toFixed(3)}% + ${a?3:0}px);width:calc(${((b-a)*100).toFixed(3)}% - ${(a?3:0)+(b<1?3:0)}px);--c:${c}"><i></i></i>`).join('')}${S.map((s,i)=>`<b class="tick" aria-hidden="true" style="left:${(i/(N-1)*100).toFixed(3)}%;--c:${CHS[chOf(i)][2]}"><svg viewBox="-7 -7 14 14"><circle class="cd" r="4.4"/></svg></b>`).join('')}<span id="fknob"><svg viewBox="-18 -18 36 36" aria-hidden="true"><circle class="fr" r="14.5"/><circle class="halo" r="10.5"/><circle id="fdot" r="6.2"/></svg></span></div>`;
-  Fl=$('flat');flatAt(pos);markBar();
-  const pOf=e=>{const r=Fl.getBoundingClientRect();return Math.max(0,Math.min(N-1,(e.clientX-r.left)/r.width*(N-1)))};
-  Fl.addEventListener('pointerdown',e=>{held=true;Fl.classList.add('held');Fl.setPointerCapture(e.pointerId);halt();setPos(pOf(e));e.preventDefault()});
-  Fl.addEventListener('pointermove',e=>{if(held)setPos(pOf(e))});
-  const up=()=>{if(!held)return;held=false;Fl.classList.remove('held');go(Math.round(pos))};
-  Fl.addEventListener('pointerup',up);Fl.addEventListener('pointercancel',up);
-  Fl.addEventListener('keydown',e=>{const k={ArrowRight:cur+1,ArrowUp:cur+1,ArrowLeft:cur-1,ArrowDown:cur-1,Home:0,End:N-1,PageUp:cur+1,PageDown:cur-1}[e.key];if(k==null)return;e.preventDefault();e.stopPropagation();go(k)})}
-function flatAt(p){if(!Fl)return;const pf=p/(N-1);$('fknob').style.left=(pf*100).toFixed(3)+'%';
-  Fl.querySelectorAll('.cseg').forEach(e=>{const a=+e.dataset.a,b=+e.dataset.b;e.firstChild.style.width=(Math.max(0,Math.min(1,(pf-a)/(b-a)))*100)+'%'});
-  Fl.querySelectorAll('.tick').forEach((t,i)=>t.classList.toggle('past',i<=p+.02));
-  $('fdot').style.fill=CHS[chOf(Math.max(0,Math.min(N-1,Math.round(p))))][2];}
-function drawChaps(){const c=$('chaps'),sb=segBounds();
-  c.innerHTML=CHS.map((h,j)=>`<button type="button" data-i="${h[1][0]}" aria-label="${h[0]}" style="left:${(sb[j][0]*100).toFixed(3)}%;width:${((sb[j][1]-sb[j][0])*100).toFixed(3)}%"><span class="lg">${h[0]}</span></button>`).join('');
-  c.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)go(+b.dataset.i)})}
-function markChaps(){const k=chOf(cur);$('chaps').querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',j===k);j===k?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')})}
-function markBar(){markChaps();if(Fl){Fl.setAttribute('aria-valuenow',cur+1);Fl.setAttribute('aria-valuetext',`Stop ${cur+1}: ${S[cur][0]}, ${clock(S[cur][1])}`)}}
-const HEAD=[[400,24],[820,26],[1e9,34]];
-const layoutMode=()=>{const W=innerWidth,H=innerHeight;return (W>=1000&&H>=560)||(H<560&&W>=H*1.3&&W>=560)?'track':'stack'};
-function geom(){
-  const W=innerWidth,H=$('stage').clientHeight||innerHeight,narrow=W<=820,short=H<560,lm=layoutMode();
-  const tp=$('top').style,ns=narrow?(H<700?19:W<400?21:23):short?20:Math.round(Math.max(28,Math.min(38,W/45)));tp.setProperty('--ns',ns+'px');tp.setProperty('--ic',Math.round(ns*((narrow||short)&&H<700?1.3:1.42))+'px');
-  const HB=$('top').getBoundingClientRect().bottom-$('stage').getBoundingClientRect().top;
-  const barH=$('barbox').offsetHeight+18+20,avail=H-barH,CHH=HB+(narrow?20:16);$('top').classList.toggle('rule',narrow);
-  const tph=Math.min(avail-CHH-20,760),tsh=tph*SR[3]/PR[3],
-    hs=lm==='stack'?HEAD.find(r=>W<r[0])[1]:Math.round(Math.min(Math.max(34,Math.min(44,W/30.5)),Math.max(18,tsh*.1))),
-    ls=lm==='stack'?(W<400?15:W<820?15.5:17):Math.round(Math.min(Math.max(19,Math.min(25,W/58)),Math.max(13,tsh*.06)));
-  const wh=$('wh').style,wl=$('wl').style;wh.fontSize=hs+'px';wl.fontSize=ls+'px';$('wh').dataset.fs=hs;
-  let ph,top,tw0=0;const cx=W/2;
-  if(lm==='stack'){
-    const tw=narrow?W-32:Math.min(W-32,600);tw0=tw;const R=measure(tw,hs,ls),headR=R[0]+Math.round(hs*.36)+12,lineR=R[1]+10;
-    ph=Math.max(150,Math.min(avail-CHH-headR-lineR-12,narrow?660:680));
-    top=CHH+Math.max(headR+8,(avail-CHH-ph-headR-lineR)/2+headR);
-    wh.left=wl.left=(cx-tw/2)+'px';wh.width=wl.width=tw+'px';wh.textAlign=wl.textAlign='center';
-    wh.top='auto';wh.bottom=(H-top+14)+'px';wl.top=(top+ph+12)+'px';wl.bottom='auto';
-  }else{ph=tph;top=CHH+Math.max(6,(avail-CHH-ph)/2)}
-  const k=ph/PR[3];
-  G={W,H,k,ph,top,cx,lm,tw:tw0,pw:PR[2]*k,sx:cx-PR[2]*k/2+(SR[0]-PR[0])*k,sy:top+(SR[1]-PR[1])*k,sw:SR[2]*k,sh:SR[3]*k,narrow};
-  const b=$('band').style;b.top=G.sy+'px';b.height=G.sh+'px';
-  {const sc=G.sh/SH,bw=SW*sc;G.sc=sc;
-    const inset=lm==='track'?Math.max(28,W*.025):0;G.bl=inset;G.br=W-inset;
-    $('band').classList.toggle('shaded',lm==='track');$('band').classList.toggle('edged',lm==='track');
-    b.left=inset+'px';b.right=inset+'px';
-    G.rp=Math.max(0,lm==='track'?(W-2*inset)*.38-G.sw/2-6:W/2-G.pw/2-70);
-    G.rt=402*SPAN/2*sc;G.off=Xof(MID);
-    $('still').querySelectorAll('i').forEach(el=>{const s=el.style;s.left=(W/2-bw/2-inset+G.off)+'px';s.width=bw+'px';s.top='0';s.height=SH*sc+'px'});
-    G.seg=G.rt>0?2*G.rt/(N-1):W*.5;G.sgn=G.rp>=G.rt*.5?1:-1}
-  const u=G.sw/PIC,rad=(36*k)+'px';
-  ['turn','glimpse','tbar','scr'].forEach(id=>{const g=$(id).style;g.left=G.sx+'px';g.top=G.sy+'px';g.width=G.sw+'px';g.height=G.sh+'px';g.borderRadius=rad});
-  $('scr').style.setProperty('--u',u+'px');
-  {const d=$('dl').style;d.setProperty('--u',u+'px');d.left=G.sx+'px';d.width=G.sw+'px';d.top=(G.sy+G.sh/2-135*u)+'px'}
-  tbar();
-  ['prev','next'].forEach(id=>$(id).style.top=(G.sy+G.sh/2-($(id).offsetHeight||96)/2)+'px');
-  const bo=$('body').style;bo.left=(cx-PR[2]*k/2)+'px';bo.top=top+'px';bo.width=PR[2]*k+'px';bo.height=ph+'px';bo.borderRadius=(44*k)+'px';
-  bo.borderWidth=((SR[0]-PR[0])*k+1)+'px';G.sr=Math.max(0,44*k-(SR[0]-PR[0])*k);
-  {const is=$('isl').style,v=G.sw/402;is.width=126*v+'px';is.height=37.33*v+'px';is.left=(G.sx+G.sw/2-63*v)+'px';is.top=(G.sy+11*v)+'px'}
-  flow();shades();slideTo();markChaps();placePlay()}
-const pxAt=j=>{const X=Xof(j);return G.W/2+(G.rt?X*Math.min(1,G.rp/G.rt):0)};
-function trackWords(i){const c=CHS[chOf(i)][1],a=pxAt(c[0])-G.pw/2,z=pxAt(c[c.length-1])+G.pw/2,g=56,e=48;
-  const L=a-g-(G.bl+e),Rr=(G.br-e)-(z+g),right=Rr>=L,room=right?Rr:L,w=Math.min(680,room);
-  const x=right?pxAt(i)+G.pw/2+g:pxAt(i)-G.pw/2-g-w,wh=$('wh').style,wl=$('wl').style;
-  wh.left=wl.left=x+'px';wh.width=w+'px';wl.width=Math.min(w,Math.round(27*(parseFloat(wl.fontSize)||22)))+'px';wh.textAlign=wl.textAlign='left';
-  wh.top=(G.sy+G.sh*.07)+'px';wh.bottom='auto';wl.top='auto';wl.bottom=(G.H-(G.sy+G.sh*.93))+'px';
-  $('words').classList.add('trk');$('wsR').classList.toggle('on',right);$('wsL').classList.toggle('on',!right);$('wsH').classList.add('lit');washAt()}
-function washAt(){const sL=$('wsL'),sR=$('wsR');if(!G||G.lm!=='track')return;const a=G.sx+(G.dxp||0)-G.bl,b=a+G.sw,bw=G.br-G.bl;
-  sL.style.left='0';sL.style.width=Math.max(0,a+1)+'px';sR.style.left=(b-1)+'px';sR.style.width=Math.max(0,bw-b+1)+'px';
-  const H=G.sh,r=Math.min(G.sr||0,G.sw/2),x0=a,x1=a+G.sw,big=bw+40,fe=Math.round(Math.max(14,G.sh*.035));
-  const hole=`M${x0+r} 0H${x1-r}A${r} ${r} 0 0 1 ${x1} ${r}V${H-r}A${r} ${r} 0 0 1 ${x1-r} ${H}H${x0+r}A${r} ${r} 0 0 1 ${x0} ${H-r}V${r}A${r} ${r} 0 0 1 ${x0+r} 0Z`;
-  const P=$('wsH');P.querySelector('.w').setAttribute('d',`M-20 0H${big}V${H}H-20Z `+hole);
-  P.querySelector('.t').setAttribute('d',`M-20 0H${big}V${fe}H-20Z `+hole);P.querySelector('.b').setAttribute('d',`M-20 ${H-fe}H${big}V${H}H-20Z `+hole);
-  const fT=P.querySelector('#fT'),fB=P.querySelector('#fB');fT.setAttribute('gradientUnits','userSpaceOnUse');fT.setAttribute('y2',fe);
-  fB.setAttribute('gradientUnits','userSpaceOnUse');fB.setAttribute('y1',H);fB.setAttribute('y2',H-fe)}
-const fitFs={};
-function flow(){if(!G)return;const wh=$('wh');
-  if(G.lm!=='track'){['wsL','wsR'].forEach(id=>$(id).classList.remove('on'));$('wsH').classList.remove('lit');$('words').classList.remove('trk')}
-  else trackWords(Math.max(0,Math.min(N-1,shownI==null?cur:shownI)));
-  const base=+wh.dataset.fs||0;if(base&&G.lm!=='stack'){const si=shownI==null?cur:shownI,fk=si+'|'+G.W+'|'+base,f0=fitFs[fk]||base;wh.style.fontSize=f0+'px';
-    const want=(wh.innerHTML.match(/<br/gi)||[]).length+1,n=()=>Math.round(wh.offsetHeight/(parseFloat(getComputedStyle(wh).lineHeight)||base*1.1));
-    let f=f0;while(f>base*.8&&n()>want){f--;wh.style.fontSize=f+'px'}if(TURNS.includes(si))fitFs[fk]=f}}
-let measK='',measR=null;
-function measure(w,hs,ls){const mh=$('mh'),ml=$('ml'),cs=getComputedStyle(mh),k=`${w}|${hs}|${ls}|${cs.letterSpacing}|${cs.wordSpacing}|${cs.lineHeight}`;if(k===measK)return measR;
-  mh.style.cssText=`width:${w}px;font-size:${hs}px;text-align:center;margin:0;font-weight:600;line-height:1.12;letter-spacing:-.01em;text-wrap:balance`;
-  ml.style.cssText=`width:${w}px;font-size:${ls}px;text-align:center;margin:0;line-height:1.42;text-wrap:balance`;
-  let a=0,b=0;WD.forEach((d,i)=>{allTurns(i).forEach(t=>{mh.innerHTML=headHTML(i,t);a=Math.max(a,mh.offsetHeight)});ml.textContent=d.l;b=Math.max(b,ml.offsetHeight)});
-  measK=k;measR=[a,b];return measR}
-function shades(){[['sh1','wh'],['sh2','wl']].forEach(([s,w])=>{const e=$(w),sh=$(s).style;if(!G||G.lm==='stack'||!e.textContent.trim()){sh.opacity=0;return}
-  const r=e.getBoundingClientRect(),o=$('stage').getBoundingClientRect(),ox=G.wdx||0;sh.setProperty('--sa',G.lm==='track'?(s==='sh2'?.45:.32):.42);
-  sh.left=(r.left-o.left-ox-r.width*.35)+'px';sh.top=(r.top-o.top-r.height*.6)+'px';sh.width=(r.width*1.7)+'px';sh.height=(r.height*2.2)+'px';sh.opacity=1})}
-const WD=[
- {h:'Meet Next Up,<br><span class="h2">your new daily podcast player.</span>',l:'A podcast player with a built-in alarm clock, sleep timer, and white noise, under a sky that follows your day.'},
- {h:'Find your daily dose of<br>{cy}',l:'Search shows, episodes, and topics, or import your shows from Apple Podcasts and other podcast apps.'},
- {h:'{cy}',l:'Get new episodes as they come out, download them, and save your favorites.'},
- {h:'Control what’s playing,<br>see what’s next.',l:'Change the speed, skip ahead, set a sleep timer, and choose what plays next.'},
- {h:'Set an alarm<br>that plays a podcast.',l:'Pick a show, pick a time, and repeat on the days new episodes come out. The newest ones download while you sleep.'},
- {h:'Drift off to<br>{cy}',l:'Fall asleep to a podcast, rain, white noise, or other comforting sounds. Set a timer, or play to the end of the episode.'},
- {h:'See the night sky<br>where you are.',l:'The sun, moon, and stars move as they do outside your window. Turn on Constellations to see their shapes.'},
- {h:'Wake up to<br>{cy}',l:'Choose a podcast or a classic alarm sound. When the alarm sound rings first, one tap starts your podcast.'},
- {h:'Your new daily podcast player<br>is ready to download.',l:'Free on the App Store. No account, no subscription, no ads from Next Up, no data collected.'}];
-const TURNS=[1,2,5,7];
-const headHTML=(i,w)=>WD[i].h.replace('{cy}',`<span class="cy${i===2?'':' tn'}">${w}</span>`);
-const R2=[[10,357,583,74],[10,436,583,74],[10,515,583,74],[10,592,583,74],[10,668,583,74],[10,748,583,74],[10,826,583,74],[10,902,583,74]];
-const R3={q:[12,198,579,70],l:[12,271,579,70],d:[12,343,579,70],f:[12,415,579,70],grid:[14,806,575,292,1]};
-const SC=[
- {pic:'s1-home.ui'},
- {pic:'s2-search',w:'good news.',hl:R2[1],lead:1,c0:1800,P:14710,cyc:[
-   [0,{w:'sports updates.',hl:R2[2]}],[1800,{w:'cozy mysteries.',hl:R2[3]}],[3600,{w:'standup comedy.',hl:R2[4]}],[5400,{w:'science.',hl:R2[0]}],
-   [7900,{pic:'s2-results',hl:null}],[12400,{pic:'s2-search',hl:R2[0]}],[12910,{w:'good news.',hl:R2[1]}]]},
- {pic:'s3-library',w:'<span class="tn">Subscribe</span> to<br>the shows you love.',hl:R3.grid,c0:2500,P:12500,cyc:[
-   [0,{w:'Line up what plays next<br>in your <span class="tn">Queue</span>.',hl:R3.q}],[2500,{w:'See <span class="tn">what’s new</span><br>from every show.',hl:R3.l}],
-   [5000,{w:'<span class="tn">Download</span> episodes<br>to play offline.',hl:R3.d}],[7500,{w:'Save your<br><span class="tn">favorite</span> episodes.',hl:R3.f}],
-   [10000,{w:'<span class="tn">Subscribe</span> to<br>the shows you love.',hl:R3.grid}]]},
- {pic:'s4-now-playing.ui'},
- {pic:'s5-editor'},
- {pic:'s6-a',rec:'s6',after:'turn',w:'a bedtime story.',c0:2700,P:15950,cyc:[
-   [0,{w:'white noise.',pic:'s6-b'}],[2650,{w:'your favorite podcast.',pic:'s6-f'}],[5300,{w:'the sound of rain.',pic:'s6-d'}],
-   [7950,{w:'something boring.',pic:'s6-c'}],[10600,{w:'a sleepy meditation.',pic:'s6-e'}],[13250,{w:'a bedtime story.',pic:'s6-a'}]]},
- {},
- {pic:'',w:'your morning podcast.',rest:'s8-playing.ui',pre:[[6030,{pic:'s8-playing.ui'}]],c0:9650,P:12600,cyc:[
-   [0,{w:'a classic alarm sound.',pic:'s8-ringing.ui'}],[4200,{w:'a sound, then your podcast.',pic:'s8-alert'}],[8400,{w:'your morning podcast.',pic:'s8-playing.ui'}]]},
- {pic:'s9-home.ui',bar:1,dl:1}];
-const allTurns=i=>{const sc=SC[i];if(!sc.w)return [''];return [sc.w].concat((sc.cyc||[]).filter(e=>e[1].w).map(e=>e[1].w))};
-const picsOf=i=>{const sc=SC[i],s=new Set();if(sc.pic)s.add(sc.pic);(sc.pre||[]).concat(sc.cyc||[]).forEach(e=>{if(e[1].pic)s.add(e[1].pic)});return [...s]};
-const picURL=n=>`${SCREENS}${n}.webp${MV}`;
-let shownI=null,wordsFor=null,wtim=0,wdir=1;
-function tintW(i){const W=$('words');W.classList.toggle('tint',TURNS.includes(i));W.style.setProperty('--tint',CHS[chOf(i)][2])}
-function setW(i,fade){const W=$('words'),put=()=>{shownI=i;$('wh').innerHTML=headHTML(i,SC[i].w||'');$('wl').textContent=WD[i].l;tintW(i);flow();shades();
-    W.classList.add('nt');W.style.setProperty('--wx',(wdir*18)+'px');void W.offsetWidth;W.classList.remove('nt')};
-  if(fade&&!gentle&&(wordsFor!==i||W.classList.contains('out'))){wordsFor=i;W.style.setProperty('--wx',(-wdir*18)+'px');W.classList.add('out');[$('sh1'),$('sh2')].forEach(s=>s.style.opacity=0);
-    clearTimeout(wtim);wtim=setTimeout(()=>{if(wordsFor===i){put();requestAnimationFrame(()=>W.classList.remove('out'))}},230)}
-  else{clearTimeout(wtim);wordsFor=i;put();W.classList.remove('out')}}
-const AX=[
- ['Meet Next Up, your new daily podcast player.','On the phone: Next Up’s home screen at 9:41 AM, under a morning sky over Mt. Hood and the lake. A card shows tomorrow’s 7:15 AM alarm with History Daily, and Hidden Brain plays in the mini player.'],
- ['Find your daily dose of good news, sports updates, cozy mysteries, standup comedy, or science.','On the phone: Search, with recent searches for science, good news, sports updates, cozy mysteries, standup comedy, affirmations, Spanish lessons, and campfire stories. Then “science” is searched, and Apple’s podcast results for it appear.'],
- ['Subscribe to the shows you love. Line up what plays next in your Queue. See what’s new from every show. Download episodes to play offline. Save your favorite episodes.','On the phone: the Podcasts tab, with rows for the Queue, new episodes, downloads and favorites, and a grid of podcast covers.'],
- ['Control what’s playing, see what’s next.','On the phone: Now Playing at 7:40 PM, with LeVar Burton Reads playing, playback controls, and the next episode listed below.'],
- ['Set an alarm that plays a podcast.','On the phone: Edit Alarm, set for 7:15 AM on weekdays, to play the newest History Daily episode, with Early Bird as the alarm sound.'],
- ['Drift off to a bedtime story, white noise, your favorite podcast, the sound of rain, something boring, or a sleepy meditation.','On the phone: the Sleep tab at 10:30 PM, under the moon over Mt. Hood. A sleep timer plays each choice in turn: a podcast to the end of its episode, a sound until the 7:15 AM alarm, or a 30-minute timer.'],
- ['See the night sky where you are.','On the phone: Look Around at 1:15 AM, stars over Mt. Hood and the lake. Beside it, the constellation lines of Lyra and the Northern Cross, and now and then a shooting star, reflected in the lake.'],
- ['Wake up to your morning podcast, a classic alarm sound, or a sound, then your podcast.','On the phone: the sky brightens to sunrise over Mt. Hood. Then three ways the 7:15 AM alarm can go, one after another: it plays History Daily; or it rings with an alarm sound; or the iPhone’s alert shows a Next Up button that starts the podcast.'],
- ['Your new daily podcast player is ready to download.','On the phone: the Next Up app icon and Apple’s Download on the App Store badge, over the home screen at 7:40 AM, the sun just up beside Mt. Hood.']];
-const scr=$('scr'),lay=[...scr.querySelectorAll('img')],hlEl=scr.querySelector('.lit');
-let front=0,shownPic=null,vid=null,run=null;
-function showPic(name,instant){if(shownPic===name)return;shownPic=name;const next=lay[1-front],prev=lay[front];front=1-front;
-  if(!name){[next,prev].forEach(im=>{im.style.transition=instant?'none':'';im.style.opacity=0});return}
-  const d=instant||gentle?0:450;next.style.zIndex=2;prev.style.zIndex=1;if(instant){prev.style.transition='none';prev.style.opacity=0}
-  next.style.transition='none';next.style.opacity=0;
-  const go=()=>{if(shownPic!==name)return;void next.offsetWidth;next.style.transition=d?'':'none';next.style.opacity=1;
-    setTimeout(()=>{if(shownPic!==name)return;prev.style.transition='none';prev.style.opacity=0},d)};
-  next.src=picURL(name);(next.decode?next.decode():Promise.resolve()).then(go,go)}
-function setHl(r){if(!r||(vid&&!vid._gone)){hlEl.style.opacity=0;return}
-  const u=100/PIC,v=100/1311,s=hlEl.style;s.left=r[0]*u+'%';s.top=r[1]*v+'%';s.width=r[2]*u+'%';s.height=r[3]*v+'%';hlEl.classList.toggle('ring',!!r[4]);s.opacity=1}
-function recOut(){const v=vid;if(!v||v._gone)return;v._gone=1;v.classList.add('out');v.style.opacity=0;setTimeout(()=>v.remove(),800);if(run)setHl(run.hl)}
-function recStart(name){if(gentle)return;const v=document.createElement('video');vid=v;
-  v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.setAttribute('aria-hidden','true');
-  v.addEventListener('playing',()=>{v.style.opacity=1},{once:true});
-  v.src=REC+name+(v.canPlayType('video/mp4; codecs="avc1.42E01E"')?'.mp4':'.webm')+MV;scr.appendChild(v);
-  if(!quiet())v.play().catch(()=>{recOut()})}
-function evAt(r,n){if(n<r.pre.length)return r.pre[n];if(!r.cyc.length)return null;const j=n-r.pre.length,m=r.cyc.length,k=Math.floor(j/m),e=r.cyc[j%m];return [r.c0+k*r.P+e[0],e[1]]}
-const elapsed=r=>(r.hAt!=null?r.hAt:performance.now())-r.t0-r.held;
-function sched(){const r=run;if(!r)return;clearTimeout(r.tm);if(r.hAt!=null)return;const e=evAt(r,r.n);if(!e)return;
-  r.tm=setTimeout(()=>{if(run!==r)return;r.n++;act(e[1]);sched()},Math.max(0,e[0]-elapsed(r)))}
-function compile(list,lead,f){const out=[];list.forEach(([t,a])=>{t*=f;if(a.w){out.push([t,{out:1,...(lead&&'hl' in a?{hl:a.hl}:{})}]);
-    const b={w:a.w};if(a.pic!=null)b.pic=a.pic;if(!lead&&'hl' in a)b.hl=a.hl;out.push([t+600*f,b])}else out.push([t,a])});return out.sort((x,y)=>x[0]-y[0])}
-function act(a){const cy=shownI===run.i?$('wh').querySelector('.cy'):null;
-  if(a.out&&cy)cy.style.opacity=0;
-  if('hl' in a){run.hl=a.hl;setHl(a.hl)}
-  if(a.w!=null&&cy){cy.innerHTML=a.w;cy.style.opacity=1;flow();shades()}
-  if(a.pic!=null){if(vid&&!vid._gone&&run.after==='turn')recOut();showPic(a.pic)}}
-function runStart(i){runStop();const sc=SC[i],f=gentle?1.5:1;
-  run={i,t0:performance.now(),held:0,hAt:null,n:0,tm:0,hl:sc.hl||null,after:sc.after,heldStart:quiet()&&!!sc.rest,
-    pre:compile(sc.pre||[],!!sc.lead,f),cyc:compile(sc.cyc||[],!!sc.lead,f),c0:(sc.c0||0)*f,P:(sc.P||0)*f};
-  showPic(run.heldStart?sc.rest:(sc.pic||''),true);
-  const cy=$('wh').querySelector('.cy');if(cy&&shownI===i&&sc.w){cy.innerHTML=sc.w;cy.style.opacity=1}
-  if(sc.rec)recStart(sc.rec);setHl(run.hl);
-  picsOf(i).forEach(n=>{const im=new Image();im.src=picURL(n)});
-  scr.classList.add('on');$('dl').classList.toggle('on',!!sc.dl);
-  if(quiet())run.hAt=performance.now();else sched()}
-function runStop(){if(run){clearTimeout(run.tm);run=null}if(vid){vid.remove();vid=null}hlEl.style.opacity=0;scr.classList.remove('on');$('dl').classList.remove('on')}
-function runHold(){if(!run||run.hAt!=null)return;run.hAt=performance.now();clearTimeout(run.tm);if(vid&&!vid._gone)vid.pause()}
-function runGo(){if(!run||run.hAt==null)return;if(run.heldStart){const i=run.i;runStart(i);if(i===7)s8go();return}
-  run.held+=performance.now()-run.hAt;run.hAt=null;sched();if(vid&&!vid._gone&&!vid.ended)vid.play().catch(()=>recOut())}
-let quietT=0,hushT=0;const HUSH1=3500,HUSH=5500,PHGO=8500;
-function turnGo(){clearTimeout(quietT);clearTimeout(hushT);$('turn').classList.remove('quiet');$('turn').classList.add('on');
-  quietT=setTimeout(()=>$('turn').classList.add('quiet'),1500);hushT=setTimeout(()=>{if(quiet())return;document.body.classList.add('hush1');hushT=setTimeout(()=>{if(!quiet())document.body.classList.add('hush')},HUSH-HUSH1)},HUSH1)}
-function turnStop(){clearTimeout(quietT);clearTimeout(hushT);clearTimeout(starT);phBack();ripStop();$('turn').classList.remove('on','quiet');document.body.classList.remove('hush','hush1','hush2')}
-function paint(){
-  needR3(cur);
-  $('prev').disabled=cur===0;{const nx=$('next'),end=cur===N-1;nx.classList.toggle('again',end);nx.setAttribute('aria-label',end?'Start over from the first stop':'Next stop')}
-  $('live').textContent=`Stop ${cur+1} of ${N}, ${clock(S[cur][1])}: ${AX[cur][0]}`;$('whs').textContent=AX[cur][0];$('scrd').textContent=AX[cur][1];
-  markBar()}
-let pos=cur,arrivedAt=null,lastSettled=cur,gl=0,stT=0,wq=0,seq=0;
-const tOf=p=>{const a=Math.min(N-2,Math.floor(p)),b=a+1;return S[a][1]+(S[b][1]-S[a][1])*(p-a)};
-function setPos(p){pos=Math.max(0,Math.min(N-1,p));render()}
-const GL=['s1-home.ui','s2-search','s3-library','s4-now-playing.ui','s5-editor','s6-a','','','s9-home.ui'].map(n=>n?picURL(n):'');GL[6]=UI+'s7-buttons.webp';
-let glLive=-1,glT=0;
-const TB=['moss-nu','coral-pod','coral-pod','coral-nu4','peach-nu','lav-sleep','','','moss-nu9'],TBV=[...new Set(TB.filter(Boolean))];
-function tbar(){if(!G)return;const box=$('tbar');
-  if(!box.children.length)box.innerHTML=`<img class="veil" src="${UI}tb-veil.webp${MV}" alt=""><div class="tbi">`+TBV.map(v=>`<img data-v="${v}" src="${UI}tb-${v}.webp${MV}" alt="">`).join('')+'</div>';
-  const a=Math.max(0,Math.min(N-2,Math.floor(pos))),f=Math.max(0,Math.min(1,pos-a)),w={};if(glLive>=0)box.classList.add('live');
-  if(!(glLive>=0&&Math.abs(pos-glLive)<.004&&!SC[glLive].bar))[[TB[a],1-f],[TB[a+1],f]].forEach(([v,x])=>{if(v)w[v]=(w[v]||0)+x});
-  box.querySelector('.veil').style.opacity=Object.values(w).reduce((p,x)=>p+x,0).toFixed(3);
-  box.querySelectorAll('.tbi img').forEach(im=>im.style.opacity=(w[im.dataset.v]||0).toFixed(3))}
-function glimpse(){const box=$('glimpse');if(!box.children.length)box.innerHTML=GL.map(()=>'<img alt="">').join('');
-  const im=box.children;for(let i=0;i<N;i++){const d=Math.abs(pos-i),o=d<.42?1-Math.pow(d/.42,2):0;
-    if(d<1.3&&GL[i]&&!im[i].src)im[i].src=GL[i];im[i].style.opacity=(i===glLive||!GL[i]?0:o).toFixed(3)}}
-let lastPos=-1,mvT=0;
-function render(){
-  slideTo();const near=Math.round(pos),settled=Math.abs(pos-near)<.004;
-  if(Math.abs(pos-lastPos)>1e-4){wdir=pos>lastPos?1:-1;lastPos=pos}
-  if(Fl){clearTimeout(mvT);if(settled)mvT=setTimeout(()=>Fl&&Fl.classList.remove('moving'),700);else Fl.classList.add('moving')}
-  if(near!==cur){cur=near;paint();setW(near,true)}
-  if(Fl)flatAt(pos);
-  if(arrivedAt!=null&&(!settled||arrivedAt!==near))leave();
-  if(settled&&arrivedAt==null)arrive(near);
-  glimpse();tbar()}
-let starT=0;
-let phT=[];const phBack=()=>{phT.forEach(clearTimeout);phT=[];$('ph').classList.remove('gone')};
-const STAX=1365;let starNow=null;
-const SKYL=[1294,1203,1282,1277,1260,1256,1236,1217,1209,1203,1200,1199,1199,1169,1111,1098,1073,1034,978,915,878,731,772,920,991,1041,1081,1118,1150,1169,1208,1202,1205,1210,1216,1224,1222,1211,1209,1228,1234,1247,1221];
-const ridgeAt=X=>{const f=Math.max(0,Math.min(SKYL.length-1.001,X/200)),i=Math.floor(f);return SKYL[i]+(SKYL[i+1]-SKYL[i])*(f-i)};
-const starLay=()=>$('still').querySelector(`[data-t="${SKY7}"]`);
-function starGo(){clearTimeout(starT);phBack();if(gentle||quiet())return;const run1=cross=>{if(arrivedAt!==6||!G||quiet())return;const el=$('star'),bw=G.br-G.bl,px=pxAt(6)-G.bl,
-    sl=starLay(),lr=sl&&sl.getBoundingClientRect(),br=$('band').getBoundingClientRect(),kc=lr&&lr.width?lr.width/SW:0,
-    ks=kc?Math.max(.3,Math.min(1,kc/.26)):1,L=(cross?150:90+Math.random()*80)*ks;el.style.height=(ks<.7?1.5:2)+'px';
-    let x=cross?px+G.sw*.45:bw*(.15+Math.random()*.7),y=G.sh*(cross?.12:.05+Math.random()*.2),ang=cross?-24:(Math.random()<.5?-1:1)*(18+Math.random()*14);
-    const vec=a=>[Math.cos(a*Math.PI/180)*L*1.6*(a<0?-1:1),Math.abs(Math.sin(a*Math.PI/180))*L*1.6];
-    if(kc){const bx=m=>lr.left-br.left+m*kc,by=m=>lr.top-br.top+m*kc,mx=v=>(v-(lr.left-br.left))/kc,ok=(X,Y,a)=>{const [vx,vy]=vec(a);
-        for(let j=0;j<=4;j++){const f=j/4,hx=X+vx/kc*f,hy=Y+vy/kc*f,tx=hx-Math.cos((a<0?180+a:a)*Math.PI/180)*L/kc,ty=hy-Math.sin((a<0?180+a:a)*Math.PI/180)*L/kc;
-          if(hy>ridgeAt(hx)-70||ty>ridgeAt(tx)-70)return false}return true};
-      if(cross){x=bx(5900)-L;y=by(560)}
-      else{const lo=Math.max(300,mx(bw*.08)),hi=Math.min(SW-300,mx(bw*.92));for(let t=0;t<16;t++){const X=lo+Math.random()*(hi-lo),Y=260+Math.random()*820,a=(Math.random()<.5?-1:1)*(18+Math.random()*14);
-        if(ok(X,Y,a)){x=bx(X)-L;y=by(Y);ang=a;break}}}}
-    const [dxs,dy]=vec(ang),dx=Math.abs(dxs),th=(ang<0?180+ang:ang)*Math.PI/180;
-    Object.assign(el.style,{left:x+'px',top:y+'px',width:L+'px',transform:`rotate(${ang<0?180+ang:ang}deg)`});
-    el.animate([{opacity:0,translate:'0 0'},{opacity:1,offset:.25},{opacity:0,translate:`${ang<0?-dx:dx}px ${dy}px`}],{duration:850,easing:'ease-out'});
-    starNow={t0:performance.now(),hx:x+L,hy:y+1,tx:ang<0?-dx:dx,ty:dy,L,th};
-    starT=setTimeout(()=>run1(false),4500+Math.random()*5000)};
-  starT=setTimeout(()=>{if(arrivedAt!==6||quiet())return;document.body.classList.add('hush2');
-    starT=setTimeout(()=>{if(arrivedAt!==6||quiet())return;$('ph').classList.add('gone');
-      phT=[setTimeout(()=>run1(true),1300),setTimeout(()=>{$('ph').classList.remove('gone');document.body.classList.remove('hush','hush1','hush2')},1300+850+700)]},PHGO-HUSH-1500)},HUSH+1500)}
-const LAKE={cx:4280,cy:1870,a:1580,b:352,top:1515,cuts:[[3840,1954],[5360,2050],[8442,1930]]};
-let ripOn=false,ripRAF=0,ripImg=null,ripSrc='',ripMask=null,ripMaskKey='';
-function lakeCut(X){for(const [x,y] of LAKE.cuts)if(X<x)return y;return 1930}
-function ripStart(){if(gentle||ripOn||quiet())return;const sl=starLay();if(!sl)return;
-  const url=(getComputedStyle(sl).backgroundImage.match(/url\("?([^")]+)"?\)/)||[])[1];if(!url)return;
-  if(url!==ripSrc){ripSrc=url;ripImg=new Image();ripImg.src=url}
-  ripOn=true;$('rip').classList.add('on');let last=0;
-  const frame=now=>{if(!ripOn)return;ripRAF=requestAnimationFrame(frame);if(now-last<33)return;last=now;ripDraw(now/1000,sl)};ripRAF=requestAnimationFrame(frame)}
-function ripStop(){ripOn=false;cancelAnimationFrame(ripRAF);const c=$('rip');c.classList.remove('on');setTimeout(()=>{if(!ripOn)c.getContext('2d').clearRect(0,0,c.width,c.height)},1500)}
-function ripDraw(t,sl){const img=ripImg;if(!img||!img.complete||!img.naturalWidth)return;
-  const c=$('rip'),host=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(host.width*dpr),H=Math.round(host.height*dpr);
-  if(c.width!==W||c.height!==H){c.width=W;c.height=H}
-  const r=sl.getBoundingClientRect(),k=r.width/SW*dpr,ox=(r.left-host.left)*dpr,oy=(r.top-host.top)*dpr,iw=img.naturalWidth/SW;
-  const x0=ox+(LAKE.cx-LAKE.a)*k,x1=ox+(LAKE.cx+LAKE.a)*k,y0=oy+LAKE.top*k,y1=oy+(LAKE.cy+LAKE.b)*k;
-  const key=[W,H,Math.round(ox),Math.round(oy),k.toFixed(4)].join();
-  if(key!==ripMaskKey){ripMaskKey=key;ripMask=document.createElement('canvas');ripMask.width=W;ripMask.height=H;const m=ripMask.getContext('2d');
-    m.filter=`blur(${Math.max(1,6*k).toFixed(1)}px)`;m.fillStyle='#fff';m.beginPath();
-    for(let j=0;j<=160;j++){const a=Math.PI+j/160*Math.PI,X=LAKE.cx+Math.cos(a)*(LAKE.a-30),Y=Math.max(LAKE.top+10,LAKE.cy+Math.sin(a)*(LAKE.b-12));m.lineTo(ox+X*k,oy+Y*k)}
-    for(let j=0;j<=120;j++){const X=LAKE.cx+LAKE.a-30-j/120*(2*LAKE.a-60);m.lineTo(ox+X*k,oy+Math.min(lakeCut(X),LAKE.cy+Math.sqrt(Math.max(0,1-((X-LAKE.cx)/LAKE.a)**2))*LAKE.b)*k)}
-    m.closePath();m.fill();
-    const b=$('body').getBoundingClientRect(),s=$('turn').getBoundingClientRect();if(b.width&&s.width){m.filter='none';m.globalCompositeOperation='destination-out';
-      m.beginPath();m.roundRect((b.left-host.left)*dpr,(b.top-host.top)*dpr,b.width*dpr,b.height*dpr,56*dpr);
-      m.roundRect((s.left-host.left)*dpr,(s.top-host.top)*dpr,s.width*dpr,s.height*dpr,44*dpr);m.fill('evenodd');m.globalCompositeOperation='source-over'}}
-  const x=c.getContext('2d');x.clearRect(0,0,W,H);x.save();x.beginPath();x.rect(x0,y0,x1-x0,y1-y0);x.clip();
-  const rows=Math.ceil(y1-y0);
-  for(let j=0;j<rows;j++){const Y=(y0+j-oy)/k,d=Math.max(0,Math.min(1,(Y-LAKE.top)/(LAKE.cy+LAKE.b-LAKE.top))),
-      amp=(2+9*d*d)*k*(.75+.25*Math.sin(t*.7+Y*.01)),lam=14+46*d,
-      off=amp*(Math.sin(Y/lam*6.283-t*1.6)*.7+Math.sin(Y/(lam*.53)*6.283+t*1.1+1.3)*.3);
-    x.drawImage(img,((x0-ox)/k-off/k)*iw,Y*iw,(x1-x0)/k*iw,Math.max(1,iw/k),x0,y0+j,x1-x0,1)}
-  x.restore();starMirror(x,host,dpr);x.globalCompositeOperation='destination-in';x.drawImage(ripMask,0,0);x.globalCompositeOperation='source-over'}
-function starMirror(x,host,dpr){const st=starNow;if(!st)return;const f=(performance.now()-st.t0)/850;if(f>=1){starNow=null;return}
-  const sl=starLay(),lr=sl&&sl.getBoundingClientRect(),br=$('band').getBoundingClientRect();if(!lr||!lr.width)return;
-  const kc=lr.width/SW,axis=lr.top-br.top+STAX*kc,e=1-(1-f)*(1-f),op=e<.25?e/.25:(1-e)/.75,
-    hx=st.hx+st.tx*e,hy=st.hy+st.ty*e,tx=hx-st.L*Math.cos(st.th),ty=hy-st.L*Math.sin(st.th),
-    my=y=>2*axis-y,sw=Math.sin(performance.now()/90)*1.2,X=v=>(br.left-host.left+v+sw)*dpr,Y=v=>(br.top-host.top+my(v))*dpr;
-  const g=x.createLinearGradient(X(tx),Y(ty),X(hx),Y(hy));g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.7,`rgba(220,230,250,${(.3*op).toFixed(3)})`);g.addColorStop(1,`rgba(240,245,255,${(.65*op).toFixed(3)})`);
-  x.save();x.strokeStyle=g;x.lineWidth=2*dpr;x.lineCap='round';x.shadowColor=`rgba(220,232,255,${(.4*op).toFixed(3)})`;x.shadowBlur=5*dpr;
-  x.beginPath();x.moveTo(X(tx),Y(ty));x.lineTo(X(hx),Y(hy));x.stroke();x.restore()}
-addEventListener('resize',()=>{ripMaskKey=''});
-function arrive(i){arrivedAt=i;lastSettled=i;seq++;runStart(i);playRest(i);if(i===7)s8go();
-  if(i===6){const t=$('turn'),g=$('glimpse');t.style.transition='none';g.classList.remove('live');turnGo();glLive=6;glimpse();
-    void t.offsetWidth;requestAnimationFrame(()=>{t.style.transition='';if(arrivedAt===6)g.classList.add('live')})}
-  clearTimeout(glT);
-  const glWait=t0=>{if(arrivedAt!==i)return;const im=lay[front],ok=!SC[i].pic||(im.complete&&im.naturalWidth&&+getComputedStyle(im).opacity>.98);
-    if(!ok&&performance.now()-t0<8000){glT=setTimeout(()=>glWait(t0),80);return}
-    glT=setTimeout(()=>{if(arrivedAt===i){glLive=i;$('glimpse').classList.add('live');glimpse();tbar()}},ok?120:0)};
-  glT=setTimeout(()=>glWait(performance.now()),60);if(i===6){starGo();setTimeout(()=>{if(arrivedAt===6)ripStart()},2000)}}
-let tbT=0;
-function leave(){clearTimeout(glT);if(glLive>=0){glLive=-1;$('glimpse').classList.remove('live');clearTimeout(tbT);tbT=setTimeout(()=>$('tbar').classList.remove('live'),320)}
-  if(arrivedAt===6)turnStop();arrivedAt=null;s8m=null;seq++;runStop();shownPic=null}
-const easeIO=t=>{const u=1-t;return 1-u*u*u*(1+.6*t)};
-function glide(to){cancelAnimationFrame(gl);if(gentle){gl=0;setPos(to);return}const from=pos,d=Math.abs(to-from),t0=performance.now(),dur=d<.6?320+520*d:Math.min(1500,560+330*Math.pow(d,.8));
-  const step=now=>{const t=Math.min(1,(now-t0)/dur);if(t>=1)gl=0;setPos(from+(to-from)*easeIO(t));if(t<1)gl=requestAnimationFrame(step)};
-  gl=requestAnimationFrame(step)}
-function dragP(p0,dx){const k=Math.min(1,G.rp/G.rt),dX=G.sgn>0?dx/Math.max(k,.05):-dx/Math.max(1-k,.05);return Math.max(0,Math.min(N-1,pOfX(Math.max(-G.rt,Math.min(G.rt,Xof(p0)+dX)))))}
-function halt(){if(gl){cancelAnimationFrame(gl);gl=0}}
-function settle(){if(held||dn||gl||performance.now()-wq<200)return;
-  let t=Math.round(pos);const d=pos-lastSettled;if(t===lastSettled&&Math.abs(d)>=.12)t+=Math.sign(d);
-  t=Math.max(0,Math.min(N-1,t));if(Math.abs(pos-t)>.003)glide(t)}
-let hinted=false;
-function go(i){i=Math.max(0,Math.min(N-1,i));hinted=true;if(Math.abs(pos-i)>.003)glide(i)}
-let dn=null,nudge0=null;
-const segM=()=>Math.max(120,Math.min(220,G.W*.42));
-const onPhone=e=>{const r=$('body').getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};
-const grabOnly=()=>G&&G.lm==='track';
-const hit=$('hit');
-hit.addEventListener('pointermove',e=>{if(dn)return;hit.style.cursor=grabOnly()?(onPhone(e)?'grab':'pointer'):''});
-hit.addEventListener('pointerdown',e=>{if(grabOnly()&&!onPhone(e)){dn={x:e.clientX,t:performance.now(),moved:false,click:true,p0:pos,hx:[[e.clientX,performance.now()]]};return}
-  halt();dn={x:e.clientX,t:performance.now(),moved:false,p0:nudge0!=null?nudge0:pos,hx:[[e.clientX,performance.now()]]};hit.setPointerCapture(e.pointerId);hit.classList.add('drag')});
-hit.addEventListener('pointermove',e=>{if(!dn||dn.click)return;if(Math.abs(e.clientX-dn.x)>6)dn.moved=true;
-  if(dn.moved&&G){const dx=e.clientX-dn.x;hinted=true;setPos(G.lm==='stack'?Math.max(0,Math.min(N-1,dn.p0+dx/segM())):G.rt?dragP(dn.p0,dx):dn.p0+G.sgn*dx/G.seg);dn.hx.push([e.clientX,performance.now()]);if(dn.hx.length>6)dn.hx.shift()}});
-hit.addEventListener('pointerup',e=>{if(!dn)return;hit.classList.remove('drag');const dx=e.clientX-dn.x,moved=dn.moved&&!dn.click,hx=dn.hx,cl=dn.click;dn=null;if(cl&&Math.abs(dx)>6)return;
-  if(!moved){const sx=G?G.sx+(G.dxp||0):0;if(G&&e.clientX<sx-8)go(cur-1);else if(G&&e.clientX>sx+G.sw+8)go(cur+1);return}
-  const a=hx[0],b=hx[hx.length-1],st=G.lm==='stack',sg=st?1:G.sgn,v=(b[0]-a[0])/Math.max(16,b[1]-a[1]);
-  let t=st?(Math.abs(v)<.15?Math.round(pos):v>0?Math.ceil(pos-.15):Math.floor(pos+.15)):G.rt?Math.round(Math.max(pos-1.5,Math.min(pos+1.5,dragP(pos,v*130)))):Math.round(pos+sg*v*240/G.seg);
-  if(t===lastSettled&&(Math.abs(pos-lastSettled)>=.08||Math.abs(v)>.3))t=lastSettled+(Math.abs(pos-lastSettled)>=.08?Math.sign(pos-lastSettled):sg*Math.sign(v));go(t)});
-hit.addEventListener('pointercancel',()=>{dn=null;hit.classList.remove('drag')});
-$('stage').addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();
-  wq=performance.now();halt();hinted=true;if(G)setPos(pos+e.deltaX/G.seg);clearTimeout(stT);stT=setTimeout(settle,240)},{passive:false});
-$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur===N-1?0:cur+1);
-let inView=true;
-addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented||!inView)return;const t=e.target;
-  if(t&&t.closest&&(t.closest('input,textarea,select,[contenteditable],summary,details')||(t!==document.body&&!t.closest('#tour'))))return;
-  const inTour=t&&t.closest&&t.closest('#tour');
-  const k={ArrowRight:cur+1,ArrowLeft:cur-1,...(inTour?{Home:0,End:N-1}:{})}[e.key];if(k==null)return;e.preventDefault();go(k)});
-addEventListener('resize',geom);
-{let rq=0;const again=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;geom()})};const ro=new ResizeObserver(again);
-  ['top','chaps','barbox','stage'].forEach(id=>ro.observe($(id)));if(document.fonts)document.fonts.ready.then(again);$('top').querySelector('img').addEventListener('load',again)}
-const DWELL=[4500,12700,12350,5000,5000,15800,13600,17450,5000],TRAVEL=890,dwell=i=>DWELL[i]*(gentle?1.5:1),travel=()=>gentle?0:TRAVEL;
-let playing=false,pT=0,pAnim=null;
-const showLen=()=>{let ms=0;for(let i=1;i<N;i++)ms+=travel()+dwell(i);const t=Math.round(ms/5000)*5;return t<90?t+' s':Math.floor(t/60)+' min'+(t%60?' '+t%60+' s':'')};
-function placePlay(){const bb=$('barbox'),de=document.documentElement,o=$('stage').getBoundingClientRect();de.classList.remove('np');let r=bb.getBoundingClientRect();if(!r.width)return;
-  if(r.left-o.left<72){de.classList.add('np');r=bb.getBoundingClientRect()}const b=$('play'),L=$('plen'),bx=Math.max(8,r.left-o.left-64),by=r.top-o.top+r.height/2-20;
-  b.style.left=bx+'px';b.style.top=by+'px';L.textContent=showLen();
-  if(Fl){const c=$('chaps'),f=Fl.getBoundingClientRect();c.style.left=(f.left-o.left)+'px';c.style.width=f.width+'px';c.style.top=(f.top-o.top-17)+'px';
-    c.classList.remove('one');const ls=[...c.querySelectorAll('.lg')].map(e=>e.getBoundingClientRect()).filter(r=>r.width);
-    c.classList.toggle('one',ls.some((r,j)=>j&&r.left<ls[j-1].right+10))}
-  {const s=$('pausemo');s.style.left=Math.min(o.width-s.offsetWidth-6,r.right-o.left+12)+'px';s.style.top=(r.top-o.top+r.height/2-s.offsetHeight/2)+'px'}
-  const lw=L.offsetWidth;if(bx-lw-10>=8){L.style.left=(bx-lw-10)+'px';L.style.top=(by+14)+'px'}else{L.style.left=(bx+20-lw/2)+'px';L.style.top=(by-17)+'px'}
-  setPlay(b.dataset.state)}
-function setPlay(st){const b=$('play');b.dataset.state=st;b.setAttribute('aria-label',(st==='pause'?'Pause the day':st==='again'?'Play the day again':'Play the day')+', '+showLen())}
-function ring(ms){if(pAnim)pAnim.cancel();pAnim=$('pring').animate([{strokeDashoffset:113.1},{strokeDashoffset:0}],{duration:ms,easing:'linear',fill:'forwards'})}
-function ringOff(){if(pAnim){pAnim.cancel();pAnim=null}}
-const atStop=()=>Math.round(pos);
-function playNext(){if(!playing)return;const i=atStop();if(i>=N-1){playing=false;ringOff();setPlay('again');return}
-  ring(travel()+dwell(i+1));go(i+1)}
-function playRest(i){if(!playing)return;clearTimeout(pT);pT=setTimeout(playNext,dwell(i))}
-function startPlay(){playing=true;setPlay('pause');hinted=true;if(atStop()>=N-1){ring(1500+dwell(0));go(0)}else playNext()}
-function stopPlay(){if(!playing)return;playing=false;clearTimeout(pT);ringOff();setPlay('play')}
-$('play').addEventListener('click',e=>{e.stopPropagation();if(!playing&&still)setStill(false);playing?stopPlay():startPlay()});
-function motion(){if(quiet()){stopPlay();runHold();ripStop();clearTimeout(starT);clearTimeout(hushT);phBack();document.body.classList.remove('hush','hush1','hush2')}
-  else{runGo();if(arrivedAt===6){starGo();ripStart()}}}
-function setStill(v){still=v;try{localStorage.setItem('swipe.still',v?'1':'0')}catch{}
-  const b=$('pausemo');b.setAttribute('aria-pressed',v);b.querySelector('span').textContent=v?'Motion paused':'Pause motion';
-  document.documentElement.classList.toggle('still',v);motion();document.dispatchEvent(new CustomEvent('nu:still',{detail:v}))}
-window.nuSetStill=setStill;window.nuStill=()=>still;
-$('pausemo').addEventListener('click',e=>{e.stopPropagation();setStill(!still)});
-$('stage').addEventListener('pointerdown',e=>{if(!e.target.closest('#play'))stopPlay()},{capture:true,passive:true});
-$('stage').addEventListener('touchstart',e=>{if(!e.target.closest('#play'))stopPlay()},{capture:true,passive:true});
-$('stage').addEventListener('wheel',()=>stopPlay(),{capture:true,passive:true});
-addEventListener('keydown',e=>{const t=e.target;if(t&&t.id==='play')return;
-  if(e.key===' '&&t&&t.closest&&t.closest('#tour')&&!t.closest('button,a')){e.preventDefault();playing?stopPlay():startPlay();return}
-  if(t&&t.closest&&t.closest('#tour'))stopPlay()},true);
-const park=v=>{if(parked===v)return;parked=v;motion()};
-document.addEventListener('visibilitychange',()=>park(document.hidden||!inView));
-new IntersectionObserver(es=>{inView=es[0].isIntersecting;park(document.hidden||!inView)},{threshold:.15}).observe($('tour'));
-drawChaps();drawBar();geom();paint();setW(cur,false);render();setStill(still);if(cur>0)hinted=true;
-document.documentElement.classList.add('tour-ok');
-if(!gentle&&'IntersectionObserver' in window){let nudged=false;const io=new IntersectionObserver(es=>{if(nudged||!es[0].isIntersecting)return;
-  nudged=true;io.disconnect();setTimeout(()=>{if(still||hinted||gl||dn||held||!G||arrivedAt==null)return;const p0=pos,d=p0>=N-1?-.35:.35,t0=performance.now();nudge0=p0;
-    const st=now=>{if(gl||dn||held){pos=p0;nudge0=null;slideTo();return}const e=now-t0,t=Math.min(1,e/2900);
-      const io2=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,so=x=>(1-Math.cos(Math.PI*x))/2;
-      pos=p0+d*(e<900?so(e/900):1-io2(Math.min(1,(e-900)/2000)));slideTo();
-      if(t<1)requestAnimationFrame(st);else{pos=p0;nudge0=null;slideTo()}};requestAnimationFrame(st)},900)},{threshold:.6});io.observe($('tour'))}
-})();
-(()=>{
-'use strict';
-const EACH=6000,RM=matchMedia('(prefers-reduced-motion: reduce)');
-let still=RM.matches||!!(window.nuStill&&window.nuStill());
-const all=[...document.querySelectorAll('.turn')].map(sec=>{
-  const li=[...sec.querySelectorAll('.sets li')],[pause,prev,next]=sec.querySelectorAll('.ar button'),n=Math.ceil(li.length/3);
-  let at=0,tm=0,seen=false,held=false;
-  const show=i=>{at=(i+n)%n;li.forEach(x=>x.classList.toggle('on',+x.dataset.n===at))};
-  const run=()=>{clearTimeout(tm);if(!still&&seen&&!held&&!document.hidden)tm=setTimeout(()=>{show(at+1);run()},EACH)};
-  const mark=()=>{pause.classList.toggle('off',still);pause.setAttribute('aria-label',still?'Play the shows':'Pause the shows');run()};
-  pause.addEventListener('click',()=>set(!still));
-  prev.addEventListener('click',()=>{show(at-1);run()});
-  next.addEventListener('click',()=>{show(at+1);run()});
-  sec.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){held=true;run()}});
-  sec.addEventListener('pointerleave',()=>{held=false;run()});
-  sec.addEventListener('focusin',()=>{if(!still&&sec.querySelector(':focus-visible'))set(true)});
-  document.addEventListener('visibilitychange',run);
-  new IntersectionObserver(es=>{seen=es[es.length-1].isIntersecting;run()},{threshold:.6}).observe(sec);
-  mark();return mark});
-function set(v){still=v;all.forEach(f=>f())}
-document.addEventListener('nu:still',e=>set(!!e.detail||RM.matches));
+const MIDNIGHT = 24 * 60;
+const searchRow = (top) => ({ left: 10, top, width: 583, height: 74 });
+const libraryRow = (top) => ({ left: 12, top, width: 579, height: 70 });
+const PODCAST_GRID = { left: 14, top: 806, width: 575, height: 292, outlined: true };
+const STOPS = [
+  {
+    name: 'Meet Next Up',
+    minute: 9 * 60 + 41,
+    strip: 'tue-0941',
+    facing: 0,
+    tabBar: 'moss-nu',
+    dwell: 4500,
+    heading: 'Meet Next Up,<br><span class="subheading">your new daily podcast player.</span>',
+    line: 'A podcast player with a built-in alarm clock, sleep timer, and white noise, under a sky that follows your day.',
+    spoken: 'Meet Next Up, your new daily podcast player.',
+    phone:
+      'On the phone: Next Up’s home screen at 9:41 AM, under a morning sky over Mt. Hood and the lake. A card shows tomorrow’s 7:15 AM alarm with History Daily, and Hidden Brain plays in the mini player.',
+    screen: { picture: 's1-home.ui' },
+  },
+  {
+    name: 'Search',
+    minute: 11 * 60 + 20,
+    strip: 'tue-1120',
+    facing: 1,
+    tabBar: 'coral-pod',
+    dwell: 12700,
+    heading: 'Find your daily dose of<br><span class="turning tinted">{ending}</span>',
+    line: 'Search shows, episodes, and topics, or import your shows from Apple Podcasts and other podcast apps.',
+    spoken: 'Find your daily dose of good news, sports updates, cozy mysteries, standup comedy, or science.',
+    phone:
+      'On the phone: Search, with recent searches for science, good news, sports updates, cozy mysteries, standup comedy, affirmations, Spanish lessons, and campfire stories. Then “science” is searched, and Apple’s podcast results for it appear.',
+    screen: {
+      picture: 's2-search',
+      ending: 'good news.',
+      highlight: searchRow(436),
+      highlightLeads: true,
+      turnsFrom: 1800,
+      turnsEvery: 14710,
+      turns: [
+        [0, { ending: 'sports updates.', highlight: searchRow(515) }],
+        [1800, { ending: 'cozy mysteries.', highlight: searchRow(592) }],
+        [3600, { ending: 'standup comedy.', highlight: searchRow(668) }],
+        [5400, { ending: 'science.', highlight: searchRow(357) }],
+        [7900, { picture: 's2-results', highlight: null }],
+        [12400, { picture: 's2-search', highlight: searchRow(357) }],
+        [12910, { ending: 'good news.', highlight: searchRow(436) }],
+      ],
+    },
+  },
+  {
+    name: 'Your shows',
+    minute: 14 * 60 + 30,
+    strip: 'tue-1430',
+    facing: 2,
+    tabBar: 'coral-pod',
+    dwell: 12350,
+    heading: '<span class="turning">{ending}</span>',
+    line: 'Get new episodes as they come out, download them, and save your favorites.',
+    spoken:
+      'Subscribe to the shows you love. Line up what plays next in your Queue. See what’s new from every show. Download episodes to play offline. Save your favorite episodes.',
+    phone:
+      'On the phone: the Podcasts tab, with rows for the Queue, new episodes, downloads and favorites, and a grid of podcast covers.',
+    screen: {
+      picture: 's3-library',
+      ending: '<span class="tinted">Subscribe</span> to<br>the shows you love.',
+      highlight: PODCAST_GRID,
+      turnsFrom: 2500,
+      turnsEvery: 12500,
+      turns: [
+        [
+          0,
+          {
+            ending: 'Line up what plays next<br>in your <span class="tinted">Queue</span>.',
+            highlight: libraryRow(198),
+          },
+        ],
+        [
+          2500,
+          { ending: 'See <span class="tinted">what’s new</span><br>from every show.', highlight: libraryRow(271) },
+        ],
+        [
+          5000,
+          { ending: '<span class="tinted">Download</span> episodes<br>to play offline.', highlight: libraryRow(343) },
+        ],
+        [7500, { ending: 'Save your<br><span class="tinted">favorite</span> episodes.', highlight: libraryRow(415) }],
+        [10000, { ending: '<span class="tinted">Subscribe</span> to<br>the shows you love.', highlight: PODCAST_GRID }],
+      ],
+    },
+  },
+  {
+    name: 'Now Playing',
+    minute: 19 * 60 + 40,
+    strip: 'tue-1940',
+    facing: 3,
+    tabBar: 'coral-nu4',
+    dwell: 5000,
+    heading: 'Control what’s playing,<br>see what’s next.',
+    line: 'Change the speed, skip ahead, set a sleep timer, and choose what plays next.',
+    spoken: 'Control what’s playing, see what’s next.',
+    phone:
+      'On the phone: Now Playing at 7:40 PM, with LeVar Burton Reads playing, playback controls, and the next episode listed below.',
+    screen: { picture: 's4-now-playing.ui' },
+  },
+  {
+    name: 'Set the alarm',
+    minute: 21 * 60 + 30,
+    strip: 'tue-2130',
+    facing: 4,
+    tabBar: 'peach-nu',
+    dwell: 5000,
+    heading: 'Set an alarm<br>that plays a podcast.',
+    line: 'Pick a show, pick a time, and repeat on the days new episodes come out. The newest ones download while you sleep.',
+    spoken: 'Set an alarm that plays a podcast.',
+    phone:
+      'On the phone: Edit Alarm, set for 7:15 AM on weekdays, to play the newest History Daily episode, with Early Bird as the alarm sound.',
+    screen: { picture: 's5-editor' },
+  },
+  {
+    name: 'Sleep',
+    minute: 22 * 60 + 30,
+    strip: 'tue-2230',
+    facing: 5,
+    tabBar: 'lav-sleep',
+    dwell: 15800,
+    heading: 'Drift off to<br><span class="turning tinted">{ending}</span>',
+    line: 'Fall asleep to a podcast, rain, white noise, or other comforting sounds. Set a timer, or play to the end of the episode.',
+    spoken:
+      'Drift off to a bedtime story, white noise, your favorite podcast, the sound of rain, something boring, or a sleepy meditation.',
+    phone:
+      'On the phone: the Sleep tab at 10:30 PM, under the moon over Mt. Hood. A sleep timer plays each choice in turn: a podcast to the end of its episode, a sound until the 7:15 AM alarm, or a 30-minute timer.',
+    screen: {
+      picture: 's6-a',
+      recording: 's6',
+      ending: 'a bedtime story.',
+      turnsFrom: 2700,
+      turnsEvery: 15950,
+      turns: [
+        [0, { ending: 'white noise.', picture: 's6-b' }],
+        [2650, { ending: 'your favorite podcast.', picture: 's6-f' }],
+        [5300, { ending: 'the sound of rain.', picture: 's6-d' }],
+        [7950, { ending: 'something boring.', picture: 's6-c' }],
+        [10600, { ending: 'a sleepy meditation.', picture: 's6-e' }],
+        [13250, { ending: 'a bedtime story.', picture: 's6-a' }],
+      ],
+    },
+  },
+  {
+    name: 'Look Around',
+    minute: MIDNIGHT + 1 * 60 + 15,
+    strip: 'l0115',
+    facing: 6,
+    dwell: 13600,
+    heading: 'See the night sky<br>where you are.',
+    line: 'The sun, moon, and stars move as they do outside your window. Turn on Constellations to see their shapes.',
+    spoken: 'See the night sky where you are.',
+    phone:
+      'On the phone: Look Around at 1:15 AM, stars over Mt. Hood and the lake. Beside it, the constellation lines of Lyra and the Northern Cross, and now and then a shooting star, reflected in the lake.',
+    screen: {},
+  },
+  {
+    name: 'Wake up',
+    minute: MIDNIGHT + 7 * 60 + 15,
+    strip: 'wed-0715',
+    facing: 7,
+    dwell: 17450,
+    heading: 'Wake up to<br><span class="turning tinted">{ending}</span>',
+    line: 'Choose a podcast or a classic alarm sound. When the alarm sound rings first, one tap starts your podcast.',
+    spoken: 'Wake up to your morning podcast, a classic alarm sound, or a sound, then your podcast.',
+    phone:
+      'On the phone: the sky brightens to sunrise over Mt. Hood. Then three ways the 7:15 AM alarm can go, one after another: it plays History Daily; or it rings with an alarm sound; or the iPhone’s alert shows a Next Up button that starts the podcast.',
+    screen: {
+      picture: '',
+      ending: 'your morning podcast.',
+      restPicture: 's8-playing.ui',
+      opening: [[6030, { picture: 's8-playing.ui' }]],
+      turnsFrom: 9650,
+      turnsEvery: 12600,
+      turns: [
+        [0, { ending: 'a classic alarm sound.', picture: 's8-ringing.ui' }],
+        [4200, { ending: 'a sound, then your podcast.', picture: 's8-alert' }],
+        [8400, { ending: 'your morning podcast.', picture: 's8-playing.ui' }],
+      ],
+    },
+  },
+  {
+    name: 'Download',
+    minute: MIDNIGHT + 7 * 60 + 40,
+    strip: 'wed-0740',
+    facing: 8,
+    tabBar: 'moss-nu9',
+    dwell: 5000,
+    heading: 'Your new daily podcast player<br>is ready to download.',
+    line: 'Free on the App Store. No account, no subscription, no ads from Next Up, no data collected.',
+    spoken: 'Your new daily podcast player is ready to download.',
+    phone:
+      'On the phone: the Next Up app icon and Apple’s Download on the App Store badge, over the home screen at 7:40 AM, the sun just up beside Mt. Hood.',
+    screen: { picture: 's9-home.ui', keepsTabBar: true, showsDownload: true },
+  },
+];
+const LAST = STOPS.length - 1;
+const LOOK_AROUND = 6;
+const WAKE_UP = 7;
+const CHAPTERS = [
+  { name: 'Next Up', stops: [0], tint: 'var(--moss)' },
+  { name: 'Podcasts', stops: [1, 2, 3], tint: 'var(--coral)' },
+  { name: 'Alarms', stops: [4], tint: 'var(--peach)' },
+  { name: 'Sleep', stops: [5], tint: 'var(--lavender)' },
+  { name: 'Look Around', stops: [6], tint: 'var(--moonlight)' },
+  { name: 'Wake Up', stops: [7], tint: 'var(--peach)' },
+  { name: 'Download', stops: [8], tint: 'var(--moss)' },
+];
+const chapterIndex = (stop) => CHAPTERS.findIndex((chapter) => chapter.stops.includes(stop));
+const chapterOf = (stop) => CHAPTERS[chapterIndex(stop)];
+function timeOf(stop) {
+  const { minute } = STOPS[stop];
+  const day = minute >= MIDNIGHT ? 'Wed' : 'Tue';
+  const hour = Math.floor((minute % MIDNIGHT) / 60);
+  const minutes = String(minute % 60).padStart(2, '0');
+  return `${day} ${hour % 12 || 12}:${minutes} ${hour < 12 ? 'AM' : 'PM'}`;
+}
+const byId = (id) => document.getElementById(id);
+const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+const px = (number) => `${number}px`;
+const firstStop = clamp((Number(new URLSearchParams(location.search).get('stop')) || 1) - 1, 0, LAST);
+const tour = {
+  position: firstStop,
+  current: firstStop,
+  arrivedAt: null,
+  lastSettled: firstStop,
+  wordsShown: null,
+  direction: 1,
+  visit: 0,
+  moved: false,
+  sliderHeld: false,
+  inView: true,
+  layout: null,
+};
+const MEDIA_VERSION = '?v=de76d4c4';
+const pictureURL = (name) => `tour/screens/${name}.webp${MEDIA_VERSION}`;
+const interfaceURL = (name) => `tour/ui/${name}.webp${MEDIA_VERSION}`;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SLOWER = reduceMotion ? 1.5 : 1;
+const STORAGE_KEY = 'swipe.still';
+function savedChoice() {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === '1';
+  } catch {
+    return false; 
+  }
+}
+const motion = {
+  paused: savedChoice(),
+  outOfSight: false,
+};
+const isResting = () => motion.paused || motion.outOfSight;
+const listeners = [];
+const onPauseChange = (listener) => listeners.push(listener);
+function savePause(paused) {
+  motion.paused = paused;
+  try {
+    localStorage.setItem(STORAGE_KEY, paused ? '1' : '0');
+  } catch {
+  }
+  listeners.forEach((listener) => listener(paused));
+}
+const STRIPS = ["l0115", "tue-0941", "tue-1030", "tue-1120", "tue-1230", "tue-1430", "tue-1530", "tue-1630", "tue-1730", "tue-1830", "tue-1905", "tue-1920", "tue-1940", "tue-1955", "tue-2015", "tue-2045", "tue-2130", "tue-2200", "tue-2230", "tue-2250", "wed-0015", "wed-0215", "wed-0315", "wed-0415", "wed-0515", "wed-0600", "wed-0620", "wed-0640", "wed-0650", "wed-0700", "wed-0715", "wed-0740"];
+const CAMP_WIDTH = 8442;
+const CAMP_HEIGHT = 2622;
+const SKIPPED = new Set(['tue-1330', 'tue-2315']);
+const SUNRISE = ['wed-0640', 'wed-0650', 'wed-0700', 'wed-0715'];
+const SUNRISE_STEPS = [
+  [0, 1000, 'wed-0640', 'wed-0650'],
+  [1000, 2000, 'wed-0650', 'wed-0700'],
+  [2000, 5000, 'wed-0700', 'wed-0715'],
+];
+const SUNRISE_LENGTH = 5000;
+const stripURL = (name) => `tour/strips/${name}.webp`;
+const minuteOf = (name) =>
+  (name.startsWith('wed') ? 24 * 60 : 0) + Number(name.slice(4, 6)) * 60 + Number(name.slice(6, 8));
+function stripsAlong(from, to, arrival) {
+  const places = [];
+  for (let stop = from; stop < to; stop++) {
+    const start = STOPS[stop].minute;
+    const end = stop + 1 === to ? arrival.minute : STOPS[stop + 1].minute;
+    places.push({ at: stop, strip: STOPS[stop].strip, own: true });
+    STRIPS.filter((name) => name !== STOPS[LOOK_AROUND].strip && !SKIPPED.has(name))
+      .map((name) => ({ name, minute: minuteOf(name) }))
+      .filter(({ minute }) => minute > start && minute < end)
+      .sort((a, b) => a.minute - b.minute)
+      .forEach(({ name, minute }) =>
+        places.push({ at: stop + (minute - start) / (end - start), strip: name, own: false }),
+      );
+  }
+  places.push({ at: to, strip: arrival.strip, own: true });
+  return places;
+}
+const NIGHT_AND_DAY = stripsAlong(0, WAKE_UP, { strip: SUNRISE[0], minute: minuteOf(SUNRISE[0]) });
+const MORNING = stripsAlong(WAKE_UP, LAST, STOPS[LAST]);
+const stripElement = (name) => byId('camp-strips').querySelector(`[data-strip="${name}"]`);
+const allStrips = () => byId('camp-strips').querySelectorAll('i');
+const nightCamp = () => stripElement(STOPS[LOOK_AROUND].strip);
+const nightCampURL = () => (ready.has(STOPS[LOOK_AROUND].strip) ? stripURL(STOPS[LOOK_AROUND].strip) : '');
+function drawCamp() {
+  byId('camp-strips').innerHTML = STRIPS.map((name) => `<i data-strip="${name}"></i>`).join('');
+}
+const wanted = new Set();
+const ready = new Set();
+function stripsWithin(stop, reach) {
+  const names = new Set();
+  for (let i = Math.max(0, stop - reach); i <= Math.min(LAST, stop + reach); i++) names.add(STOPS[i].strip);
+  if (Math.abs(stop - WAKE_UP) <= reach) SUNRISE.forEach((name) => names.add(name));
+  [...NIGHT_AND_DAY, ...MORNING].forEach(({ at, strip }) => {
+    if (Math.abs(at - stop) <= reach - 0.95) names.add(strip);
+  });
+  return names;
+}
+function loadStripsNear(stop) {
+  stripsWithin(stop, 2).forEach((name) => {
+    const element = stripElement(name);
+    if (!element || wanted.has(name)) return;
+    wanted.add(name);
+    const image = new Image();
+    image.onload = () => {
+      if (!wanted.has(name)) return;
+      element.style.backgroundImage = `url(${stripURL(name)})`;
+      ready.add(name);
+      lastBlend = '';
+      drawPosition();
+    };
+    image.src = stripURL(name);
+  });
+  const kept = stripsWithin(stop, 3);
+  allStrips().forEach((element) => {
+    const name = element.dataset.strip;
+    if (!wanted.has(name) || kept.has(name) || element.style.visibility === 'visible') return;
+    wanted.delete(name);
+    ready.delete(name);
+    element.style.backgroundImage = '';
+  });
+}
+let lastBlend = '';
+let sunrise = null;
+function blend(under, over, amount) {
+  const key = `${under}|${over}|${amount.toFixed(3)}`;
+  if (key === lastBlend) return;
+  lastBlend = key;
+  allStrips().forEach(({ dataset: { strip }, style }) => {
+    const isOver = strip === over && amount > 0;
+    const isUnder = strip === under;
+    style.visibility = isOver || isUnder ? 'visible' : 'hidden';
+    style.zIndex = isOver ? 2 : isUnder ? 1 : 0;
+    style.opacity = isOver ? amount : isUnder ? 1 : 0;
+  });
+}
+function blendCamp() {
+  if (tour.arrivedAt === WAKE_UP && sunrise) {
+    blend(...sunrise);
+    return;
+  }
+  const { position } = tour;
+  const places = (position <= WAKE_UP ? NIGHT_AND_DAY : MORNING).filter(({ own, strip }) => own || ready.has(strip));
+  let i = 0;
+  while (i < places.length - 2 && position > places[i + 1].at) i++;
+  const [from, to] = [places[i], places[i + 1]];
+  blend(from.strip, to.strip, clamp((position - from.at) / (to.at - from.at), 0, 1));
+}
+function startSunrise() {
+  const { visit } = tour;
+  const startedAt = performance.now() + 80;
+  const showSun = () => {
+    sunrise = [SUNRISE.at(-1), '', 0];
+    drawPosition();
+  };
+  if (isResting()) {
+    showSun();
+    return;
+  }
+  sunrise = [SUNRISE[0], '', 0];
+  const step = () => {
+    if (visit !== tour.visit || tour.arrivedAt !== WAKE_UP) return;
+    const elapsed = performance.now() - startedAt;
+    if (elapsed >= SUNRISE_LENGTH || isResting()) {
+      showSun();
+      return;
+    }
+    const [start, end, from, to] = SUNRISE_STEPS.find((part) => elapsed < part[1]);
+    sunrise = [from, to, Math.max(0, (elapsed - start) / (end - start))];
+    drawPosition();
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function endSunrise() {
+  sunrise = null;
+}
+const FULL_TURN = STOPS[LAST].facing;
+function facingAt(position) {
+  const stop = clamp(Math.floor(position), 0, LAST - 1);
+  return STOPS[stop].facing + (STOPS[stop + 1].facing - STOPS[stop].facing) * (position - stop);
+}
+function trackX(position) {
+  const { trackReach } = tour.layout;
+  return -trackReach + (2 * trackReach * facingAt(position)) / FULL_TURN;
+}
+function positionAt(x) {
+  const { trackReach } = tour.layout;
+  const facing = ((x + trackReach) * FULL_TURN) / (2 * trackReach);
+  let stop = 0;
+  while (stop < LAST - 1 && facing > STOPS[stop + 1].facing) stop++;
+  return stop + (facing - STOPS[stop].facing) / (STOPS[stop + 1].facing - STOPS[stop].facing);
+}
+const phoneShare = () => Math.min(1, tour.layout.phoneReach / tour.layout.trackReach);
+const phoneX = (position) => tour.layout.width / 2 + trackX(position) * phoneShare();
+const headingHTML = (stop, ending) => STOPS[stop].heading.replace('{ending}', ending);
+const hasEndings = (stop) => STOPS[stop].screen.ending !== undefined;
+function endingsOf(stop) {
+  const { ending = '', turns = [] } = STOPS[stop].screen;
+  return [ending, ...turns.map(([, change]) => change.ending).filter(Boolean)];
+}
+const wordsStop = () => tour.wordsShown ?? tour.current;
+let measuredFor = '';
+let measured = null;
+function measureWords(width, sizes) {
+  const heading = byId('measure-heading');
+  const line = byId('measure-line');
+  const { letterSpacing, wordSpacing, lineHeight } = getComputedStyle(heading);
+  const key = [width, sizes.heading, sizes.line, letterSpacing, wordSpacing, lineHeight].join('|');
+  if (key === measuredFor) return measured;
+  heading.style.cssText = `width:${width}px;font-size:${sizes.heading}px`;
+  line.style.cssText = `width:${width}px;font-size:${sizes.line}px`;
+  measuredFor = key;
+  measured = { heading: 0, line: 0 };
+  STOPS.forEach((stop, i) => {
+    endingsOf(i).forEach((ending) => {
+      heading.innerHTML = headingHTML(i, ending);
+      measured.heading = Math.max(measured.heading, heading.offsetHeight);
+    });
+    line.textContent = stop.line;
+    measured.line = Math.max(measured.line, line.offsetHeight);
+  });
+  return measured;
+}
+function placeBeside(stop) {
+  const { layout } = tour;
+  const { phoneWidth, screenTop, screenHeight } = layout;
+  const fromPhone = 56;
+  const fromEdge = 48;
+  const { stops } = chapterOf(stop);
+  const leftRoom = phoneX(stops[0]) - phoneWidth / 2 - fromPhone - (layout.campLeft + fromEdge);
+  const rightRoom = layout.campRight - fromEdge - (phoneX(stops.at(-1)) + phoneWidth / 2 + fromPhone);
+  const onRight = rightRoom >= leftRoom;
+  const width = Math.min(680, onRight ? rightRoom : leftRoom);
+  const left = phoneX(stop) + (onRight ? phoneWidth / 2 + fromPhone : -phoneWidth / 2 - fromPhone - width);
+  const heading = byId('stop-heading').style;
+  const line = byId('stop-line').style;
+  heading.left = line.left = px(left);
+  heading.textAlign = line.textAlign = 'left';
+  heading.width = px(width);
+  line.width = px(Math.min(width, Math.round(27 * (parseFloat(line.fontSize) || 22))));
+  heading.top = px(screenTop + screenHeight * 0.07);
+  heading.bottom = 'auto';
+  line.top = 'auto';
+  line.bottom = px(layout.height - (screenTop + screenHeight * 0.93));
+  byId('stop-words').classList.add('is-beside-phone');
+  byId('wash-right').classList.toggle('is-on', onRight);
+  byId('wash-left').classList.toggle('is-on', !onRight);
+  byId('wash').classList.add('is-on');
+  drawWash();
+}
+const fittedSizes = {};
+function fitHeading() {
+  const heading = byId('stop-heading');
+  const fullSize = Number(heading.dataset.size) || 0;
+  if (!fullSize || tour.layout.mode === 'stacked') return;
+  const stop = wordsStop();
+  const key = `${stop}|${tour.layout.width}|${fullSize}`;
+  let size = fittedSizes[key] || fullSize;
+  heading.style.fontSize = px(size);
+  const written = (heading.innerHTML.match(/<br/gi) || []).length + 1;
+  const drawn = () =>
+    Math.round(heading.offsetHeight / (parseFloat(getComputedStyle(heading).lineHeight) || fullSize * 1.1));
+  while (size > fullSize * 0.8 && drawn() > written) {
+    size--;
+    heading.style.fontSize = px(size);
+  }
+  if (hasEndings(stop)) fittedSizes[key] = size;
+}
+function placeWords() {
+  if (!tour.layout) return;
+  if (tour.layout.mode === 'beside') {
+    placeBeside(clamp(wordsStop(), 0, LAST));
+  } else {
+    ['wash', 'wash-left', 'wash-right'].forEach((id) => byId(id).classList.remove('is-on'));
+    byId('stop-words').classList.remove('is-beside-phone');
+  }
+  fitHeading();
+}
+function drawWash() {
+  const { layout } = tour;
+  if (!layout || layout.mode !== 'beside') return;
+  const { screenHeight: height, screenWidth } = layout;
+  const campWidth = layout.campRight - layout.campLeft;
+  const left = layout.screenLeft + layout.phoneShift - layout.campLeft;
+  const right = left + screenWidth;
+  const washLeft = byId('wash-left').style;
+  const washRight = byId('wash-right').style;
+  washLeft.width = px(Math.max(0, left + 1));
+  washRight.left = px(right - 1);
+  washRight.width = px(Math.max(0, campWidth - right + 1));
+  const radius = Math.min(layout.screenRadius, screenWidth / 2);
+  const corner = `A${radius} ${radius} 0 0 1`;
+  const screenHole =
+    `M${left + radius} 0H${right - radius}${corner} ${right} ${radius}V${height - radius}` +
+    `${corner} ${right - radius} ${height}H${left + radius}${corner} ${left} ${height - radius}V${radius}` +
+    `${corner} ${left + radius} 0Z`;
+  const across = campWidth + 40;
+  const feather = Math.round(Math.max(14, height * 0.035));
+  const band = (top, bottom) => `M-20 ${top}H${across}V${bottom}H-20Z ${screenHole}`;
+  const wash = byId('wash');
+  wash.querySelector('.wash-fill').setAttribute('d', band(0, height));
+  wash.querySelector('.wash-top').setAttribute('d', band(0, feather));
+  wash.querySelector('.wash-foot').setAttribute('d', band(height - feather, height));
+  byId('wash-top-fade').setAttribute('y2', feather);
+  byId('wash-foot-fade').setAttribute('y1', height);
+  byId('wash-foot-fade').setAttribute('y2', height - feather);
+}
+function placeShades() {
+  placeShade(byId('heading-shade').style, byId('stop-heading'), 0.32);
+  placeShade(byId('line-shade').style, byId('stop-line'), 0.45);
+}
+function placeShade(shade, words, strength) {
+  if (!tour.layout || tour.layout.mode === 'stacked' || !words.textContent.trim()) {
+    shade.opacity = 0;
+    return;
+  }
+  const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = words;
+  shade.setProperty('--shade', strength);
+  shade.left = px(offsetLeft - offsetWidth * 0.35);
+  shade.top = px(offsetTop - offsetHeight * 0.6);
+  shade.width = px(offsetWidth * 1.7);
+  shade.height = px(offsetHeight * 2.2);
+  shade.opacity = 1;
+}
+const SLIDE = 18; 
+const LEAVE_TIME = 230; 
+let wordsFor = null;
+let changeTimer = 0;
+function showWords(stop, fades) {
+  const words = byId('stop-words');
+  const put = () => {
+    tour.wordsShown = stop;
+    byId('stop-heading').innerHTML = headingHTML(stop, STOPS[stop].screen.ending || '');
+    byId('stop-line').textContent = STOPS[stop].line;
+    words.style.setProperty('--tint', chapterOf(stop).tint);
+    placeWords();
+    placeShades();
+    words.classList.add('no-transition');
+    words.style.setProperty('--slide', px(tour.direction * SLIDE));
+    void words.offsetWidth; 
+    words.classList.remove('no-transition');
+  };
+  clearTimeout(changeTimer);
+  if (fades && !reduceMotion && (wordsFor !== stop || words.classList.contains('is-leaving'))) {
+    wordsFor = stop;
+    words.style.setProperty('--slide', px(-tour.direction * SLIDE));
+    words.classList.add('is-leaving');
+    byId('heading-shade').style.opacity = 0;
+    byId('line-shade').style.opacity = 0;
+    changeTimer = setTimeout(() => {
+      if (wordsFor !== stop) return;
+      put();
+      requestAnimationFrame(() => words.classList.remove('is-leaving'));
+    }, LEAVE_TIME);
+  } else {
+    wordsFor = stop;
+    put();
+    words.classList.remove('is-leaving');
+  }
+}
+const turningPart = (stop) => (tour.wordsShown === stop ? byId('stop-heading').querySelector('.turning') : null);
+function fadeEnding(stop) {
+  const part = turningPart(stop);
+  if (part) part.style.opacity = 0;
+}
+function showEnding(stop, ending) {
+  const part = turningPart(stop);
+  if (!part) return;
+  part.innerHTML = ending;
+  part.style.opacity = 1;
+  placeWords();
+  placeShades();
+}
+const FADE = 450; 
+const ENDING_GAP = 600; 
+const screen = byId('screen');
+const pictures = [...screen.querySelectorAll('img')];
+const rowHighlight = screen.querySelector('.row-highlight');
+let front = 0;
+let pictureShown = null;
+let recording = null;
+let visit = null;
+function showPicture(name, instantly) {
+  if (pictureShown === name) return;
+  pictureShown = name;
+  const next = pictures[1 - front];
+  const previous = pictures[front];
+  front = 1 - front;
+  if (!name) {
+    pictures.forEach(({ style }) => {
+      style.transition = instantly ? 'none' : '';
+      style.opacity = 0;
+    });
+    return;
+  }
+  const fade = instantly || reduceMotion ? 0 : FADE;
+  next.style.zIndex = 2;
+  previous.style.zIndex = 1;
+  if (instantly) {
+    previous.style.transition = 'none';
+    previous.style.opacity = 0;
+  }
+  next.style.transition = 'none';
+  next.style.opacity = 0;
+  const reveal = () => {
+    if (pictureShown !== name) return;
+    void next.offsetWidth; 
+    next.style.transition = fade ? '' : 'none';
+    next.style.opacity = 1;
+    setTimeout(() => {
+      if (pictureShown !== name) return;
+      previous.style.transition = 'none';
+      previous.style.opacity = 0;
+    }, fade);
+  };
+  next.src = pictureURL(name);
+  next.decode().then(reveal, reveal);
+}
+function isPictureIn(stop) {
+  const image = pictures[front];
+  if (!STOPS[stop].screen.picture) return true;
+  return image.complete && image.naturalWidth > 0 && Number(getComputedStyle(image).opacity) > 0.98;
+}
+function light(row) {
+  if (!row || recording) {
+    rowHighlight.style.opacity = 0;
+    return;
+  }
+  Object.assign(rowHighlight.style, {
+    left: `${(row.left / PICTURE_WIDTH) * 100}%`,
+    top: `${(row.top / PICTURE_HEIGHT) * 100}%`,
+    width: `${(row.width / PICTURE_WIDTH) * 100}%`,
+    height: `${(row.height / PICTURE_HEIGHT) * 100}%`,
+    opacity: 1,
+  });
+  rowHighlight.classList.toggle('is-outlined', Boolean(row.outlined));
+}
+function playRecording(name) {
+  if (reduceMotion) return;
+  const video = document.createElement('video');
+  recording = video;
+  video.muted = true;
+  video.defaultMuted = true;
+  video.playsInline = true;
+  video.preload = 'auto';
+  video.setAttribute('aria-hidden', 'true');
+  video.addEventListener(
+    'playing',
+    () => {
+      video.style.opacity = 1;
+    },
+    { once: true },
+  );
+  const type = video.canPlayType('video/mp4; codecs="avc1.42E01E"') ? 'mp4' : 'webm';
+  video.src = `tour/rec/${name}.${type}${MEDIA_VERSION}`;
+  screen.appendChild(video);
+  if (!isResting()) resumeRecording();
+}
+function resumeRecording() {
+  const video = recording;
+  video.play().catch(() => fadeRecording(video));
+}
+function fadeRecording(video) {
+  if (recording !== video) return;
+  recording = null;
+  video.classList.add('is-leaving');
+  video.style.opacity = 0;
+  setTimeout(() => video.remove(), 800);
+  if (visit) light(visit.highlight);
+}
+function withFades(changes, highlightLeads) {
+  const steps = [];
+  changes.forEach(([time, { ending, picture, highlight }]) => {
+    const at = time * SLOWER;
+    if (ending === undefined) {
+      steps.push([at, { picture, highlight }]);
+      return;
+    }
+    steps.push([at, { fadesEnding: true, highlight: highlightLeads ? highlight : undefined }]);
+    steps.push([at + ENDING_GAP * SLOWER, { ending, picture, highlight: highlightLeads ? undefined : highlight }]);
+  });
+  return steps.sort(([a], [b]) => a - b);
+}
+function apply({ fadesEnding, ending, picture, highlight }) {
+  if (fadesEnding) fadeEnding(visit.stop);
+  if (highlight !== undefined) {
+    visit.highlight = highlight;
+    light(highlight);
+  }
+  if (ending !== undefined) showEnding(visit.stop, ending);
+  if (picture !== undefined) {
+    if (recording) fadeRecording(recording);
+    showPicture(picture);
+  }
+}
+function stepAt({ opening, turns, turnsFrom, turnsEvery }, number) {
+  if (number < opening.length) return opening[number];
+  if (!turns.length) return null;
+  const turn = number - opening.length;
+  const [at, change] = turns[turn % turns.length];
+  return [turnsFrom + Math.floor(turn / turns.length) * turnsEvery + at, change];
+}
+function scheduleStep() {
+  const now = visit;
+  if (!now) return;
+  clearTimeout(now.timer);
+  if (now.heldAt !== null) return;
+  const step = stepAt(now, now.stepNumber);
+  if (!step) return;
+  const [at, change] = step;
+  const elapsed = performance.now() - now.startedAt - now.heldFor;
+  now.timer = setTimeout(
+    () => {
+      if (visit !== now) return;
+      now.stepNumber++;
+      apply(change);
+      scheduleStep();
+    },
+    Math.max(0, at - elapsed),
+  );
+}
+function openScreen(stop) {
+  closeScreen();
+  const script = STOPS[stop].screen;
+  const { opening = [], turns = [], turnsFrom = 0, turnsEvery = 0, highlightLeads = false } = script;
+  visit = {
+    stop,
+    startedAt: performance.now(),
+    heldFor: 0,
+    heldAt: null,
+    stepNumber: 0,
+    timer: 0,
+    highlight: script.highlight ?? null,
+    openedAtRest: isResting() && Boolean(script.restPicture),
+    opening: withFades(opening, highlightLeads),
+    turns: withFades(turns, highlightLeads),
+    turnsFrom: turnsFrom * SLOWER,
+    turnsEvery: turnsEvery * SLOWER,
+  };
+  showPicture(visit.openedAtRest ? script.restPicture : script.picture || '', true);
+  if (script.ending) showEnding(stop, script.ending);
+  if (script.recording) playRecording(script.recording);
+  light(visit.highlight);
+  [...opening, ...turns].forEach(([, { picture }]) => {
+    if (picture) new Image().src = pictureURL(picture);
+  });
+  screen.classList.add('is-on');
+  byId('download').classList.toggle('is-on', Boolean(script.showsDownload));
+  if (isResting()) visit.heldAt = performance.now();
+  else scheduleStep();
+}
+function closeScreen() {
+  if (visit) clearTimeout(visit.timer);
+  visit = null;
+  recording = null;
+  pictureShown = null;
+  screen.querySelectorAll('video').forEach((video) => video.remove());
+  rowHighlight.style.opacity = 0;
+  screen.classList.remove('is-on');
+  byId('download').classList.remove('is-on');
+}
+function holdScreen() {
+  if (!visit || visit.heldAt !== null) return;
+  visit.heldAt = performance.now();
+  clearTimeout(visit.timer);
+  recording?.pause();
+}
+function releaseScreen() {
+  if (!visit || visit.heldAt === null) return;
+  if (visit.openedAtRest) {
+    const { stop } = visit;
+    openScreen(stop);
+    if (stop === WAKE_UP) startSunrise();
+    return;
+  }
+  visit.heldFor += performance.now() - visit.heldAt;
+  visit.heldAt = null;
+  scheduleStep();
+  if (recording && !recording.ended) resumeRecording();
+}
+const GLIMPSES = STOPS.map(({ screen }, stop) => {
+  if (stop === LOOK_AROUND) return interfaceURL('s7-buttons');
+  return screen.picture ? pictureURL(screen.picture) : '';
+});
+const TAB_BARS = [...new Set(STOPS.map(({ tabBar }) => tabBar).filter(Boolean))];
+let ownScreen = null;
+let takeOverTimer = 0;
+let barTimer = 0;
+function drawGlimpses() {
+  const box = byId('glimpse');
+  if (!box.children.length) box.innerHTML = GLIMPSES.map(() => '<img alt="">').join('');
+  GLIMPSES.forEach((url, stop) => {
+    const image = box.children[stop];
+    const distance = Math.abs(tour.position - stop);
+    const shows = url && stop !== ownScreen && distance < 0.42;
+    if (url && distance < 1.3 && !image.src) image.src = url;
+    image.style.opacity = shows ? (1 - (distance / 0.42) ** 2).toFixed(3) : 0;
+  });
+}
+function drawTabBar() {
+  if (!tour.layout) return;
+  const box = byId('tab-bar');
+  if (!box.children.length) {
+    const image = (attributes, name) => `<img ${attributes} src="${interfaceURL(name)}" alt="">`;
+    const bars = TAB_BARS.map((name) => image(`data-name="${name}"`, `tb-${name}`)).join('');
+    box.innerHTML = `${image('class="veil"', 'tb-veil')}<div class="tabs">${bars}</div>`;
+  }
+  if (ownScreen !== null) box.classList.add('is-live');
+  const stop = clamp(Math.floor(tour.position), 0, LAST - 1);
+  const along = clamp(tour.position - stop, 0, 1);
+  const amounts = {};
+  const rests = ownScreen !== null && Math.abs(tour.position - ownScreen) < 0.004;
+  if (!rests || STOPS[ownScreen].screen.keepsTabBar) {
+    [
+      [STOPS[stop].tabBar, 1 - along],
+      [STOPS[stop + 1].tabBar, along],
+    ].forEach(([name, amount]) => {
+      if (name) amounts[name] = (amounts[name] || 0) + amount;
+    });
+  }
+  const total = Object.values(amounts).reduce((sum, amount) => sum + amount, 0);
+  box.querySelector('.veil').style.opacity = total.toFixed(3);
+  box.querySelectorAll('.tabs img').forEach((image) => {
+    image.style.opacity = (amounts[image.dataset.name] || 0).toFixed(3);
+  });
+}
+function handOver(stop) {
+  ownScreen = stop;
+  drawGlimpses();
+}
+function handOverWhenIn(stop, isIn) {
+  clearTimeout(takeOverTimer);
+  const wait = (since) => {
+    if (tour.arrivedAt !== stop) return;
+    const done = isIn();
+    if (!done && performance.now() - since < 8000) {
+      takeOverTimer = setTimeout(() => wait(since), 80);
+      return;
+    }
+    takeOverTimer = setTimeout(
+      () => {
+        if (tour.arrivedAt !== stop) return;
+        byId('glimpse').classList.add('is-live');
+        handOver(stop);
+        drawTabBar();
+      },
+      done ? 120 : 0,
+    );
+  };
+  takeOverTimer = setTimeout(() => wait(performance.now()), 60);
+}
+function takeBack() {
+  clearTimeout(takeOverTimer);
+  if (ownScreen === null) return;
+  ownScreen = null;
+  byId('glimpse').classList.remove('is-live');
+  clearTimeout(barTimer);
+  barTimer = setTimeout(() => byId('tab-bar').classList.remove('is-live'), 320);
+}
+const percent = (share) => `${(share * 100).toFixed(3)}%`;
+const STRETCHES = CHAPTERS.map(({ stops, tint }, i) => {
+  const between = (a, b) => (a / LAST + b / LAST) / 2;
+  const start = i ? between(CHAPTERS[i - 1].stops.at(-1), stops[0]) : 0;
+  const end = i < CHAPTERS.length - 1 ? between(stops.at(-1), CHAPTERS[i + 1].stops[0]) : 1;
+  return { start, end, tint };
+});
+const GAP = 3; 
+let slider = null;
+function segmentHTML({ start, end, tint }) {
+  const before = start ? GAP : 0;
+  const after = end < 1 ? GAP : 0;
+  return `<i class="segment" style="left: calc(${percent(start)} + ${before}px); width: calc(${percent(end - start)} - ${before + after}px); --tint: ${tint}"><i></i></i>`;
+}
+const dotHTML = (stop) =>
+  `<b class="stop-dot" aria-hidden="true" style="left: ${percent(stop / LAST)}; --tint: ${chapterOf(stop).tint}"><svg viewBox="-7 -7 14 14"><circle class="dot" r="4.4"/></svg></b>`;
+function drawSlider() {
+  byId('slider-box').innerHTML = `
+    <div id="slider" role="slider" tabindex="0" aria-label="Through the day" aria-valuemin="1" aria-valuemax="${STOPS.length}">
+      ${STRETCHES.map(segmentHTML).join('')}${STOPS.map((_, stop) => dotHTML(stop)).join('')}
+      <span id="slider-knob"><svg viewBox="-18 -18 36 36" aria-hidden="true">
+        <circle class="focus-ring" r="14.5"/><circle class="halo" r="10.5"/><circle id="slider-dot" r="6.2"/>
+      </svg></span>
+    </div>`;
+  slider = byId('slider');
+  moveKnob();
+  markStop();
+  const positionUnder = ({ clientX }) => {
+    const { left, width } = slider.getBoundingClientRect();
+    return clamp(((clientX - left) / width) * LAST, 0, LAST);
+  };
+  const release = () => {
+    if (!tour.sliderHeld) return;
+    tour.sliderHeld = false;
+    goTo(Math.round(tour.position));
+  };
+  slider.addEventListener('pointerdown', (event) => {
+    tour.sliderHeld = true;
+    slider.setPointerCapture(event.pointerId);
+    stopGliding();
+    setPosition(positionUnder(event));
+    event.preventDefault();
+  });
+  slider.addEventListener('pointermove', (event) => {
+    if (tour.sliderHeld) setPosition(positionUnder(event));
+  });
+  slider.addEventListener('pointerup', release);
+  slider.addEventListener('pointercancel', release);
+  slider.addEventListener('keydown', (event) => {
+    const { current } = tour;
+    const stop = {
+      ArrowRight: current + 1,
+      ArrowUp: current + 1,
+      PageUp: current + 1,
+      ArrowLeft: current - 1,
+      ArrowDown: current - 1,
+      PageDown: current - 1,
+      Home: 0,
+      End: LAST,
+    }[event.key];
+    if (stop === undefined) return;
+    event.preventDefault();
+    event.stopPropagation();
+    goTo(stop);
+  });
+}
+function moveKnob() {
+  if (!slider) return;
+  const share = tour.position / LAST;
+  byId('slider-knob').style.left = percent(share);
+  slider.querySelectorAll('.segment').forEach((segment, i) => {
+    const { start, end } = STRETCHES[i];
+    segment.firstChild.style.width = `${clamp((share - start) / (end - start), 0, 1) * 100}%`;
+  });
+  slider.querySelectorAll('.stop-dot').forEach((dot, stop) => {
+    dot.classList.toggle('is-past', stop <= tour.position + 0.02);
+  });
+  byId('slider-dot').style.fill = chapterOf(Math.round(tour.position)).tint;
+}
+function drawChapters() {
+  const box = byId('chapters');
+  box.innerHTML = CHAPTERS.map(({ name, stops }, i) => {
+    const { start, end } = STRETCHES[i];
+    return `<button type="button" data-stop="${stops[0]}" aria-label="${name}" style="left: ${percent(start)}; width: ${percent(end - start)}"><span class="label">${name}</span></button>`;
+  }).join('');
+  box.addEventListener('click', ({ target }) => {
+    const button = target.closest('button');
+    if (button) goTo(Number(button.dataset.stop));
+  });
+}
+function markChapters() {
+  const current = chapterIndex(tour.current);
+  byId('chapters')
+    .querySelectorAll('button')
+    .forEach((button, i) => {
+      button.classList.toggle('is-on', i === current);
+      if (i === current) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
+}
+function markStop() {
+  markChapters();
+  if (!slider) return;
+  const { current } = tour;
+  slider.setAttribute('aria-valuenow', current + 1);
+  slider.setAttribute('aria-valuetext', `Stop ${current + 1}: ${STOPS[current].name}, ${timeOf(current)}`);
+}
+function placeChapters() {
+  if (!slider) return;
+  const box = byId('chapters');
+  const stage = byId('stage').getBoundingClientRect();
+  const { left, top, width } = slider.getBoundingClientRect();
+  Object.assign(box.style, {
+    left: `${left - stage.left}px`,
+    top: `${top - stage.top - 17}px`,
+    width: `${width}px`,
+  });
+  box.classList.remove('is-compact');
+  const labels = [...box.querySelectorAll('.label')]
+    .map((label) => label.getBoundingClientRect())
+    .filter((label) => label.width);
+  const touch = labels.some((label, i) => i > 0 && label.left < labels[i - 1].right + 10);
+  box.classList.toggle('is-compact', touch);
+}
+const BUTTONS_FADE = 1500;
+const HEADING_FADES = 3500;
+const LINE_FADES = 5500;
+const SHADING_FADES = 7000;
+const PHONE_LEAVES = 8500;
+const FIRST_STAR = PHONE_LEAVES + 1300;
+const RIPPLES_START = 2000;
+const STAR_TIME = 850;
+const PHONE_RETURNS = FIRST_STAR + STAR_TIME + 700;
+const HUSHES = ['hush-heading', 'hush-line', 'hush-wash'];
+const isHere = () => tour.arrivedAt === LOOK_AROUND;
+let buttonsTimer = 0;
+let wordTimers = [];
+let skyTimers = [];
+let nextStarTimer = 0;
+function loadButtonsNear(stop) {
+  if (Math.abs(stop - LOOK_AROUND) > 2) return;
+  const image = byId('look-around').querySelector('img');
+  if (!image.getAttribute('src')) image.src = interfaceURL('s7-buttons');
+}
+function openLookAround() {
+  const buttons = byId('look-around');
+  const glimpse = byId('glimpse');
+  buttons.style.transition = 'none';
+  glimpse.classList.remove('is-live');
+  buttons.classList.remove('is-quiet');
+  buttons.classList.add('is-on');
+  handOver(LOOK_AROUND);
+  void buttons.offsetWidth;
+  requestAnimationFrame(() => {
+    buttons.style.transition = '';
+    if (isHere()) glimpse.classList.add('is-live');
+  });
+  clearTimeout(buttonsTimer);
+  buttonsTimer = setTimeout(() => buttons.classList.add('is-quiet'), BUTTONS_FADE);
+  hushWords();
+  openSky();
+  setTimeout(() => {
+    if (isHere()) startRipples();
+  }, RIPPLES_START);
+}
+function closeLookAround() {
+  clearTimeout(buttonsTimer);
+  stopSky();
+  byId('look-around').classList.remove('is-on', 'is-quiet');
+}
+const after = (delay, action) =>
+  setTimeout(() => {
+    if (isHere() && !isResting()) action();
+  }, delay);
+function hushWords() {
+  wordTimers.forEach(clearTimeout);
+  if (reduceMotion) return;
+  wordTimers = [
+    after(HEADING_FADES, () => document.body.classList.add('hush-heading')),
+    after(LINE_FADES, () => document.body.classList.add('hush-line')),
+  ];
+}
+function openSky() {
+  clearSky();
+  if (reduceMotion || isResting()) return;
+  skyTimers = [
+    after(SHADING_FADES, () => document.body.classList.add('hush-wash')),
+    after(PHONE_LEAVES, () => byId('phone').classList.add('is-gone')),
+    after(FIRST_STAR, () => crossSky(true)),
+    after(PHONE_RETURNS, () => {
+      byId('phone').classList.remove('is-gone');
+      document.body.classList.remove(...HUSHES);
+    }),
+  ];
+}
+function clearSky() {
+  skyTimers.forEach(clearTimeout);
+  clearTimeout(nextStarTimer);
+  byId('phone').classList.remove('is-gone');
+}
+function stopSky() {
+  wordTimers.forEach(clearTimeout);
+  clearSky();
+  stopRipples();
+  document.body.classList.remove(...HUSHES);
+}
+function resumeSky() {
+  if (!isHere()) return;
+  openSky();
+  startRipples();
+}
+const SKYLINE = [
+  1294, 1203, 1282, 1277, 1260, 1256, 1236, 1217, 1209, 1203, 1200, 1199, 1199, 1169, 1111, 1098, 1073, 1034, 978, 915,
+  878, 731, 772, 920, 991, 1041, 1081, 1118, 1150, 1169, 1208, 1202, 1205, 1210, 1216, 1224, 1222, 1211, 1209, 1228,
+  1234, 1247, 1221,
+];
+const SKYLINE_STEP = 200;
+const CLEAR_OF_LAND = 70;
+const FIRST_PATH = { x: 5900, y: 560, angle: 156 };
+const COMPUTER_SCALE = 0.26;
+let crossing = null;
+const starNow = () => crossing;
+function skylineAt(x) {
+  const place = clamp(x / SKYLINE_STEP, 0, SKYLINE.length - 1.001);
+  const i = Math.floor(place);
+  return SKYLINE[i] + (SKYLINE[i + 1] - SKYLINE[i]) * (place - i);
+}
+function isClear({ x, y, angle }, length) {
+  const radians = (angle * Math.PI) / 180;
+  const [across, down] = [Math.cos(radians) * length, Math.sin(radians) * length];
+  return [0, 0.25, 0.5, 0.75, 1].every((share) => {
+    const headX = x + across * 1.6 * share;
+    const headY = y + down * 1.6 * share;
+    return headY <= skylineAt(headX) - CLEAR_OF_LAND && headY - down <= skylineAt(headX - across) - CLEAR_OF_LAND;
+  });
+}
+function randomPath(from, to, length) {
+  for (let tries = 0; tries < 16; tries++) {
+    const slope = 18 + Math.random() * 14;
+    const path = {
+      x: from + Math.random() * (to - from),
+      y: 260 + Math.random() * 820,
+      angle: Math.random() < 0.5 ? 180 - slope : slope,
+    };
+    if (isClear(path, length)) return path;
+  }
+  return FIRST_PATH;
+}
+function crossSky(isFirst) {
+  if (!isHere() || !tour.layout || isResting()) return;
+  const strip = nightCamp().getBoundingClientRect();
+  const camp = byId('camp').getBoundingClientRect();
+  const scale = strip.width / CAMP_WIDTH;
+  const size = clamp(scale / COMPUTER_SCALE, 0.3, 1);
+  const length = (isFirst ? 150 : 90 + Math.random() * 80) * size;
+  const inCamp = (share) => (camp.width * share - (strip.left - camp.left)) / scale;
+  const path = isFirst
+    ? FIRST_PATH
+    : randomPath(Math.max(300, inCamp(0.08)), Math.min(CAMP_WIDTH - 300, inCamp(0.92)), length / scale);
+  const headX = strip.left - camp.left + path.x * scale;
+  const headY = strip.top - camp.top + path.y * scale;
+  const angle = (path.angle * Math.PI) / 180;
+  const across = Math.cos(angle) * length * 1.6;
+  const down = Math.sin(angle) * length * 1.6;
+  const star = byId('shooting-star');
+  Object.assign(star.style, {
+    left: `${headX - length}px`,
+    top: `${headY}px`,
+    width: `${length}px`,
+    height: size < 0.7 ? '1.5px' : '2px',
+    transform: `rotate(${path.angle}deg)`,
+  });
+  star.animate(
+    [
+      { opacity: 0, translate: '0 0' },
+      { opacity: 1, offset: 0.25 },
+      { opacity: 0, translate: `${across}px ${down}px` },
+    ],
+    { duration: STAR_TIME, easing: 'ease-out' },
+  );
+  crossing = { startedAt: performance.now(), headX, headY: headY + 1, across, down, length, angle };
+  nextStarTimer = setTimeout(() => crossSky(false), 4500 + Math.random() * 5000);
+}
+const LAKE = {
+  x: 4280,
+  y: 1870,
+  halfWidth: 1580,
+  halfHeight: 352,
+  top: 1515,
+  shore: [
+    [3840, 1954],
+    [5360, 2050],
+    [8442, 1930],
+  ],
+};
+const WATERLINE = 1365;
+const FRAME_TIME = 33; 
+let rippling = false;
+let frame = 0;
+let reflection = null;
+let mask = null;
+let maskFor = '';
+function startRipples() {
+  if (reduceMotion || rippling || isResting()) return;
+  const url = nightCampURL();
+  if (!url) return;
+  if (!reflection) {
+    reflection = new Image();
+    reflection.src = url;
+  }
+  rippling = true;
+  byId('ripples').classList.add('is-on');
+  let last = 0;
+  const draw = (now) => {
+    if (!rippling) return;
+    frame = requestAnimationFrame(draw);
+    if (now - last < FRAME_TIME) return;
+    last = now;
+    if (reflection.complete && reflection.naturalWidth) drawRipples(now / 1000);
+  };
+  frame = requestAnimationFrame(draw);
+}
+function stopRipples() {
+  rippling = false;
+  cancelAnimationFrame(frame);
+  const canvas = byId('ripples');
+  canvas.classList.remove('is-on');
+  setTimeout(() => {
+    if (!rippling) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+  }, 1500);
+}
+function forgetLake() {
+  maskFor = '';
+}
+function measureCanvas() {
+  const canvas = byId('ripples');
+  const box = canvas.getBoundingClientRect();
+  const density = Math.min(2, devicePixelRatio || 1);
+  const width = Math.round(box.width * density);
+  const height = Math.round(box.height * density);
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  const strip = nightCamp().getBoundingClientRect();
+  return {
+    context: canvas.getContext('2d'),
+    box,
+    density,
+    width,
+    height,
+    scale: (strip.width / CAMP_WIDTH) * density,
+    left: (strip.left - box.left) * density,
+    top: (strip.top - box.top) * density,
+  };
+}
+function drawRipples(time) {
+  const view = measureCanvas();
+  const { context, width, height, scale, left, top } = view;
+  const lakeLeft = left + (LAKE.x - LAKE.halfWidth) * scale;
+  const lakeTop = top + LAKE.top * scale;
+  const lakeWidth = 2 * LAKE.halfWidth * scale;
+  const lakeHeight = (LAKE.y + LAKE.halfHeight - LAKE.top) * scale;
+  const pictureScale = reflection.naturalWidth / CAMP_WIDTH;
+  context.clearRect(0, 0, width, height);
+  context.save();
+  context.beginPath();
+  context.rect(lakeLeft, lakeTop, lakeWidth, lakeHeight);
+  context.clip();
+  for (let row = 0; row < Math.ceil(lakeHeight); row++) {
+    const y = (lakeTop + row - top) / scale;
+    const nearness = clamp((y - LAKE.top) / (LAKE.y + LAKE.halfHeight - LAKE.top), 0, 1);
+    const strength = (2 + 9 * nearness * nearness) * (0.75 + 0.25 * Math.sin(time * 0.7 + y * 0.01));
+    const wavelength = 14 + 46 * nearness;
+    const sway =
+      strength *
+      (Math.sin((y / wavelength) * 6.283 - time * 1.6) * 0.7 +
+        Math.sin((y / (wavelength * 0.53)) * 6.283 + time * 1.1 + 1.3) * 0.3);
+    context.drawImage(
+      reflection,
+      (LAKE.x - LAKE.halfWidth - sway) * pictureScale,
+      y * pictureScale,
+      2 * LAKE.halfWidth * pictureScale,
+      Math.max(1, pictureScale / scale),
+      lakeLeft,
+      lakeTop + row,
+      lakeWidth,
+      1,
+    );
+  }
+  context.restore();
+  mirrorStar(view);
+  context.globalCompositeOperation = 'destination-in';
+  context.drawImage(lakeMask(view), 0, 0);
+  context.globalCompositeOperation = 'source-over';
+}
+function lakeMask({ box, density, width, height, scale, left, top }) {
+  const key = [width, height, Math.round(left), Math.round(top), scale.toFixed(4)].join();
+  if (key === maskFor) return mask;
+  maskFor = key;
+  mask = document.createElement('canvas');
+  mask.width = width;
+  mask.height = height;
+  const context = mask.getContext('2d');
+  const lineTo = (x, y) => context.lineTo(left + x * scale, top + y * scale);
+  context.filter = `blur(${Math.max(1, 6 * scale).toFixed(1)}px)`;
+  context.fillStyle = '#fff';
+  context.beginPath();
+  for (let i = 0; i <= 160; i++) {
+    const angle = Math.PI + (i / 160) * Math.PI;
+    lineTo(
+      LAKE.x + Math.cos(angle) * (LAKE.halfWidth - 30),
+      Math.max(LAKE.top + 10, LAKE.y + Math.sin(angle) * (LAKE.halfHeight - 12)),
+    );
+  }
+  for (let i = 0; i <= 120; i++) {
+    const x = LAKE.x + (LAKE.halfWidth - 30) * (1 - i / 60);
+    const [, shore] = LAKE.shore.find(([end]) => x < end);
+    const ellipse = LAKE.y + Math.sqrt(Math.max(0, 1 - ((x - LAKE.x) / LAKE.halfWidth) ** 2)) * LAKE.halfHeight;
+    lineTo(x, Math.min(shore, ellipse));
+  }
+  context.closePath();
+  context.fill();
+  const phone = byId('phone-body').getBoundingClientRect();
+  const screen = byId('look-around').getBoundingClientRect();
+  if (phone.width && screen.width) {
+    const addRectangle = (rectangle, radius) =>
+      context.roundRect(
+        (rectangle.left - box.left) * density,
+        (rectangle.top - box.top) * density,
+        rectangle.width * density,
+        rectangle.height * density,
+        radius * density,
+      );
+    context.filter = 'none';
+    context.globalCompositeOperation = 'destination-out';
+    context.beginPath();
+    addRectangle(phone, 56);
+    addRectangle(screen, 44);
+    context.fill('evenodd');
+  }
+  return mask;
+}
+function mirrorStar({ context, box, density }) {
+  const star = starNow();
+  if (!star) return;
+  const share = (performance.now() - star.startedAt) / STAR_TIME;
+  if (share >= 1) return;
+  const strip = nightCamp().getBoundingClientRect();
+  const camp = byId('camp').getBoundingClientRect();
+  const waterline = strip.top - camp.top + WATERLINE * (strip.width / CAMP_WIDTH);
+  const eased = 1 - (1 - share) ** 2;
+  const light = eased < 0.25 ? eased / 0.25 : (1 - eased) / 0.75;
+  const headX = star.headX + star.across * eased;
+  const headY = star.headY + star.down * eased;
+  const sway = Math.sin(performance.now() / 90) * 1.2;
+  const mirrored = (x, y) => [
+    (camp.left - box.left + x + sway) * density,
+    (camp.top - box.top + 2 * waterline - y) * density,
+  ];
+  const head = mirrored(headX, headY);
+  const tail = mirrored(headX - star.length * Math.cos(star.angle), headY - star.length * Math.sin(star.angle));
+  const glow = context.createLinearGradient(...tail, ...head);
+  glow.addColorStop(0, 'rgba(255,255,255,0)');
+  glow.addColorStop(0.7, `rgba(220,230,250,${(0.3 * light).toFixed(3)})`);
+  glow.addColorStop(1, `rgba(240,245,255,${(0.65 * light).toFixed(3)})`);
+  context.save();
+  context.strokeStyle = glow;
+  context.lineWidth = 2 * density;
+  context.lineCap = 'round';
+  context.shadowColor = `rgba(220,232,255,${(0.4 * light).toFixed(3)})`;
+  context.shadowBlur = 5 * density;
+  context.beginPath();
+  context.moveTo(...tail);
+  context.lineTo(...head);
+  context.stroke();
+  context.restore();
+}
+const PHONE = { width: 260, height: 544.13, radius: 44 };
+const SCREEN = { inset: 9, width: 242, height: 526.13, radius: 36 };
+const PICTURE_WIDTH = 603;
+const PICTURE_HEIGHT = 1311;
+const SCREEN_POINTS = 402;
+const ISLAND = { width: 126, height: 37.33, top: 11 };
+const FACING_STEP = 402;
+function layoutMode() {
+  const wide = innerWidth >= 1000 && innerHeight >= 560;
+  const onItsSide = innerHeight < 560 && innerWidth >= innerHeight * 1.3 && innerWidth >= 560;
+  return wide || onItsSide ? 'beside' : 'stacked';
+}
+function sizeHeader({ width, height, narrow, short }) {
+  let name = Math.round(clamp(width / 45, 28, 38));
+  if (narrow) name = height < 700 ? 19 : width < 400 ? 21 : 23;
+  else if (short) name = 20;
+  const icon = name * ((narrow || short) && height < 700 ? 1.3 : 1.42);
+  const header = byId('site-header');
+  header.style.setProperty('--name-size', px(name));
+  header.style.setProperty('--icon-size', px(Math.round(icon)));
+  header.classList.toggle('has-rule', narrow);
+  return header.getBoundingClientRect().bottom - byId('stage').getBoundingClientRect().top;
+}
+function textSizes(mode, width, phoneHeight) {
+  if (mode === 'stacked') {
+    return {
+      heading: width < 400 ? 24 : width < 820 ? 26 : 34,
+      line: width < 400 ? 15 : width < 820 ? 15.5 : 17,
+    };
+  }
+  const screenHeight = (phoneHeight * SCREEN.height) / PHONE.height;
+  return {
+    heading: Math.round(Math.min(clamp(width / 30.5, 34, 44), Math.max(18, screenHeight * 0.1))),
+    line: Math.round(Math.min(clamp(width / 58, 19, 25), Math.max(13, screenHeight * 0.06))),
+  };
+}
+function stackWords({ width, height, narrow, top, bottom }, sizes, wordsWidth) {
+  const needed = measureWords(wordsWidth, sizes);
+  const headingRoom = needed.heading + Math.round(sizes.heading * 0.36) + 12;
+  const lineRoom = needed.line + 10;
+  const free = bottom - top - headingRoom - lineRoom;
+  const phoneHeight = Math.max(150, Math.min(free - 12, narrow ? 660 : 680));
+  const phoneTop = top + Math.max(headingRoom + 8, (free - phoneHeight) / 2 + headingRoom);
+  const heading = byId('stop-heading').style;
+  const line = byId('stop-line').style;
+  heading.left = line.left = px(width / 2 - wordsWidth / 2);
+  heading.width = line.width = px(wordsWidth);
+  heading.textAlign = line.textAlign = 'center';
+  heading.top = 'auto';
+  heading.bottom = px(height - phoneTop + 14);
+  line.top = px(phoneTop + phoneHeight + 12);
+  line.bottom = 'auto';
+  return { phoneHeight, phoneTop };
+}
+function placeCamp(layout) {
+  const { mode, width } = layout;
+  const beside = mode === 'beside';
+  const inset = beside ? Math.max(28, width * 0.025) : 0;
+  const scale = layout.screenHeight / CAMP_HEIGHT;
+  const campWidth = CAMP_WIDTH * scale;
+  layout.campLeft = inset;
+  layout.campRight = width - inset;
+  layout.phoneReach = Math.max(
+    0,
+    beside ? (width - 2 * inset) * 0.38 - layout.screenWidth / 2 - 6 : width / 2 - layout.phoneWidth / 2 - 70,
+  );
+  layout.trackReach = ((FACING_STEP * STOPS[LAST].facing) / 2) * scale;
+  layout.stopWidth = (2 * layout.trackReach) / LAST;
+  layout.dragDirection = layout.phoneReach >= layout.trackReach * 0.5 ? 1 : -1;
+  const camp = byId('camp');
+  camp.classList.toggle('is-shaded', beside);
+  camp.classList.toggle('is-edged', beside);
+  Object.assign(camp.style, {
+    top: px(layout.screenTop),
+    height: px(layout.screenHeight),
+    left: px(inset),
+    right: px(inset),
+  });
+  const left = width / 2 - campWidth / 2 - inset + trackX(LOOK_AROUND);
+  allStrips().forEach(({ style }) => {
+    style.left = px(left);
+    style.width = px(campWidth);
+  });
+}
+function placePhone(layout) {
+  const { centerX, phoneTop, scale, screenHeight, screenLeft, screenTop, screenWidth } = layout;
+  const screenPixel = px(screenWidth / PICTURE_WIDTH);
+  const screenMiddle = screenTop + screenHeight / 2;
+  ['look-around', 'glimpse', 'tab-bar', 'screen'].forEach((id) =>
+    Object.assign(byId(id).style, {
+      left: px(screenLeft),
+      top: px(screenTop),
+      width: px(screenWidth),
+      height: px(screenHeight),
+      borderRadius: px(SCREEN.radius * scale),
+    }),
+  );
+  byId('screen').style.setProperty('--screen-px', screenPixel);
+  const download = byId('download').style;
+  download.setProperty('--screen-px', screenPixel);
+  download.left = px(screenLeft);
+  download.width = px(screenWidth);
+  download.top = px(screenMiddle - (135 * screenWidth) / PICTURE_WIDTH);
+  ['previous-stop', 'next-stop'].forEach((id) => {
+    const arrow = byId(id);
+    arrow.style.top = px(screenMiddle - (arrow.offsetHeight || 96) / 2);
+  });
+  Object.assign(byId('phone-body').style, {
+    left: px(centerX - layout.phoneWidth / 2),
+    top: px(phoneTop),
+    width: px(layout.phoneWidth),
+    height: px(layout.phoneHeight),
+    borderRadius: px(PHONE.radius * scale),
+    borderWidth: px(SCREEN.inset * scale + 1),
+  });
+  const point = screenWidth / SCREEN_POINTS;
+  Object.assign(byId('island').style, {
+    width: px(ISLAND.width * point),
+    height: px(ISLAND.height * point),
+    left: px(screenLeft + screenWidth / 2 - (ISLAND.width / 2) * point),
+    top: px(screenTop + ISLAND.top * point),
+  });
+}
+function layOut() {
+  const width = innerWidth;
+  const height = byId('stage').clientHeight || innerHeight;
+  const narrow = width <= 820;
+  const mode = layoutMode();
+  const headerBottom = sizeHeader({ width, height, narrow, short: height < 560 });
+  const top = headerBottom + (narrow ? 20 : 16);
+  const bottom = height - (byId('slider-box').offsetHeight + 38);
+  const besideHeight = Math.min(bottom - top - 20, 760);
+  const sizes = textSizes(mode, width, besideHeight);
+  const heading = byId('stop-heading');
+  heading.style.fontSize = px(sizes.heading);
+  heading.dataset.size = sizes.heading;
+  byId('stop-line').style.fontSize = px(sizes.line);
+  let wordsWidth = 0;
+  let phoneHeight = besideHeight;
+  let phoneTop = top + Math.max(6, (bottom - top - phoneHeight) / 2);
+  if (mode === 'stacked') {
+    wordsWidth = narrow ? width - 32 : Math.min(width - 32, 600);
+    ({ phoneHeight, phoneTop } = stackWords({ width, height, narrow, top, bottom }, sizes, wordsWidth));
+  }
+  const scale = phoneHeight / PHONE.height;
+  const centerX = width / 2;
+  const phoneWidth = PHONE.width * scale;
+  tour.layout = {
+    mode,
+    width,
+    height,
+    narrow,
+    scale,
+    centerX,
+    wordsWidth,
+    phoneWidth,
+    phoneHeight,
+    phoneTop,
+    screenLeft: centerX - phoneWidth / 2 + SCREEN.inset * scale,
+    screenTop: phoneTop + SCREEN.inset * scale,
+    screenWidth: SCREEN.width * scale,
+    screenHeight: SCREEN.height * scale,
+    screenRadius: (PHONE.radius - SCREEN.inset) * scale,
+    phoneShift: 0,
+  };
+  placeCamp(tour.layout);
+  placePhone(tour.layout);
+  drawTabBar();
+  placeWords();
+  placeShades();
+  drawPosition();
+  markChapters();
+  placePlay();
+}
+const SETTLED = 0.004; 
+const shift = (pixels) => `translateX(${pixels.toFixed(2)}px)`;
+function drawPosition() {
+  const { layout, position } = tour;
+  if (!layout) return;
+  const along = trackX(position);
+  const phoneShift = along * phoneShare();
+  layout.phoneShift = phoneShift;
+  byId('phone').style.transform = shift(phoneShift);
+  byId('download').style.transform = shift(phoneShift);
+  byId('camp-strips').style.transform = shift(phoneShift - along);
+  drawWash();
+  const words = byId('stop-words').style;
+  const mover = byId('words-mover').style;
+  if (layout.mode === 'beside') {
+    const stop = tour.wordsShown ?? tour.current;
+    words.transform = 'none';
+    mover.transform = shift(layout.width / 2 + phoneShift - phoneX(stop));
+    mover.opacity = Math.max(0, 1 - (Math.abs(position - stop) / 0.42) ** 2).toFixed(3);
+  } else {
+    const room = Math.max(0, (layout.width - layout.wordsWidth) / 2 - 16);
+    words.transform = shift(clamp(phoneShift, -room, room));
+    mover.transform = '';
+    mover.opacity = '';
+  }
+  blendCamp();
+}
+let lastPosition = -1;
+function render() {
+  const { position } = tour;
+  drawPosition();
+  const nearest = Math.round(position);
+  const settled = Math.abs(position - nearest) < SETTLED;
+  if (Math.abs(position - lastPosition) > 1e-4) {
+    tour.direction = position > lastPosition ? 1 : -1;
+    lastPosition = position;
+  }
+  if (nearest !== tour.current) {
+    tour.current = nearest;
+    showStop();
+    showWords(nearest, true);
+  }
+  moveKnob();
+  if (tour.arrivedAt !== null && (!settled || tour.arrivedAt !== nearest)) leave();
+  if (settled && tour.arrivedAt === null) arrive(nearest);
+  drawGlimpses();
+  drawTabBar();
+}
+function setPosition(position) {
+  tour.position = clamp(position, 0, LAST);
+  render();
+}
+function showStop() {
+  const { current } = tour;
+  const stop = STOPS[current];
+  loadStripsNear(current);
+  loadButtonsNear(current);
+  byId('previous-stop').disabled = current === 0;
+  const next = byId('next-stop');
+  next.classList.toggle('is-again', current === LAST);
+  next.setAttribute('aria-label', current === LAST ? 'Start over from the first stop' : 'Next stop');
+  byId('announcer').textContent = `Stop ${current + 1} of ${STOPS.length}, ${timeOf(current)}: ${stop.spoken}`;
+  byId('stop-heading-spoken').textContent = stop.spoken;
+  byId('screen-description').textContent = stop.phone;
+  markStop();
+}
+function arrive(stop) {
+  tour.arrivedAt = stop;
+  tour.lastSettled = stop;
+  tour.visit++;
+  openScreen(stop);
+  restAt(stop);
+  if (stop === WAKE_UP) startSunrise();
+  if (stop === LOOK_AROUND) openLookAround();
+  handOverWhenIn(stop, () => isPictureIn(stop));
+}
+function leave() {
+  takeBack();
+  if (tour.arrivedAt === LOOK_AROUND) closeLookAround();
+  tour.arrivedAt = null;
+  tour.visit++;
+  endSunrise();
+  closeScreen();
+}
+let glideFrame = 0;
+const isGliding = () => glideFrame !== 0;
+function stopGliding() {
+  cancelAnimationFrame(glideFrame);
+  glideFrame = 0;
+}
+const easeGlide = (t) => 1 - (1 - t) ** 3 * (1 + 0.6 * t);
+function glideTo(position) {
+  stopGliding();
+  if (reduceMotion) {
+    setPosition(position);
+    return;
+  }
+  const from = tour.position;
+  const distance = Math.abs(position - from);
+  const duration = distance < 0.6 ? 320 + 520 * distance : Math.min(1500, 560 + 330 * distance ** 0.8);
+  const startedAt = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - startedAt) / duration);
+    if (t >= 1) glideFrame = 0;
+    setPosition(from + (position - from) * easeGlide(t));
+    if (t < 1) glideFrame = requestAnimationFrame(step);
+  };
+  glideFrame = requestAnimationFrame(step);
+}
+function goTo(stop) {
+  const target = clamp(stop, 0, LAST);
+  tour.moved = true;
+  if (Math.abs(tour.position - target) > 0.003) glideTo(target);
+}
+const area = byId('drag-area');
+const DEAD_ZONE = 6; 
+const TRAIL = 6; 
+let drag = null;
+let hintFrom = null;
+const grabsPhone = () => tour.layout.mode === 'beside';
+const swipeWidth = () => clamp(tour.layout.width * 0.42, 120, 220);
+function isOnPhone({ clientX, clientY }) {
+  const phone = byId('phone-body').getBoundingClientRect();
+  return clientX >= phone.left && clientX <= phone.right && clientY >= phone.top && clientY <= phone.bottom;
+}
+function draggedTo(from, distance) {
+  const { dragDirection, trackReach } = tour.layout;
+  const share = phoneShare();
+  const along = dragDirection > 0 ? distance / Math.max(share, 0.05) : -distance / Math.max(1 - share, 0.05);
+  return clamp(positionAt(clamp(trackX(from) + along, -trackReach, trackReach)), 0, LAST);
+}
+function startDrag(event) {
+  const beside = grabsPhone() && !isOnPhone(event);
+  drag = {
+    startX: event.clientX,
+    from: tour.position,
+    beside,
+    moved: false,
+    trail: [{ x: event.clientX, time: performance.now() }],
+  };
+  if (beside) return;
+  stopGliding();
+  drag.from = hintFrom ?? tour.position;
+  area.setPointerCapture(event.pointerId);
+  area.classList.add('is-dragging');
+}
+function moveDrag(event) {
+  if (!drag) {
+    area.style.cursor = grabsPhone() ? (isOnPhone(event) ? 'grab' : 'pointer') : '';
+    return;
+  }
+  if (drag.beside) return;
+  const distance = event.clientX - drag.startX;
+  if (Math.abs(distance) > DEAD_ZONE) drag.moved = true;
+  if (!drag.moved) return;
+  tour.moved = true;
+  setPosition(grabsPhone() ? draggedTo(drag.from, distance) : drag.from + distance / swipeWidth());
+  drag.trail.push({ x: event.clientX, time: performance.now() });
+  if (drag.trail.length > TRAIL) drag.trail.shift();
+}
+function endDrag(event) {
+  if (!drag) return;
+  const { startX, beside, moved, trail } = drag;
+  drag = null;
+  area.classList.remove('is-dragging');
+  if (beside && Math.abs(event.clientX - startX) > DEAD_ZONE) return;
+  if (moved) {
+    const first = trail[0];
+    const last = trail.at(-1);
+    landDrag((last.x - first.x) / Math.max(16, last.time - first.time));
+    return;
+  }
+  const { phoneShift, screenLeft, screenWidth } = tour.layout;
+  const left = screenLeft + phoneShift;
+  if (event.clientX < left - 8) goTo(tour.current - 1);
+  else if (event.clientX > left + screenWidth + 8) goTo(tour.current + 1);
+}
+function landDrag(speed) {
+  const { lastSettled, position } = tour;
+  const { dragDirection } = tour.layout;
+  const fast = Math.abs(speed) >= 0.15;
+  let stop = Math.round(position);
+  if (grabsPhone()) {
+    stop = Math.round(clamp(draggedTo(position, speed * 130), position - 1.5, position + 1.5));
+  } else if (fast) {
+    stop = speed > 0 ? Math.ceil(position - 0.15) : Math.floor(position + 0.15);
+  }
+  const nudged = Math.abs(position - lastSettled) >= 0.08;
+  if (stop === lastSettled && (nudged || Math.abs(speed) > 0.3)) {
+    const direction = grabsPhone() ? dragDirection : 1;
+    stop += nudged ? Math.sign(position - lastSettled) : direction * Math.sign(speed);
+  }
+  goTo(stop);
+}
+let scrolledAt = 0;
+let settleTimer = 0;
+function scrollSideways(event) {
+  if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+  event.preventDefault();
+  scrolledAt = performance.now();
+  stopGliding();
+  tour.moved = true;
+  setPosition(tour.position + event.deltaX / tour.layout.stopWidth);
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(settle, 240);
+}
+function settle() {
+  if (tour.sliderHeld || drag || isGliding() || performance.now() - scrolledAt < 200) return;
+  const { lastSettled, position } = tour;
+  let stop = Math.round(position);
+  if (stop === lastSettled && Math.abs(position - lastSettled) >= 0.12) stop += Math.sign(position - lastSettled);
+  stop = clamp(stop, 0, LAST);
+  if (Math.abs(position - stop) > 0.003) glideTo(stop);
+}
+const OTHER_CONTROLS = 'input, textarea, select, [contenteditable], summary, details';
+function pressKey(event) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented || !tour.inView)
+    return;
+  const { target } = event;
+  const inTour = target.closest?.('#tour');
+  if (target.closest?.(OTHER_CONTROLS) || (target !== document.body && !inTour)) return;
+  const stop = {
+    ArrowRight: tour.current + 1,
+    ArrowLeft: tour.current - 1,
+    ...(inTour ? { Home: 0, End: LAST } : {}),
+  }[event.key];
+  if (stop === undefined) return;
+  event.preventDefault();
+  goTo(stop);
+}
+function listenForGestures() {
+  area.addEventListener('pointerdown', startDrag);
+  area.addEventListener('pointermove', moveDrag);
+  area.addEventListener('pointerup', endDrag);
+  area.addEventListener('pointercancel', () => {
+    drag = null;
+    area.classList.remove('is-dragging');
+  });
+  byId('stage').addEventListener('wheel', scrollSideways, { passive: false });
+  byId('previous-stop').addEventListener('click', () => goTo(tour.current - 1));
+  byId('next-stop').addEventListener('click', () => goTo(tour.current === LAST ? 0 : tour.current + 1));
+  addEventListener('keydown', pressKey);
+}
+const HINT_WAIT = 900; 
+const LEAN = 0.35; 
+const LEAN_TIME = 900;
+const RETURN_TIME = 2000;
+const easeLean = (t) => (1 - Math.cos(Math.PI * t)) / 2;
+const easeReturn = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+function hintOnce() {
+  if (reduceMotion) return;
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      setTimeout(lean, HINT_WAIT);
+    },
+    { threshold: 0.6 },
+  );
+  observer.observe(byId('tour'));
+}
+function lean() {
+  const isTaken = () => isGliding() || drag || tour.sliderHeld;
+  if (motion.paused || tour.moved || isTaken() || tour.arrivedAt === null) return;
+  const from = tour.position;
+  const distance = from >= LAST ? -LEAN : LEAN;
+  const startedAt = performance.now();
+  hintFrom = from;
+  const step = (now) => {
+    const elapsed = now - startedAt;
+    const done = isTaken() || elapsed >= LEAN_TIME + RETURN_TIME;
+    const share =
+      elapsed < LEAN_TIME ? easeLean(elapsed / LEAN_TIME) : 1 - easeReturn((elapsed - LEAN_TIME) / RETURN_TIME);
+    tour.position = done ? from : from + distance * share;
+    drawPosition();
+    if (done) hintFrom = null;
+    else requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const TRAVEL = reduceMotion ? 0 : 890; 
+const RETURN_TRAVEL = 1500; 
+const RING_LENGTH = 113.1; 
+const LABELS = { play: 'Play the day', pause: 'Pause the day', again: 'Play the day again' };
+let playing = false;
+let nextTimer = 0;
+let ring = null;
+const restTime = (stop) => STOPS[stop].dwell * SLOWER;
+const stopHere = () => Math.round(tour.position);
+function playLength() {
+  const total = STOPS.slice(1).reduce((sum, _, i) => sum + TRAVEL + restTime(i + 1), 0);
+  const seconds = Math.round(total / 5000) * 5;
+  if (seconds < 90) return `${seconds} s`;
+  return `${Math.floor(seconds / 60)} min${seconds % 60 ? ` ${seconds % 60} s` : ''}`;
+}
+function showState(state) {
+  const button = byId('play');
+  button.dataset.state = state;
+  button.setAttribute('aria-label', `${LABELS[state]}, ${playLength()}`);
+}
+function fillRing(duration) {
+  ring?.cancel();
+  ring = byId('play-ring').animate([{ strokeDashoffset: RING_LENGTH }, { strokeDashoffset: 0 }], {
+    duration,
+    easing: 'linear',
+    fill: 'forwards',
+  });
+}
+function emptyRing() {
+  ring?.cancel();
+  ring = null;
+}
+function playNext() {
+  if (!playing) return;
+  const stop = stopHere();
+  if (stop >= LAST) {
+    playing = false;
+    emptyRing();
+    showState('again');
+    return;
+  }
+  fillRing(TRAVEL + restTime(stop + 1));
+  goTo(stop + 1);
+}
+function restAt(stop) {
+  if (!playing) return;
+  clearTimeout(nextTimer);
+  nextTimer = setTimeout(playNext, restTime(stop));
+}
+function startPlaying() {
+  playing = true;
+  showState('pause');
+  tour.moved = true;
+  if (stopHere() < LAST) {
+    playNext();
+    return;
+  }
+  fillRing(RETURN_TRAVEL + restTime(0));
+  goTo(0);
+}
+function stopPlaying() {
+  if (!playing) return;
+  playing = false;
+  clearTimeout(nextTimer);
+  emptyRing();
+  showState('play');
+}
+const togglePlaying = () => (playing ? stopPlaying() : startPlaying());
+function listenForPlay() {
+  byId('play').addEventListener('click', () => {
+    if (!playing && motion.paused) pauseMotion(false);
+    togglePlaying();
+  });
+  const stopUnlessPlay = ({ target }) => {
+    if (!target.closest('#play')) stopPlaying();
+  };
+  const stage = byId('stage');
+  stage.addEventListener('pointerdown', stopUnlessPlay, { capture: true, passive: true });
+  stage.addEventListener('touchstart', stopUnlessPlay, { capture: true, passive: true });
+  stage.addEventListener('wheel', stopPlaying, { capture: true, passive: true });
+  addEventListener(
+    'keydown',
+    (event) => {
+      const { target, key } = event;
+      if (!target.closest?.('#tour') || target.id === 'play') return;
+      if (key === ' ' && !target.closest('button, a')) {
+        event.preventDefault();
+        togglePlaying();
+      } else {
+        stopPlaying();
+      }
+    },
+    true,
+  );
+}
+function placePlay() {
+  const root = document.documentElement;
+  const stage = byId('stage').getBoundingClientRect();
+  const sliderBox = byId('slider-box');
+  root.classList.remove('has-short-slider');
+  let slider = sliderBox.getBoundingClientRect();
+  if (!slider.width) return;
+  if (slider.left - stage.left < 72) {
+    root.classList.add('has-short-slider');
+    slider = sliderBox.getBoundingClientRect();
+  }
+  const middle = slider.top - stage.top + slider.height / 2;
+  const left = Math.max(8, slider.left - stage.left - 64);
+  const top = middle - 20;
+  const button = byId('play');
+  button.style.left = px(left);
+  button.style.top = px(top);
+  showState(button.dataset.state);
+  placeChapters();
+  const pause = byId('pause-motion');
+  pause.style.left = px(Math.min(stage.width - pause.offsetWidth - 6, slider.right - stage.left + 12));
+  pause.style.top = px(middle - pause.offsetHeight / 2);
+  const length = byId('play-length');
+  length.textContent = playLength();
+  const width = length.offsetWidth;
+  const fitsBeside = left - width - 10 >= 8;
+  length.style.left = px(fitsBeside ? left - width - 10 : left + 20 - width / 2);
+  length.style.top = px(fitsBeside ? top + 14 : top - 17);
+}
+function restOrResume() {
+  if (isResting()) {
+    stopPlaying();
+    holdScreen();
+    stopSky();
+  } else {
+    releaseScreen();
+    resumeSky();
+  }
+}
+function pauseMotion(paused) {
+  savePause(paused);
+  const button = byId('pause-motion');
+  button.setAttribute('aria-pressed', paused);
+  button.querySelector('span').textContent = paused ? 'Motion paused' : 'Pause motion';
+  restOrResume();
+}
+function setOutOfSight(outOfSight) {
+  if (motion.outOfSight === outOfSight) return;
+  motion.outOfSight = outOfSight;
+  restOrResume();
+}
+function listenForPause() {
+  byId('pause-motion').addEventListener('click', () => pauseMotion(!motion.paused));
+  document.addEventListener('visibilitychange', () => setOutOfSight(document.hidden || !tour.inView));
+  new IntersectionObserver(
+    ([entry]) => {
+      tour.inView = entry.isIntersecting;
+      setOutOfSight(document.hidden || !tour.inView);
+    },
+    { threshold: 0.15 },
+  ).observe(byId('tour'));
+}
+const TURN_TIME = 6000; 
+let showsPaused = reduceMotion || motion.paused;
+const refreshers = [];
+function pauseShows(paused) {
+  showsPaused = paused;
+  refreshers.forEach((refresh) => refresh());
+}
+function listenForShows(section) {
+  const shows = [...section.querySelectorAll('.shows-list li')];
+  const [pause, previous, next] = section.querySelectorAll('.shows-controls button');
+  const groups = Math.ceil(shows.length / 3);
+  let current = 0;
+  let timer = 0;
+  let onScreen = false;
+  let held = false;
+  const turnTo = (group) => {
+    current = (group + groups) % groups;
+    shows.forEach((show) => show.classList.toggle('is-showing', Number(show.dataset.group) === current));
+  };
+  const schedule = () => {
+    clearTimeout(timer);
+    if (showsPaused || !onScreen || held || document.hidden) return;
+    timer = setTimeout(() => {
+      turnTo(current + 1);
+      schedule();
+    }, TURN_TIME);
+  };
+  const turnBy = (step) => () => {
+    turnTo(current + step);
+    schedule();
+  };
+  const hold = (holds) => {
+    held = holds;
+    schedule();
+  };
+  const refresh = () => {
+    pause.classList.toggle('is-paused', showsPaused);
+    pause.setAttribute('aria-label', showsPaused ? 'Play the shows' : 'Pause the shows');
+    schedule();
+  };
+  pause.addEventListener('click', () => pauseShows(!showsPaused));
+  previous.addEventListener('click', turnBy(-1));
+  next.addEventListener('click', turnBy(1));
+  section.addEventListener('pointerenter', ({ pointerType }) => {
+    if (pointerType === 'mouse') hold(true);
+  });
+  section.addEventListener('pointerleave', () => hold(false));
+  section.addEventListener('focusin', () => {
+    if (!showsPaused && section.querySelector(':focus-visible')) pauseShows(true);
+  });
+  document.addEventListener('visibilitychange', schedule);
+  new IntersectionObserver(
+    (entries) => {
+      onScreen = entries.at(-1).isIntersecting;
+      schedule();
+    },
+    { threshold: 0.6 },
+  ).observe(section);
+  refreshers.push(refresh);
+  refresh();
+}
+function startShows() {
+  document.querySelectorAll('.shows').forEach(listenForShows);
+  onPauseChange((paused) => pauseShows(paused || reduceMotion));
+}
+function listenForSizes() {
+  addEventListener('resize', () => {
+    forgetLake();
+    layOut();
+  });
+  let frame = 0;
+  const layOutSoon = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      layOut();
+    });
+  };
+  const observer = new ResizeObserver(layOutSoon);
+  ['site-header', 'chapters', 'slider-box', 'stage'].forEach((id) => observer.observe(byId(id)));
+  document.fonts.ready.then(layOutSoon);
+  byId('site-header').querySelector('img').addEventListener('load', layOutSoon);
+}
+function startTour() {
+  drawCamp();
+  listenForGestures();
+  listenForSizes();
+  listenForPlay();
+  listenForPause();
+  drawChapters();
+  drawSlider();
+  layOut();
+  showStop();
+  showWords(tour.current, false);
+  render();
+  pauseMotion(motion.paused);
+  tour.moved = tour.current > 0;
+  document.documentElement.classList.add('tour-ready');
+  hintOnce();
+}
+startTour();
+startShows();
 })();
