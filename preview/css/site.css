@@ -804,7 +804,8 @@ html:not(.js) .shows-controls {
   --line: #ffffff28;
   --text-secondary: #b3bac6;
   --text-tertiary: #959cab;
-  --section-space: 5rem;
+  --section-space: 7rem;
+  --under-links: 5rem;
   --past-window: 200px;
   --sky-now: color-mix(in oklab, var(--sky-from), var(--sky-to) var(--sky-share));
   --sky-now-low: color-mix(in oklab, var(--sky-from-low), var(--sky-to-low) var(--sky-share));
@@ -812,6 +813,12 @@ html:not(.js) .shows-controls {
 }
 :root {
   --ridge-room: 5.5rem;
+}
+#podcasts .section-grid::before {
+  margin-bottom: calc(var(--under-links) - var(--column-gap));
+}
+.day :is(#alarms, #sleep, #sky, #price) {
+  scroll-margin-top: calc(var(--under-links) - var(--section-space));
 }
 html:has(.day) {
   scroll-padding: 24px 0 130px;
@@ -907,7 +914,7 @@ html:has(.day) {
   display: block;
   overflow: visible;
 }
-.ridge-line > path {
+.ridge-line .outline {
   fill: none;
   stroke: #fff;
   stroke-opacity: 0.3;
@@ -917,13 +924,12 @@ html:has(.day) {
 .hood-light {
   opacity: 0.2;
 }
-.sun,
-.moon {
+.in-gap {
   opacity: 0;
   fill: var(--tint);
   fill-opacity: 0;
 }
-:is(.sun, .moon).is-here {
+.in-gap.is-here {
   fill-opacity: 1;
   transition: fill-opacity 0.4s;
 }
@@ -998,7 +1004,8 @@ html:has(.day) {
   .day {
     --foot: 44;
     --climb: 46;
-    --section-space: 4rem;
+    --section-space: 5.5rem;
+    --under-links: 4rem;
   }
   :root {
     --ridge-room: 4rem;
