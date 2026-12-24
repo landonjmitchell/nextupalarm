@@ -733,10 +733,17 @@ html:not(.js) .shows-controls {
     color: var(--text);
     cursor: pointer;
     font: 600 1.0625rem var(--font-display);
-    text-decoration: underline;
-    text-decoration-color: var(--tint);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 7px;
+  }
+  .show-more .icon {
+    width: 32px;
+    height: 32px;
+    margin-left: -4px;
+    color: var(--tint);
+    stroke-width: 2;
+    transition: rotate 0.2s;
+  }
+  .is-open .show-more .icon {
+    rotate: 180deg;
   }
   .shows {
     margin-top: 28px;
