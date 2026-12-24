@@ -815,9 +815,9 @@ html:not(.js) .shows-controls {
   --late: #080d23;
   --late-low: #0b122e;
   --foot: 20;
-  --climb: 34;
-  --clear-sky: 58px;
-  --words-whole: 90px;
+  --climb: 30;
+  --clear-sky: 68px;
+  --words-whole: 96px;
   --line: #ffffff28;
   --text-secondary: #b3bac6;
   --text-tertiary: #959cab;
@@ -829,7 +829,7 @@ html:not(.js) .shows-controls {
   position: relative;
 }
 :root {
-  --ridge-room: 5.5rem;
+  --ridge-room: 6rem;
 }
 .day :is(.intro, .section:not(#reviews)) {
   scroll-margin-top: calc(-1 * var(--higher));
@@ -954,22 +954,42 @@ html:has(.day) {
   opacity: 0.2;
 }
 .orb[data-moves] {
+  --takes: 0s;
+  --waits: 0.4s;
+  --pace-aside: ease-out;
+  --pace-up: ease-out;
+  --fades: 0.4s;
+  transform: translateX(var(--from-aside, 0));
   transition:
-    opacity 0.4s,
-    transform 0s 0.4s;
+    opacity var(--fades),
+    transform var(--takes) var(--waits) var(--pace-aside);
+}
+.orb[data-moves] > g {
+  transform: translateY(var(--from-below, 0));
+  transition: transform var(--takes) var(--waits) var(--pace-up);
 }
 .orb[data-moves].is-here {
-  transition:
-    opacity 0.6s 0.4s,
-    transform 1.4s 0.4s ease-out;
+  --takes: 1.4s;
+  --fades: 0.6s 0.4s;
+}
+.orb[data-moves="up"].is-here {
+  --takes: 2.6s;
+  --pace-aside: cubic-bezier(0.35, 0.3, 0.5, 1);
+  --pace-up: cubic-bezier(0.425, 0.641, 0.307, 1.054);
 }
 .orb[data-moves="down"].is-past,
 .orb[data-moves="up"]:not(.is-here, .is-past) {
-  opacity: 1;
-  transform: translate(var(--aside), var(--down));
-  transition:
-    opacity 0s 1.2s,
-    transform 1.2s ease-in;
+  --from-aside: var(--aside);
+  --from-below: var(--below);
+  --takes: 1.2s;
+  --waits: 0s;
+  --pace-aside: ease-in;
+  --pace-up: ease-in;
+  --fades: 0s 1.2s;
+}
+.orb[data-moves="up"]:not(.is-here, .is-past) {
+  --pace-aside: cubic-bezier(0.5, 0, 0.65, 0.7);
+  --pace-up: cubic-bezier(0.693, -0.054, 0.575, 0.359);
 }
 .section-steps {
   position: absolute;
@@ -1029,14 +1049,14 @@ html:has(.day) {
 @media (max-width: 47.5em) {
   .day {
     --foot: 44;
-    --climb: 26;
-    --clear-sky: 48px;
-    --words-whole: 68px;
+    --climb: 22;
+    --clear-sky: 58px;
+    --words-whole: 78px;
     --section-space: 4rem;
     --higher: 2.5rem;
   }
   :root {
-    --ridge-room: 4.25rem;
+    --ridge-room: 4.75rem;
   }
   .section-steps {
     bottom: 0;

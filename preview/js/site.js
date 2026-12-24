@@ -2010,7 +2010,7 @@ const SKY_COLORS = [
   { hour: 99, name: 'late' },
 ];
 const ORB_RADIUS = 8;
-const BEHIND = { down: 0.9, up: 0.4 };
+const BEHIND = { down: { along: 0.9, under: 32 }, up: { along: 0, under: 0 } };
 function withPaces(places) {
   const paces = places.slice(1).map(({ y, hour }, i) => (hour - places[i].hour) / (y - places[i].y));
   return places.map((place, i) => {
@@ -2064,8 +2064,10 @@ function startDay() {
         const { x, up } = placeOnArc(Number(shape.dataset.along), across, climb);
         shape.setAttribute('transform', `translate(${x.toFixed(1)} ${(-up).toFixed(1)})`);
         if (!orb.dataset.moves) return;
-        orb.style.setProperty('--aside', px(placeOnArc(BEHIND[orb.dataset.moves], across, climb).x - x));
-        orb.style.setProperty('--down', px(up + ORB_RADIUS + 1));
+        const { along, under } = BEHIND[orb.dataset.moves];
+        const behind = placeOnArc(along, across, climb);
+        orb.style.setProperty('--aside', px(behind.x - x));
+        orb.style.setProperty('--below', px(up - behind.up + under));
       });
     });
   };
