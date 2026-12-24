@@ -2026,7 +2026,7 @@ const SKY_COLORS = [
   { hour: 28.5, name: 'late' },
   { hour: 99, name: 'late' },
 ];
-const PARTS_OF_DAY = ['First light', 'By day', 'In the evening', 'At night', 'At night', 'At night'];
+const PARTS_OF_DAY = ['First light', 'By day', 'In the evening', 'At night', ''];
 const FADE_TIME = 400;
 function withPaces(places) {
   const paces = places.slice(1).map(({ y, hour }, i) => (hour - places[i].hour) / (y - places[i].y));
