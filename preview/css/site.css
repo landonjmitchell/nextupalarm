@@ -891,26 +891,6 @@ html:has(.day) {
   background: var(--sky-now);
   mask-image: linear-gradient(#000 calc(var(--past-window) + var(--solid)), transparent);
 }
-.sun,
-.moon {
-  position: absolute;
-  top: 0;
-  left: calc(var(--along) * 100%);
-  width: 16px;
-  height: 16px;
-  margin: -8px;
-  overflow: visible;
-  fill: var(--tint);
-}
-.moon-dark {
-  opacity: 0.2;
-}
-#podcasts .sun {
-  top: calc(var(--section-space) / 2);
-}
-#reviews .moon {
-  top: calc(var(--climb) * -0.7px);
-}
 .ridge-track {
   position: absolute;
   inset: 0 0 auto;
@@ -935,6 +915,19 @@ html:has(.day) {
   stroke-linejoin: round;
 }
 .hood-light {
+  opacity: 0.2;
+}
+.sun,
+.moon {
+  opacity: 0;
+  fill: var(--tint);
+  fill-opacity: 0;
+}
+:is(.sun, .moon).is-here {
+  fill-opacity: 1;
+  transition: fill-opacity 0.4s;
+}
+.moon-dark {
   opacity: 0.2;
 }
 .time-of-day {

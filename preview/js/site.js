@@ -2028,6 +2028,7 @@ const SKY_COLORS = [
 ];
 const PARTS_OF_DAY = ['First light', 'By day', 'In the evening', 'At night', ''];
 const FADE_TIME = 400;
+const ORB = { radius: 8, room: 10, fade: 20 };
 function withPaces(places) {
   const paces = places.slice(1).map(({ y, hour }, i) => (hour - places[i].hour) / (y - places[i].y));
   return places.map((place, i) => {
@@ -2035,6 +2036,7 @@ function withPaces(places) {
     return { ...place, pace: before && after ? (2 * before * after) / (before + after) : 0 };
   });
 }
+const heightOnArc = (along, climb) => climb * Math.sin(Math.PI * along) + ORB.radius * 1.25;
 const topOf = (element) => element.getBoundingClientRect().top + scrollY;
 function startDay() {
   const day = document.querySelector('.day');
@@ -2051,6 +2053,7 @@ function startDay() {
   const edgeAtTop = find('.sky-edge.is-top');
   const edgeAtFoot = find('.sky-edge.is-foot');
   const steps = find('.section-steps');
+  const orbs = findAll('.ridge-line :is(.sun, .moon)');
   const ending = byId('closing');
   const footer = document.querySelector('.ending footer');
   let sizes = null;
@@ -2067,6 +2070,11 @@ function startDay() {
     line.setAttribute('height', climb + 2);
     find('.ridge-line > path').setAttribute('d', path);
     Object.entries(hoodPlace(across)).forEach(([name, value]) => find('.hood-light').setAttribute(name, value));
+    orbs.forEach((orb) => {
+      const along = Number(orb.dataset.along);
+      const x = across * mix(across < 700 ? 0.4 : 0.235, 0.95, along);
+      orb.setAttribute('transform', `translate(${x.toFixed(1)} ${(-heightOnArc(along, climb)).toFixed(1)})`);
+    });
     const { image, height } = ridgeStencil({ path, windowWidth, left, foot, climb });
     skyAtFoot.style.setProperty('--stencil', image);
     skyAtFoot.style.setProperty('--stencil-height', height);
@@ -2112,6 +2120,16 @@ function startDay() {
       hasLinksOnTop,
       coversFrom: hasLinksOnTop ? row : start,
       restsAt: rest + foot - height,
+      foot,
+      gaps: orbs.map((orb) => {
+        const section = byId(orb.dataset.before);
+        const space = parseFloat(getComputedStyle(section.previousElementSibling).paddingBottom);
+        return {
+          orb,
+          middle: topOf(section) + heightOnArc(Number(orb.dataset.along), climb),
+          reach: space - ORB.radius - ORB.room,
+        };
+      }),
       start,
     };
     turn();
@@ -2160,6 +2178,15 @@ function startDay() {
     skyAtFoot.style.opacity = covers * stays;
     edgeAtFoot.hidden = covers < 1 || scrollY > restsAt;
   };
+  const showInGaps = () => {
+    const { height, foot, restsAt, gaps } = sizes;
+    const line = Math.min(scrollY, restsAt) + height - foot;
+    gaps.forEach(({ orb, middle, reach }) => {
+      const seen = smooth(shareBetween(reach, reach - ORB.fade, Math.abs(line - middle)));
+      orb.style.opacity = seen;
+      orb.classList.toggle('is-here', seen > 0);
+    });
+  };
   const moveLinks = () => {
     const { height, row, atEnding, hasLinksOnTop, coversFrom } = sizes;
     const stays = 1 - smooth(shareBetween(atEnding - height * 0.98, atEnding - height * 0.8, scrollY));
@@ -2185,6 +2212,7 @@ function startDay() {
     nameTime(PARTS_OF_DAY[Math.max(0, part)]);
     moveRidge(shown);
     moveLinks();
+    showInGaps();
     day.style.setProperty('--middle', px(Math.max(0, scrollY + height / 2 - start)));
     document.documentElement.classList.toggle('is-at-ending', scrollY > atEnding - height / 2);
   };
