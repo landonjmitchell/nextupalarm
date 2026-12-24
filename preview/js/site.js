@@ -1998,23 +1998,6 @@ function hoodPlace(width) {
   const height = ((GROUND - LIGHT_TOP) * step) / 16;
   return { x: left, y: -height, width: hood, height };
 }
-function ridgeStencil({ path, windowWidth, left, foot, climb }) {
-  const soft = climb * 0.72;
-  const above = Math.round(climb + soft);
-  const canvas = Object.assign(document.createElement('canvas'), { width: windowWidth, height: above + foot });
-  const pen = canvas.getContext('2d');
-  pen.translate(left, above);
-  const land = new Path2D(`${path}L${windowWidth} 0V${foot + 4}H${-left - 4}V0Z`);
-  pen.lineJoin = 'round';
-  const layers = 24;
-  for (let i = 0; i < layers; i++) {
-    pen.strokeStyle = 'rgb(0 0 0 / 0.14)';
-    pen.lineWidth = mix(2 * soft, 0, i / layers);
-    pen.stroke(land);
-  }
-  pen.fill(land);
-  return { image: `url(${canvas.toDataURL()})`, height: px(above + foot) };
-}
 const SKY_COLORS = [
   { hour: 4, name: 'dawn' },
   { hour: 6.2, name: 'morning' },
@@ -2026,7 +2009,7 @@ const SKY_COLORS = [
   { hour: 28.5, name: 'late' },
   { hour: 99, name: 'late' },
 ];
-const ORB = { radius: 8, room: 10, fade: 20 };
+const ORB_RADIUS = 8;
 const BEHIND = { down: 0.9, up: 0.4 };
 function withPaces(places) {
   const paces = places.slice(1).map(({ y, hour }, i) => (hour - places[i].hour) / (y - places[i].y));
@@ -2035,11 +2018,10 @@ function withPaces(places) {
     return { ...place, pace: before && after ? (2 * before * after) / (before + after) : 0 };
   });
 }
-const heightOnArc = (along, climb) => climb * Math.sin(Math.PI * along) + ORB.radius * 1.25;
-const placeOrb = (orb, { along, up, across }) => {
-  const x = across * mix(across < 700 ? 0.4 : 0.235, 0.95, along);
-  orb.setAttribute('transform', `translate(${x.toFixed(1)} ${(-up).toFixed(1)})`);
-};
+const placeOnArc = (along, across, climb) => ({
+  x: across * mix(across < 700 ? 0.4 : 0.235, 0.95, along),
+  up: climb * Math.sin(Math.PI * along) + ORB_RADIUS * 1.25,
+});
 const topOf = (element) => element.getBoundingClientRect().top + scrollY;
 function startDay() {
   const day = document.querySelector('.day');
@@ -2056,13 +2038,13 @@ function startDay() {
   const edgeAtTop = find('.sky-edge.is-top');
   const edgeAtFoot = find('.sky-edge.is-foot');
   const steps = find('.section-steps');
-  const skies = findAll('.in-gap');
+  const orbs = findAll('.orb');
   const ending = byId('closing');
   const footer = document.querySelector('.ending footer');
   let sizes = null;
   let drawnFor = '';
-  const drawRidge = ({ windowWidth, left, across, foot, climb }) => {
-    const wanted = [windowWidth, left, across, foot].join();
+  const drawRidge = ({ left, across, climb }) => {
+    const wanted = [left, across, climb].join();
     if (wanted === drawnFor) return;
     drawnFor = wanted;
     const path = ridgePath(across);
@@ -2072,38 +2054,24 @@ function startDay() {
     line.setAttribute('width', across);
     line.setAttribute('height', climb + 2);
     find('.ridge-line .outline').setAttribute('d', path);
-    find('#over-ridge path').setAttribute('d', `${path}V${-2 * climb}H0Z`);
+    find('#over-ridge path').setAttribute('d', `${path}V${-2 * climb - 4 * ORB_RADIUS}H0Z`);
     Object.entries(hoodPlace(across)).forEach(([name, value]) => find('.hood-light').setAttribute(name, value));
-    findAll('.in-gap [data-along]').forEach((orb) => {
-      const along = Number(orb.dataset.along);
-      placeOrb(orb, { along, up: heightOnArc(along, climb), across });
+    orbs.forEach((orb) => {
+      orb.querySelectorAll('[data-along]').forEach((shape) => {
+        const { x, up } = placeOnArc(Number(shape.dataset.along), across, climb);
+        shape.setAttribute('transform', `translate(${x.toFixed(1)} ${(-up).toFixed(1)})`);
+        if (!orb.dataset.moves) return;
+        orb.style.setProperty('--aside', px(placeOnArc(BEHIND[orb.dataset.moves], across, climb).x - x));
+        orb.style.setProperty('--down', px(up + ORB_RADIUS + 1));
+      });
     });
-    const { image, height } = ridgeStencil({ path, windowWidth, left, foot, climb });
-    skyAtFoot.style.setProperty('--stencil', image);
-    skyAtFoot.style.setProperty('--stencil-height', height);
-  };
-  const measureGap = (sky, climb) => {
-    const orbs = [...sky.children];
-    const heights = orbs.map(({ dataset }) => heightOnArc(Number(dataset.along), climb));
-    const section = byId(sky.dataset.before);
-    const space = parseFloat(getComputedStyle(section.previousElementSibling).paddingBottom);
-    const room = ORB.radius + ORB.room;
-    const moves = !reduceMotion && sky.dataset.moves;
-    const [orb] = orbs;
-    return {
-      sky,
-      from: topOf(section) - space + room + (moves === 'up' ? -ORB.radius : Math.max(...heights)),
-      to: topOf(section) + space + (moves === 'down' ? 0 : Math.min(...heights) - room),
-      moving: moves && { orb, moves, along: Number(orb.dataset.along), up: heights[0] },
-    };
   };
   const measure = () => {
-    const windowWidth = document.documentElement.clientWidth;
     const height = innerHeight;
     const { left, width: across } = heading.getBoundingClientRect();
     const style = getComputedStyle(day);
     const [foot, climb] = ['--foot', '--climb'].map((name) => parseFloat(style.getPropertyValue(name)));
-    drawRidge({ windowWidth, left, across, foot, climb });
+    drawRidge({ left, across, climb });
     const start = topOf(day);
     const rest = topOf(reviews);
     const [behind, over] = findAll('.day-sky-track');
@@ -2137,9 +2105,6 @@ function startDay() {
       hasLinksOnTop,
       coversFrom: hasLinksOnTop ? row : start,
       restsAt: rest + foot - height,
-      foot,
-      across,
-      gaps: skies.map((sky) => measureGap(sky, climb)),
       start,
     };
     turn();
@@ -2175,20 +2140,13 @@ function startDay() {
     skyAtFoot.style.opacity = covers * stays;
     edgeAtFoot.hidden = covers < 1 || scrollY > restsAt;
   };
-  const showInGaps = () => {
-    const { height, across, foot, restsAt, gaps } = sizes;
-    const line = Math.min(scrollY, restsAt) + height - foot;
-    gaps.forEach(({ sky, from, to, moving }) => {
-      const seen = smooth(Math.min(shareBetween(from, from + ORB.fade, line), shareBetween(to, to - ORB.fade, line)));
-      sky.style.opacity = seen;
-      sky.classList.toggle('is-here', seen > 0);
-      if (!moving || !seen) return;
-      const { orb, moves, along, up } = moving;
-      const share =
-        moves === 'up'
-          ? shareBetween(from, to - 2 * ORB.fade, line)
-          : shareBetween(to - ORB.fade, from + ORB.fade, line);
-      placeOrb(orb, { along: mix(BEHIND[moves], along, share), up: mix(-ORB.radius, up, share), across });
+  const showOrb = (current) => {
+    const sections = [intro, ...linked];
+    const now = sections.indexOf(current);
+    orbs.forEach((orb) => {
+      const own = sections.indexOf(byId(orb.dataset.during));
+      orb.classList.toggle('is-here', own === now);
+      orb.classList.toggle('is-past', own < now);
     });
   };
   const moveLinks = () => {
@@ -2202,6 +2160,8 @@ function startDay() {
     skyAtTop.style.opacity = covers;
     edgeAtTop.hidden = covers < 0.1;
     const current = linked.findLast((section) => section.getBoundingClientRect().top < height * 0.5);
+    const isEarly = !current || linked[0].getBoundingClientRect().top > height * 0.3;
+    showOrb(isEarly ? intro : current);
     links.forEach((link, i) => {
       if (linked[i] === current) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
@@ -2214,7 +2174,6 @@ function startDay() {
     colorSky(hourAt(reading));
     moveRidge(shown);
     moveLinks();
-    showInGaps();
     day.style.setProperty('--middle', px(Math.max(0, scrollY + height / 2 - start)));
     document.documentElement.classList.toggle('is-at-ending', scrollY > atEnding - height / 2);
   };
