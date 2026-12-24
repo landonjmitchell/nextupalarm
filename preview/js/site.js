@@ -2314,7 +2314,7 @@ function startSectionSteps() {
   const ups = buttons.filter((button, i) => i % 2 === 0);
   const downs = buttons.filter((button) => !ups.includes(button));
   const ending = byId('closing');
-  const sections = [...document.querySelectorAll('.day .intro, .day .section'), ending];
+  const sections = [byId('tour'), ...document.querySelectorAll('.day .intro, .day .section'), ending];
   const findStops = () => {
     const room = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const end = document.documentElement.scrollHeight - innerHeight;
@@ -2322,7 +2322,7 @@ function startSectionSteps() {
       const { top, bottom } = section.getBoundingClientRect();
       if (section.id === 'good-to-know' && bottom + scrollY <= found.at(-1).y + innerHeight) return found;
       const over = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
-      const y = Math.min(end, Math.round(top + scrollY - over - (section === ending ? 0 : room)));
+      const y = Math.min(end, Math.max(0, Math.round(top + scrollY - over - (section === ending ? 0 : room))));
       return [...found, { y, tint: section.style.getPropertyValue('--tint') || NEXT_UP_TINT }];
     }, []);
   };
