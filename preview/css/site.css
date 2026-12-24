@@ -515,7 +515,7 @@ html:not(.js) .shows-controls {
 .price-grid header {
   margin-bottom: var(--column-gap);
 }
-.price-note .app-store {
+.price-grid .app-store {
   display: none;
 }
 .day :is(#reviews, #good-to-know) {
@@ -610,7 +610,7 @@ html:not(.js) .shows-controls {
   }
   .section .price-grid {
     row-gap: 0;
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto auto 1fr auto auto;
   }
   .price-grid header {
     margin: 0;
@@ -619,23 +619,22 @@ html:not(.js) .shows-controls {
   .price-grid .section-body {
     grid-area: 2 / 2 / 4 / 3;
   }
-  .price-note {
+  .price-counts {
     grid-area: 3 / 1;
-    display: flex;
-    flex-direction: column;
-  }
-  .price-note .fine-print {
     margin-top: 16px;
     max-width: 43ch;
   }
-  .price-note .app-store {
-    display: block;
-    align-self: center;
-    margin: auto 0 0;
-    padding-top: 28px;
+  .price-words {
+    grid-area: 4 / 2;
   }
   .price-ads {
-    grid-area: 4 / 2;
+    grid-area: 5 / 2;
+  }
+  .price-grid .app-store {
+    grid-area: 4 / 1 / 6 / 2;
+    display: flex;
+    place-self: center;
+    margin: 22px 0 0;
   }
 }
 @media (min-width: 56.3125em) and (max-width: 69em) {
