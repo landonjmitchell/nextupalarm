@@ -806,6 +806,7 @@ html:not(.js) .shows-controls {
   --text-tertiary: #959cab;
   --section-space: 7rem;
   --under-links: 5rem;
+  --higher: 0rem;
   --past-window: 200px;
   --sky-now: color-mix(in oklab, var(--sky-from), var(--sky-to) var(--sky-share));
   --sky-now-low: color-mix(in oklab, var(--sky-from-low), var(--sky-to-low) var(--sky-share));
@@ -817,8 +818,11 @@ html:not(.js) .shows-controls {
 #podcasts .section-grid::before {
   margin-bottom: calc(var(--under-links) - var(--column-gap));
 }
+.day :is(.intro, #podcasts, #good-to-know) {
+  scroll-margin-top: calc(-1 * var(--higher));
+}
 .day :is(#alarms, #sleep, #sky, #price) {
-  scroll-margin-top: calc(var(--under-links) - var(--section-space));
+  scroll-margin-top: calc(var(--under-links) - var(--section-space) - var(--higher));
 }
 html:has(.day) {
   scroll-padding: 24px 0 130px;
@@ -1006,13 +1010,14 @@ html:has(.day) {
     --climb: 46;
     --section-space: 5.5rem;
     --under-links: 4rem;
+    --higher: 2.5rem;
   }
   :root {
     --ridge-room: 4rem;
   }
   .sky-at-top {
     --solid: 6px;
-    --gone: 88px;
+    --gone: 44px;
   }
 }
 .ending {
