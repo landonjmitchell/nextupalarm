@@ -1241,7 +1241,7 @@ html.is-at-ending {
   --half-gone: 20px;
   --whole: 48px;
 }
-#camp.is-edged {
+#camp.is-beside {
   --half-gone: 5%;
   --whole: 12%;
 }
@@ -1260,11 +1260,6 @@ html.is-at-ending {
     rgba(13, 15, 18, 0.5) calc(100% - var(--half-gone)),
     var(--page)
   );
-}
-#camp.is-edged {
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    0 30px 60px rgba(0, 0, 0, 0.45);
 }
 #site-header {
   position: absolute;
@@ -1631,8 +1626,7 @@ html.js:not(.tour-ready) :is(#phone-body, .arrow, #play, #pause-motion, #chapter
 #look-around.is-quiet img {
   opacity: 0;
 }
-#stop-words,
-.wash-part {
+#stop-words {
   transition: opacity 1.1s ease;
 }
 body.hush-line #stop-words {
@@ -1640,6 +1634,24 @@ body.hush-line #stop-words {
 }
 body.hush-wash .wash-part {
   opacity: 0 !important;
+}
+#camp::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    var(--page),
+    rgba(13, 15, 18, 0) var(--feather),
+    rgba(13, 15, 18, 0) calc(100% - var(--feather)),
+    var(--page)
+  );
+  transition: opacity 1.1s ease;
+}
+body.hush-wash #camp::before {
+  opacity: 1;
 }
 body.hush-heading #stop-heading,
 body.hush-heading #heading-shade {
@@ -1770,7 +1782,7 @@ body.hush-heading #heading-shade {
 #wash .wash-fill {
   fill: rgba(8, 11, 18, 0.4);
 }
-.is-edged #wash .wash-fill {
+.is-beside #wash .wash-fill {
   fill: rgba(8, 11, 18, 0.25);
 }
 #wash-left {

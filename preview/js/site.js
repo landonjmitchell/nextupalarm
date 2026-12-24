@@ -520,7 +520,8 @@ function drawWash() {
     `${corner} ${right - radius} ${height}H${left + radius}${corner} ${left} ${height - radius}V${radius}` +
     `${corner} ${left + radius} 0Z`;
   const across = campWidth + 40;
-  const feather = Math.round(Math.max(14, height * 0.035));
+  const feather = Math.round(height * 0.07);
+  byId('camp').style.setProperty('--feather', px(feather));
   const band = (top, bottom) => `M-20 ${top}H${across}V${bottom}H-20Z ${screenHole}`;
   const wash = byId('wash');
   wash.querySelector('.wash-fill').setAttribute('d', band(0, height));
@@ -1440,7 +1441,7 @@ function placeCamp(layout) {
   layout.stopWidth = (2 * layout.trackReach) / LAST;
   layout.dragDirection = layout.phoneReach >= layout.trackReach * 0.5 ? 1 : -1;
   const camp = byId('camp');
-  camp.classList.toggle('is-edged', beside);
+  camp.classList.toggle('is-beside', beside);
   Object.assign(camp.style, {
     top: px(layout.screenTop),
     height: px(layout.screenHeight),
