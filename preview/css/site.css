@@ -205,7 +205,7 @@ footer a {
   padding-top: 96px;
 }
 .intro h2 {
-  font-size: 4rem;
+  font-size: min(4rem, 5.9vw); 
   margin: 0;
 }
 .eyebrow {
@@ -829,6 +829,9 @@ html:not(.js) .shows-controls {
 .day :is(.intro, .section) {
   scroll-margin-top: calc(-1 * var(--higher));
 }
+.day .intro {
+  --higher: 4rem;
+}
 html:has(.day) {
   scroll-padding: 24px 0 130px;
 }
@@ -1064,6 +1067,9 @@ html:has(.day) {
     --clear-sky: 58px;
     --words-whole: 78px;
     --section-space: 4rem;
+    --higher: 2.5rem;
+  }
+  .day .intro {
     --higher: 2.5rem;
   }
   :root {

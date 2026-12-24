@@ -2274,7 +2274,7 @@ function startDay() {
     skyAtTop.style.opacity = covers;
     edgeAtTop.hidden = covers < 0.1;
     const current = linked.findLast((section) => section.getBoundingClientRect().top < height * 0.5);
-    const isEarly = !current || linked[0].getBoundingClientRect().top > height * 0.3;
+    const isEarly = !current || linked[0].getBoundingClientRect().top > Math.min(height * 0.3, 240);
     showOrb(isEarly ? intro : current);
     links.forEach((link, i) => {
       if (linked[i] === current) link.setAttribute('aria-current', 'location');
