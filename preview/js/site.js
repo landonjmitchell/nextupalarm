@@ -2310,7 +2310,9 @@ function startDay() {
 const GLIDE_TIME = 1200;
 const NEXT_UP_TINT = 'var(--moss)';
 function startSectionSteps() {
-  const [up, down] = document.querySelectorAll('.section-steps button');
+  const buttons = [...document.querySelectorAll('.section-steps button')];
+  const ups = buttons.filter((button, i) => i % 2 === 0);
+  const downs = buttons.filter((button) => !ups.includes(button));
   const ending = byId('closing');
   const sections = [...document.querySelectorAll('.day .intro, .day .section'), ending];
   const findStops = () => {
@@ -2332,12 +2334,14 @@ function startSectionSteps() {
   const stopBelow = () => stops.find(({ y }) => y > place() + 8);
   const paint = () => {
     [
-      [up, stopAbove()],
-      [down, stopBelow()],
-    ].forEach(([button, stop]) => {
-      button.setAttribute('aria-disabled', !stop);
-      button.style.setProperty('--goes-to', stop?.tint ?? NEXT_UP_TINT);
-    });
+      [ups, stopAbove()],
+      [downs, stopBelow()],
+    ].forEach(([arrows, stop]) =>
+      arrows.forEach((arrow) => {
+        arrow.setAttribute('aria-disabled', !stop);
+        arrow.style.setProperty('--goes-to', stop?.tint ?? NEXT_UP_TINT);
+      }),
+    );
   };
   const measure = () => {
     stops = findStops();
@@ -2354,8 +2358,8 @@ function startSectionSteps() {
     glideTimer = setTimeout(arrive, GLIDE_TIME);
     scrollTo({ top: stop.y, behavior: reduceMotion ? 'instant' : 'smooth' });
   };
-  up.addEventListener('click', step(stopAbove));
-  down.addEventListener('click', step(stopBelow));
+  ups.forEach((arrow) => arrow.addEventListener('click', step(stopAbove)));
+  downs.forEach((arrow) => arrow.addEventListener('click', step(stopBelow)));
   addEventListener('scrollend', arrive);
   addEventListener('wheel', arrive, { passive: true });
   addEventListener('touchmove', arrive, { passive: true });
