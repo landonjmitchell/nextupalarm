@@ -88,7 +88,7 @@ footer a{color:var(--t2)}
 @media(min-width:56.3125em){
   .ch .g{grid-template-columns:minmax(0,4.2fr) minmax(0,7.8fr);gap:52px}.g::before{margin-bottom:14px}
   .ch h2{font-size:clamp(1.8rem,2.7vw,2.35rem)}
-  .ch .g>header{position:sticky;top:40px;align-self:start}
+  .ch .g>header{align-self:start}  
   .facts3 .rows.tri,.said{gap:26px 48px}
 }
 @media(min-width:56.3125em) and (max-width:69em){.sets{gap:14px}.sets li{gap:10px}.sets img{width:46px;height:46px;border-radius:10px}.sets b{font-size:.90625rem}.sets small{font-size:.84375rem}}
