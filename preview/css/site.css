@@ -227,6 +227,9 @@ footer a {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0 20px;
 }
+.section-links .phones-only {
+  display: none;
+}
 .section-links a {
   display: block;
   padding: 10px 0 12px;
@@ -663,7 +666,7 @@ html:not(.js) .shows-controls {
     column-gap: 14px;
   }
   .section-links a {
-    font-size: 1.0625rem;
+    font-size: min(1.0625rem, 2.05vw);
   }
 }
 @media (max-width: 47.5em) {
@@ -688,8 +691,8 @@ html:not(.js) .shows-controls {
     grid-template-columns: 1fr 1fr;
     gap: 6px 16px;
   }
-  .section-links li:last-child {
-    grid-column: 1 / -1;
+  .section-links .phones-only {
+    display: block;
   }
   .section-links span {
     transform: none;

@@ -2064,7 +2064,7 @@ function startDay() {
   const heading = find('.intro h2');
   const intro = find('.intro');
   const nav = find('.section-nav');
-  const links = findAll('.section-links a');
+  const links = findAll('.section-links li:not(.phones-only) a');
   const linked = links.map((link) => find(link.getAttribute('href')));
   const features = linked.filter((section) => section.id !== 'price');
   const skyAtFoot = find('.day-sky.is-foot');
