@@ -124,6 +124,15 @@ h3 {
   height: 54px;
   width: auto;
 }
+.shooting-star {
+  position: absolute;
+  border-radius: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 100% 50%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(235, 242, 255, 0.55) 70%, #fff);
+  box-shadow: 0 0 6px rgba(220, 232, 255, 0.7);
+}
 footer {
   border-top: 1px solid var(--line);
   color: var(--text-tertiary);
@@ -529,7 +538,7 @@ html:not(.js) .shows-controls {
 }
 .closing > img {
   position: relative;
-  z-index: -2;
+  z-index: -3;
   left: 50%;
   display: block;
   width: var(--picture-width);
@@ -545,10 +554,13 @@ html:not(.js) .shows-controls {
 .closing::before {
   content: "";
   position: absolute;
-  z-index: -1;
+  z-index: -2;
   inset: 0 0 auto;
   height: 110px;
   background: linear-gradient(var(--page), transparent);
+}
+.closing .shooting-star {
+  z-index: -1;
 }
 @media (min-width: 56.3125em) {
   .section .section-grid {
@@ -1242,15 +1254,7 @@ body.hush-heading #heading-shade {
   left: 0;
 }
 #shooting-star {
-  position: absolute;
   z-index: 2;
-  height: 2px;
-  border-radius: 2px;
-  pointer-events: none;
-  opacity: 0;
-  transform-origin: 100% 50%;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(235, 242, 255, 0.55) 70%, #fff);
-  box-shadow: 0 0 6px rgba(220, 232, 255, 0.7);
 }
 .shade {
   position: absolute;

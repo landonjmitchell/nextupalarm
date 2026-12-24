@@ -1004,6 +1004,30 @@ function placeSlider() {
   box.hidden = labels.some((label, i) => i > 0 && label.left < labels[i - 1].right + LABEL_GAP);
   return !box.hidden;
 }
+const STAR_TIME = 850;
+const STAR_TRAVEL = 1.6;
+function starTravel(angle, length) {
+  const radians = (angle * Math.PI) / 180;
+  return { across: Math.cos(radians) * length * STAR_TRAVEL, down: Math.sin(radians) * length * STAR_TRAVEL };
+}
+function drawStar(star, { x, y, angle, length, thickness }) {
+  const { across, down } = starTravel(angle, length);
+  Object.assign(star.style, {
+    left: `${x - length}px`,
+    top: `${y}px`,
+    width: `${length}px`,
+    height: `${thickness}px`,
+    transform: `rotate(${angle}deg)`,
+  });
+  star.animate(
+    [
+      { opacity: 0, translate: '0 0' },
+      { opacity: 1, offset: 0.25 },
+      { opacity: 0, translate: `${across}px ${down}px` },
+    ],
+    { duration: STAR_TIME, easing: 'ease-out' },
+  );
+}
 const BUTTONS_FADE = 1500;
 const HEADING_FADES = 3500;
 const LINE_FADES = 5500;
@@ -1011,7 +1035,6 @@ const SHADING_FADES = 7000;
 const PHONE_LEAVES = 8500;
 const FIRST_STAR = PHONE_LEAVES + 1300;
 const RIPPLES_START = 2000;
-const STAR_TIME = 850;
 const PHONE_RETURNS = FIRST_STAR + STAR_TIME + 700;
 const HUSHES = ['hush-heading', 'hush-line', 'hush-wash'];
 const isHere = () => tour.arrivedAt === LOOK_AROUND;
@@ -1111,8 +1134,8 @@ function isClear({ x, y, angle }, length) {
   const radians = (angle * Math.PI) / 180;
   const [across, down] = [Math.cos(radians) * length, Math.sin(radians) * length];
   return [0, 0.25, 0.5, 0.75, 1].every((share) => {
-    const headX = x + across * 1.6 * share;
-    const headY = y + down * 1.6 * share;
+    const headX = x + across * STAR_TRAVEL * share;
+    const headY = y + down * STAR_TRAVEL * share;
     return headY <= skylineAt(headX) - CLEAR_OF_LAND && headY - down <= skylineAt(headX - across) - CLEAR_OF_LAND;
   });
 }
@@ -1141,26 +1164,15 @@ function crossSky(isFirst) {
     : randomPath(Math.max(300, inCamp(0.08)), Math.min(CAMP_WIDTH - 300, inCamp(0.92)), length / scale);
   const headX = strip.left - camp.left + path.x * scale;
   const headY = strip.top - camp.top + path.y * scale;
-  const angle = (path.angle * Math.PI) / 180;
-  const across = Math.cos(angle) * length * 1.6;
-  const down = Math.sin(angle) * length * 1.6;
-  const star = byId('shooting-star');
-  Object.assign(star.style, {
-    left: `${headX - length}px`,
-    top: `${headY}px`,
-    width: `${length}px`,
-    height: size < 0.7 ? '1.5px' : '2px',
-    transform: `rotate(${path.angle}deg)`,
-  });
-  star.animate(
-    [
-      { opacity: 0, translate: '0 0' },
-      { opacity: 1, offset: 0.25 },
-      { opacity: 0, translate: `${across}px ${down}px` },
-    ],
-    { duration: STAR_TIME, easing: 'ease-out' },
-  );
-  crossing = { startedAt: performance.now(), headX, headY: headY + 1, across, down, length, angle };
+  drawStar(byId('shooting-star'), { x: headX, y: headY, angle: path.angle, length, thickness: size < 0.7 ? 1.5 : 2 });
+  crossing = {
+    startedAt: performance.now(),
+    headX,
+    headY: headY + 1,
+    ...starTravel(path.angle, length),
+    length,
+    angle: (path.angle * Math.PI) / 180,
+  };
   nextStarTimer = setTimeout(() => crossSky(false), 4500 + Math.random() * 5000);
 }
 const LAKE = {
@@ -2025,6 +2037,81 @@ function startShows() {
   document.querySelectorAll('.shows').forEach(listenForShows);
   onPauseChange((paused) => pauseShows(paused || reduceMotion));
 }
+const FIRST_WAIT = 900;
+const nextWait = () => 7000 + Math.random() * 7000;
+const NIGHT_WIDTH = 2240;
+const SUMMIT = 375;
+const CLOUDS = [
+  { left: 0, right: 780, top: 262, bottom: 316 },
+  { left: 1525, right: 2192, top: 298, bottom: 342 },
+];
+function startEnding() {
+  const ending = document.getElementById('closing');
+  const star = ending.querySelector('.shooting-star');
+  const badge = ending.querySelector('.app-store a');
+  let timer = 0;
+  let onScreen = false;
+  let seen = false;
+  const findSky = (isRight) => {
+    const box = ending.getBoundingClientRect();
+    const button = badge.getBoundingClientRect();
+    const picture = ending.querySelector(':scope > img').getBoundingClientRect();
+    const scale = picture.width / NIGHT_WIDTH;
+    const inEnding = (x, y) => [picture.left - box.left + x * scale, picture.top - box.top + y * scale];
+    return {
+      left: isRight ? button.right - box.left : 0,
+      right: isRight ? box.width : button.left - box.left,
+      top: ending.querySelector('h2').getBoundingClientRect().bottom - box.top,
+      bottom: inEnding(0, SUMMIT)[1],
+      clouds: CLOUDS.map((cloud) => {
+        const [left, top] = inEnding(cloud.left, cloud.top);
+        const [right, bottom] = inEnding(cloud.right, cloud.bottom);
+        return { left, top, right, bottom };
+      }),
+    };
+  };
+  const choosePath = (isFirst) => {
+    const isRight = isFirst || Math.random() < 0.5;
+    const sky = findSky(isRight);
+    const room = sky.right - sky.left;
+    const length = clamp(room * 0.5, 40, 130) * (isFirst ? 1 : 0.6 + Math.random() * 0.4);
+    const slope = isFirst ? 17 : 12 + Math.random() * 10;
+    const angle = isFirst || Math.random() < 0.5 ? 180 - slope : slope;
+    const { across, down } = starTravel(angle, length);
+    const tail = down / STAR_TRAVEL;
+    const spare = Math.max(0, room - Math.abs(across));
+    const start = sky.left + spare * (isFirst ? 0.12 : Math.random()) + (across < 0 ? -across : 0);
+    const spareHeight = Math.max(0, sky.bottom - sky.top - tail - down);
+    const y = sky.top + tail + spareHeight * (isFirst ? 0.3 : Math.random());
+    const isClear = Array.from({ length: 11 }, (_, i) => i / 10).every((share) => {
+      const [headX, headY] = [start + across * share, y + down * share];
+      return !sky.clouds.some(
+        ({ left, top, right, bottom }) => headX > left && headX < right && headY > top - 6 && headY < bottom + 6,
+      );
+    });
+    return { x: start, y, angle, length, thickness: room < 300 ? 1.5 : 2, isClear };
+  };
+  const cross = () => {
+    let path = choosePath(!seen);
+    for (let tries = 0; tries < 12 && !path.isClear; tries++) path = choosePath(false);
+    if (path.isClear) drawStar(star, path);
+    seen = true;
+    timer = setTimeout(cross, nextWait());
+  };
+  const schedule = () => {
+    clearTimeout(timer);
+    if (onScreen && !reduceMotion && !motion.paused && !document.hidden) timer = setTimeout(cross, FIRST_WAIT);
+  };
+  new IntersectionObserver(
+    (entries) => {
+      onScreen = entries.at(-1).isIntersecting;
+      schedule();
+    },
+    { rootMargin: '0px 0px -15% 0px', threshold: 1 },
+  ).observe(badge);
+  document.addEventListener('visibilitychange', schedule);
+  onPauseChange(schedule);
+}
 function listenForSizes() {
   addEventListener('resize', () => {
     forgetLake();
@@ -2062,4 +2149,5 @@ function startTour() {
 }
 startTour();
 startShows();
+startEnding();
 })();
