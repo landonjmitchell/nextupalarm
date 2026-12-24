@@ -110,6 +110,7 @@ footer a{color:var(--t2)}
   .close::before{background:linear-gradient(180deg,var(--g) 0,rgba(0,0,0,.3) 16%,rgba(0,0,0,.66) 38%,rgba(0,0,0,.66) 80%,var(--g) 100%)}
   .fcols{grid-template-columns:1fr}
 }
+@media(max-width:34em){.jump{display:grid;grid-template-columns:max-content max-content;justify-content:start}}
 @media(max-width:16.25em){.cmp{display:block;overflow-x:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 *{box-sizing:border-box}
