@@ -956,40 +956,27 @@ html:has(.day) {
 .orb[data-moves] {
   --takes: 0s;
   --waits: 0.4s;
-  --pace-aside: ease-out;
-  --pace-up: ease-out;
+  --pace: ease-out;
   --fades: 0.4s;
-  transform: translateX(var(--from-aside, 0));
   transition:
     opacity var(--fades),
-    transform var(--takes) var(--waits) var(--pace-aside);
-}
-.orb[data-moves] > g {
-  transform: translateY(var(--from-below, 0));
-  transition: transform var(--takes) var(--waits) var(--pace-up);
+    transform var(--takes) var(--waits) var(--pace);
 }
 .orb[data-moves].is-here {
   --takes: 1.4s;
   --fades: 0.6s 0.4s;
 }
 .orb[data-moves="up"].is-here {
-  --takes: 2.2s;
-  --pace-aside: cubic-bezier(0.35, 0.3, 0.5, 1);
-  --pace-up: cubic-bezier(0.357, 0.395, 0.405, 1.012);
+  --takes: 1.6s;
+  --pace: cubic-bezier(0.35, 0.3, 0.5, 1);
 }
 .orb[data-moves="down"].is-past,
 .orb[data-moves="up"]:not(.is-here, .is-past) {
-  --from-aside: var(--aside);
-  --from-below: var(--below);
   --takes: 1.2s;
   --waits: 0s;
-  --pace-aside: ease-in;
-  --pace-up: ease-in;
+  --pace: ease-in;
   --fades: 0s 1.2s;
-}
-.orb[data-moves="up"]:not(.is-here, .is-past) {
-  --pace-aside: cubic-bezier(0.5, 0, 0.65, 0.7);
-  --pace-up: cubic-bezier(0.595, -0.012, 0.643, 0.605);
+  transform: translate(var(--aside, 0), var(--below, 0));
 }
 .section-steps {
   position: absolute;
