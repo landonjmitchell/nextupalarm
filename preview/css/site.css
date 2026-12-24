@@ -957,6 +957,12 @@ html:has(.day) {
   opacity: 1;
   transition: opacity 0.6s 0.4s;
 }
+.orb {
+  --goes-after: calc(var(--turn, 0) * 0.2s);
+}
+.orb.is-past {
+  transition: opacity 0.5s var(--goes-after);
+}
 .orb.is-on-last {
   fill: var(--tint-last, var(--tint));
 }
@@ -984,9 +990,9 @@ html:has(.day) {
 .orb[data-moves="down"].is-past,
 .orb[data-moves="up"]:not(.is-here, .is-past) {
   --takes: 1.2s;
-  --waits: 0s;
+  --waits: var(--goes-after);
   --pace: ease-in;
-  --fades: 0s 1.2s;
+  --fades: 0s calc(1.2s + var(--goes-after));
   transform: translate(var(--aside, 0), var(--below, 0));
 }
 .section-steps {
