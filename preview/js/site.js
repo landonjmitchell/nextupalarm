@@ -2026,26 +2026,8 @@ const SKY_COLORS = [
   { hour: 28.5, name: 'late' },
   { hour: 99, name: 'late' },
 ];
-const PARTS_OF_DAY = [
-  { sun: 0.11, color: 'podcasts', words: 'First light' },
-  { sun: 0.42, color: 'podcasts', words: 'By day' },
-  { sun: 0.86, color: 'alarms', words: 'In the evening' },
-  { moon: 0.2, color: 'sleep', words: 'At night' },
-  { moon: 0.5, color: 'sky', words: 'At night' },
-  { moon: 0.8, color: 'sky', words: 'At night' },
-];
+const PARTS_OF_DAY = ['First light', 'By day', 'In the evening', 'At night', 'At night', 'At night'];
 const FADE_TIME = 400;
-const SUN_RADIUS = 7;
-const MOON_RADIUS = 8;
-const SKY_ROOM = 150;
-function moonlitPath(age) {
-  const isWaxing = age < 0.5;
-  const r = MOON_RADIUS;
-  const bulge = Math.cos(age * 2 * Math.PI) * r;
-  const side = isWaxing ? 1 : 0;
-  const inner = bulge > 0 === isWaxing ? 0 : 1;
-  return `M0 ${-r}A${r} ${r} 0 0 ${side} 0 ${r}A${Math.abs(bulge).toFixed(2)} ${r} 0 0 ${inner} 0 ${-r}Z`;
-}
 function withPaces(places) {
   const paces = places.slice(1).map(({ y, hour }, i) => (hour - places[i].hour) / (y - places[i].y));
   return places.map((place, i) => {
@@ -2068,7 +2050,6 @@ function startDay() {
   const skyAtTop = find('.sky-at-top');
   const edgeAtTop = find('.sky-edge.is-top');
   const edgeAtFoot = find('.sky-edge.is-foot');
-  const caption = find('.time-of-day');
   const steps = find('.section-steps');
   const ending = byId('closing');
   const footer = document.querySelector('.ending footer');
@@ -2080,12 +2061,10 @@ function startDay() {
     drawnFor = wanted;
     const path = ridgePath(across);
     day.style.setProperty('--left', px(left));
-    findAll('.ridge-line, .sun-and-moon').forEach((drawing) => {
-      drawing.setAttribute('viewBox', `0 ${-SKY_ROOM} ${across} ${SKY_ROOM + 2}`);
-      drawing.setAttribute('width', across);
-      drawing.setAttribute('height', SKY_ROOM + 2);
-    });
-    find('#over-ridge path').setAttribute('d', `${path}V${-SKY_ROOM}H0Z`);
+    const line = find('.ridge-line');
+    line.setAttribute('viewBox', `0 ${-climb} ${across} ${climb + 2}`);
+    line.setAttribute('width', across);
+    line.setAttribute('height', climb + 2);
     find('.ridge-line > path').setAttribute('d', path);
     Object.entries(hoodPlace(across)).forEach(([name, value]) => find('.hood-light').setAttribute(name, value));
     const { image, height } = ridgeStencil({ path, windowWidth, left, foot, climb });
@@ -2125,8 +2104,6 @@ function startDay() {
     ]);
     sizes = {
       height,
-      across,
-      climb,
       hours,
       partsFrom: places.slice(0, PARTS_OF_DAY.length),
       atIntro,
@@ -2137,7 +2114,6 @@ function startDay() {
       restsAt: rest + foot - height,
       start,
     };
-    drawPart();
     turn();
   };
   const hourAt = (y) => {
@@ -2162,42 +2138,18 @@ function startDay() {
     day.style.setProperty('--sky-to-low', `var(--${to.name}-low)`);
     day.style.setProperty('--sky-share', `${(shareBetween(from.hour, to.hour, hour) * 100).toFixed(1)}%`);
   };
-  const putInSky = (selector, share) => {
-    const { across, climb } = sizes;
-    if (!share) {
-      findAll(selector).forEach((body) => (body.style.display = 'none'));
-      return;
-    }
-    const x = across * mix(across < 700 ? 0.4 : 0.235, 0.95, share);
-    const y = mix(SUN_RADIUS * 1.6, SUN_RADIUS * 1.2, share) - climb * Math.sin(Math.PI * share);
-    findAll(selector).forEach((body) => {
-      body.style.display = '';
-      body.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
-    });
-  };
-  let part = 0;
+  let words = '';
   let fading = 0;
-  const orbs = findAll('.sun-and-moon');
-  const drawPart = () => {
-    const { sun, moon, color, words } = PARTS_OF_DAY[part];
-    putInSky('.sun', sun);
-    putInSky('.moon', moon);
-    if (moon) findAll('.moon-lit').forEach((path) => path.setAttribute('d', moonlitPath(moon)));
-    day.style.setProperty('--orb', find(`#${color}`).style.getPropertyValue('--tint'));
-    caption.textContent = words;
-    [...orbs, caption].forEach((element) => element.classList.remove('is-away'));
-  };
-  const turnTo = (next, isShown) => {
-    if (next === part) return;
-    part = next;
+  const caption = find('.time-of-day');
+  const nameTime = (next) => {
+    if (next === words) return;
+    words = next;
     clearTimeout(fading);
-    if (!isShown) {
-      drawPart();
-      return;
-    }
-    orbs.forEach((orb) => orb.classList.add('is-away'));
-    caption.classList.toggle('is-away', caption.textContent !== PARTS_OF_DAY[part].words);
-    fading = setTimeout(drawPart, FADE_TIME);
+    caption.classList.add('is-away');
+    fading = setTimeout(() => {
+      caption.textContent = words;
+      caption.classList.remove('is-away');
+    }, FADE_TIME);
   };
   const moveRidge = (shown) => {
     const { height, atIntro, restsAt } = sizes;
@@ -2206,8 +2158,6 @@ function startDay() {
     steps.classList.toggle('is-shown', shown > 0.5);
     const stays = 1 - smooth(shareBetween(restsAt + 60, restsAt + 170, scrollY));
     skyAtFoot.style.opacity = covers * stays;
-    day.style.setProperty('--in-sky', shown * stays);
-    day.style.setProperty('--has-left', 1 - stays);
     edgeAtFoot.hidden = covers < 1 || scrollY > restsAt;
   };
   const moveLinks = () => {
@@ -2231,13 +2181,8 @@ function startDay() {
     const shown = smooth(shareBetween(atIntro - height * 0.4, atIntro - height * 0.1, scrollY));
     const reading = scrollY + height * 0.55;
     colorSky(hourAt(reading));
-    turnTo(
-      Math.max(
-        0,
-        partsFrom.findLastIndex((from) => from <= reading),
-      ),
-      shown > 0,
-    );
+    const part = partsFrom.findLastIndex((from) => from <= reading);
+    nameTime(PARTS_OF_DAY[Math.max(0, part)]);
     moveRidge(shown);
     moveLinks();
     day.style.setProperty('--middle', px(Math.max(0, scrollY + height / 2 - start)));

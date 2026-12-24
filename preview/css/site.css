@@ -891,38 +891,25 @@ html:has(.day) {
   background: var(--sky-now);
   mask-image: linear-gradient(#000 calc(var(--past-window) + var(--solid)), transparent);
 }
-.sun-and-moon,
-.ridge-line {
-  position: absolute;
-  left: var(--left);
-  bottom: calc(var(--foot) * 1px - 2px);
-  display: block;
-  overflow: visible;
-}
-.sun-and-moon {
-  bottom: calc(var(--foot) * 1px - 2px + var(--past-window));
-  opacity: var(--shown, 0);
-}
-.day-sky-track .sun-and-moon {
-  opacity: var(--in-sky, 0);
-}
-.ridge-marks .sun-and-moon {
-  bottom: calc(var(--foot) * 1px - 2px);
-  opacity: var(--has-left, 0);
-}
-.sun-and-moon > g {
-  transition: opacity 0.4s;
-}
-.sun-and-moon.is-away > g {
-  opacity: 0;
-}
 .sun,
-.moon-lit,
-.moon-dark {
-  fill: var(--orb);
+.moon {
+  position: absolute;
+  top: 0;
+  left: calc(var(--along) * 100%);
+  width: 16px;
+  height: 16px;
+  margin: -8px;
+  overflow: visible;
+  fill: var(--tint);
 }
 .moon-dark {
   opacity: 0.2;
+}
+#podcasts .sun {
+  top: calc(var(--section-space) / 2);
+}
+#reviews .moon {
+  top: calc(var(--climb) * -0.7px);
 }
 .ridge-track {
   position: absolute;
@@ -932,6 +919,13 @@ html:has(.day) {
 }
 .ridge-marks {
   opacity: var(--shown, 0);
+}
+.ridge-line {
+  position: absolute;
+  left: var(--left);
+  bottom: calc(var(--foot) * 1px - 2px);
+  display: block;
+  overflow: visible;
 }
 .ridge-line > path {
   fill: none;
