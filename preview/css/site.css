@@ -688,6 +688,9 @@ html:not(.js) .shows-controls {
     grid-template-columns: 1fr 1fr;
     gap: 6px 16px;
   }
+  .section-links li:last-child {
+    grid-column: 1 / -1;
+  }
   .section-links span {
     transform: none;
   }
@@ -710,7 +713,7 @@ html:not(.js) .shows-controls {
   .js .section:not(.is-open) .is-extra {
     display: none;
   }
-  .js .section:not(.is-open) .show-more {
+  .js .show-more {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -824,30 +827,33 @@ html:has(.day) {
 }
 .sky-edge {
   position: sticky;
+  display: none;
   flex: none;
+  background-color: var(--page);
   pointer-events: auto;
 }
 .sky-edge.is-top {
   top: 0;
   height: 6px;
   margin-bottom: -6px;
-  background-color: var(--sky-now);
 }
 .sky-edge.is-foot {
   bottom: 0;
   height: 12px;
-  background-color: var(--sky-now-low);
 }
 .day-sky-track:first-child {
-  background: linear-gradient(var(--sky-now) 0 0) 0 0 / 100% var(--middle, 0) no-repeat var(--sky-now-low);
+  background: linear-gradient(var(--sky-now) 0 0) 0 0 / 100% var(--middle, 0) no-repeat;
 }
 .day-sky {
+  --ground: var(--sky-now-low);
+  --melts: 0px;
   position: absolute;
   inset: auto 0 calc(-1 * var(--past-window));
   height: calc(100lvh + 2 * var(--past-window));
   background: linear-gradient(
     var(--sky-now) calc(var(--past-window) + 35lvh),
-    var(--sky-now-low) calc(100% - var(--past-window))
+    var(--sky-now-low) calc(100% - var(--past-window) - var(--melts)),
+    var(--ground) calc(100% - var(--past-window))
   );
 }
 .day-sky-track:first-child::before {
@@ -970,6 +976,18 @@ html:has(.day) {
   height: 44px;
   stroke-width: 1.6;
 }
+@media (max-width: 47.5em), (pointer: coarse) {
+  .sky-edge:not([hidden]) {
+    display: block;
+  }
+  .day-sky {
+    --ground: var(--page);
+    --melts: 96px;
+  }
+  .sky-at-top {
+    background: var(--page);
+  }
+}
 @media (max-width: 47.5em) {
   .day {
     --foot: 44;
@@ -981,7 +999,7 @@ html:has(.day) {
   }
   .sky-at-top {
     --solid: 6px;
-    --gone: 64px;
+    --gone: 88px;
   }
 }
 .ending {
@@ -1938,10 +1956,6 @@ body.hush-heading #heading-shade {
 #play[data-state="again"] [data-s="again"] {
   display: block;
 }
-.has-short-slider #slider-box {
-  left: calc(50% + 4px);
-  width: calc(100% - 176px);
-}
 #play-length {
   position: absolute;
   z-index: 7;
@@ -2025,11 +2039,18 @@ body.hush-heading #heading-shade {
   bottom: max(12px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 6;
-  width: min(620px, calc(100% - 56px));
 }
 @media (min-width: 821px) {
   #slider-box {
     width: min(1000px, calc(100% - 300px));
+  }
+}
+@media (max-width: 820px) {
+  #slider-box {
+    left: 62px;
+    right: 55px;
+    width: auto;
+    transform: none;
   }
 }
 #slider {
@@ -2112,23 +2133,6 @@ body.hush-heading #heading-shade {
 }
 #slider:focus-visible .focus-ring {
   opacity: 1;
-}
-@media (max-width: 820px) {
-  #slider .segment {
-    top: 19px;
-    height: 6px;
-    border-radius: 3px;
-  }
-  #slider .stop-dot {
-    top: 15.5px;
-    width: 13px;
-    height: 13px;
-    margin-left: -6.5px;
-  }
-  #slider .stop-dot svg {
-    width: 13px;
-    height: 13px;
-  }
 }
 #plain-stops {
   display: none;

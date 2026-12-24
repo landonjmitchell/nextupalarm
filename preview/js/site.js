@@ -890,7 +890,6 @@ const STRETCHES = CHAPTERS.map(({ stops, tint }, i) => {
 });
 const GAP = 3; 
 const LABEL_GAP = 10; 
-const PLAY_ROOM = 72; 
 let slider = null;
 function segmentHTML({ start, end, tint }) {
   const before = start ? GAP : 0;
@@ -991,10 +990,7 @@ function markStop() {
   slider.setAttribute('aria-valuetext', `Stop ${current + 1}: ${STOPS[current].name}, ${timeOf(current)}`);
 }
 function placeSlider() {
-  const root = document.documentElement;
   const stage = byId('stage').getBoundingClientRect();
-  root.classList.remove('has-short-slider');
-  root.classList.toggle('has-short-slider', byId('slider-box').getBoundingClientRect().left - stage.left < PLAY_ROOM);
   const box = byId('chapters');
   const { left, top, width } = slider.getBoundingClientRect();
   Object.assign(box.style, {
@@ -1926,7 +1922,7 @@ function placePlay() {
   const stage = byId('stage').getBoundingClientRect();
   const slider = byId('slider-box').getBoundingClientRect();
   const middle = slider.top - stage.top + slider.height / 2;
-  const left = Math.max(8, slider.left - stage.left - 64);
+  const left = Math.max(6, slider.left - stage.left - 64);
   const top = middle - 20;
   const button = byId('play');
   button.style.left = px(left);
@@ -2108,10 +2104,13 @@ function startDay() {
     drawRidge({ windowWidth, left, across, foot, climb });
     const start = topOf(day);
     const rest = topOf(ending);
-    findAll('.day-sky-track').forEach((track) => (track.style.height = px(topOf(footer) - start)));
+    const [behind, over] = findAll('.day-sky-track');
+    behind.style.height = px(topOf(footer) - start);
+    over.style.height = px(topOf(footer) + footer.offsetHeight - start);
     find('.ridge-track').style.height = px(rest + foot - start);
     const row = topOf(intro) + intro.offsetHeight + parseFloat(getComputedStyle(nav).marginTop);
     day.style.setProperty('--sky-starts', px(Math.round(row - start)));
+    const hasLinksOnTop = getComputedStyle(nav).position === 'sticky';
     const places = [intro, ...linked, find('#good-to-know'), ending].map(topOf);
     const [atIntro, atPodcasts, atAlarms, atSleep, atSky, atPrice, atFacts, atEnding] = places;
     const hours = withPaces([
@@ -2138,6 +2137,8 @@ function startDay() {
       atIntro,
       atEnding,
       row,
+      hasLinksOnTop,
+      coversFrom: hasLinksOnTop ? row : start,
       restsAt: rest + foot - height,
       start,
     };
@@ -2208,12 +2209,12 @@ function startDay() {
     edgeAtFoot.hidden = shown < 1 || scrollY > restsAt;
   };
   const moveLinks = () => {
-    const { height, row, atEnding } = sizes;
+    const { height, row, atEnding, hasLinksOnTop, coversFrom } = sizes;
     const stays = 1 - smooth(shareBetween(atEnding - height * 0.98, atEnding - height * 0.72, scrollY));
     nav.style.setProperty('--pinned', smooth(shareBetween(row - 110, row, scrollY)).toFixed(3));
     nav.style.opacity = stays;
     nav.style.visibility = stays > 0.02 ? '' : 'hidden';
-    const covers = shareBetween(row, row + 50, scrollY) * stays;
+    const covers = shareBetween(coversFrom, coversFrom + 50, scrollY) * (hasLinksOnTop ? stays : 1);
     skyAtTop.style.opacity = covers;
     edgeAtTop.hidden = covers < 0.1;
     const current = linked.findLast((section) => section.getBoundingClientRect().top < height * 0.5);
@@ -2358,12 +2359,19 @@ function startSectionSteps() {
 }
 function listenForMore() {
   document.querySelectorAll('.show-more').forEach((button) => {
+    const [word] = button.childNodes;
     button.addEventListener('click', () => {
       const section = button.closest('.section');
-      section.classList.add('is-open');
-      const first = section.querySelector('.is-extra');
-      first.tabIndex = -1;
-      first.focus({ preventScroll: true });
+      const place = button.getBoundingClientRect().top;
+      const isOpen = section.classList.toggle('is-open');
+      word.data = isOpen ? 'Less' : 'More';
+      if (isOpen) {
+        const first = section.querySelector('.is-extra');
+        first.tabIndex = -1;
+        first.focus({ preventScroll: true });
+      } else {
+        scrollBy({ top: button.getBoundingClientRect().top - place, behavior: 'instant' });
+      }
     });
   });
 }
