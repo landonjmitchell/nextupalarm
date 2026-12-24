@@ -1430,7 +1430,7 @@ html:not(.js) .ways-back .section-steps {
     gap: 30px;
   }
   #site-header .site-nav + .get-app {
-    margin-left: 26px;
+    display: none;
   }
 }
 #site-header .get-app {
