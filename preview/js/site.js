@@ -2363,11 +2363,13 @@ function startSectionSteps() {
 function listenForMore() {
   document.querySelectorAll('.show-more').forEach((button) => {
     const [word] = button.childNodes;
+    const section = button.closest('.section');
+    const more = `${section.querySelectorAll('.is-extra').length} more`;
+    word.data = more;
     button.addEventListener('click', () => {
-      const section = button.closest('.section');
       const place = button.getBoundingClientRect().top;
       const isOpen = section.classList.toggle('is-open');
-      word.data = isOpen ? 'Less' : 'More';
+      word.data = isOpen ? 'Less' : more;
       if (isOpen) {
         const first = section.querySelector('.is-extra');
         first.tabIndex = -1;
