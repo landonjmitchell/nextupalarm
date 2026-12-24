@@ -525,8 +525,8 @@ function drawWash() {
   const band = (top, bottom) => `M-20 ${top}H${across}V${bottom}H-20Z ${screenHole}`;
   const wash = byId('wash');
   wash.querySelector('.wash-fill').setAttribute('d', band(0, height));
-  wash.querySelector('.wash-top').setAttribute('d', band(0, feather));
-  wash.querySelector('.wash-foot').setAttribute('d', band(height - feather, height));
+  wash.querySelector('.wash-top').setAttribute('d', band(-2, feather));
+  wash.querySelector('.wash-foot').setAttribute('d', band(height - feather, height + 2));
   byId('wash-top-fade').setAttribute('y2', feather);
   byId('wash-foot-fade').setAttribute('y1', height);
   byId('wash-foot-fade').setAttribute('y2', height - feather);
@@ -1372,7 +1372,7 @@ function mirrorStar({ context, box, density }) {
   context.restore();
 }
 const PHONE = { width: 260, height: 544.13, radius: 44 };
-const SCREEN = { inset: 9, width: 242, height: 526.13, radius: 36 };
+const SCREEN = { inset: 9, width: 242, height: 526.13 };
 const PICTURE_WIDTH = 603;
 const PICTURE_HEIGHT = 1311;
 const SCREEN_POINTS = 402;
@@ -1455,7 +1455,7 @@ function placeCamp(layout) {
   });
 }
 function placePhone(layout) {
-  const { centerX, phoneTop, scale, screenHeight, screenLeft, screenTop, screenWidth } = layout;
+  const { centerX, phoneTop, scale, screenHeight, screenLeft, screenRadius, screenTop, screenWidth } = layout;
   const screenPixel = px(screenWidth / PICTURE_WIDTH);
   const screenMiddle = screenTop + screenHeight / 2;
   ['look-around', 'glimpse', 'tab-bar', 'screen'].forEach((id) =>
@@ -1464,7 +1464,7 @@ function placePhone(layout) {
       top: px(screenTop),
       width: px(screenWidth),
       height: px(screenHeight),
-      borderRadius: px(SCREEN.radius * scale),
+      borderRadius: px(screenRadius),
     }),
   );
   byId('screen').style.setProperty('--screen-px', screenPixel);

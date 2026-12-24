@@ -1218,6 +1218,7 @@ html.is-at-ending {
   left: 0;
   right: 0;
   overflow: hidden;
+  isolation: isolate;
 }
 #camp i {
   position: absolute;
@@ -1638,7 +1639,7 @@ body.hush-wash .wash-part {
 #camp::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -1px 0;
   z-index: 3;
   pointer-events: none;
   opacity: 0;
@@ -1771,6 +1772,7 @@ body.hush-heading #heading-shade {
   opacity: 1;
 }
 #wash {
+  z-index: 3;
   background: transparent;
   left: 0;
   width: 100%;
