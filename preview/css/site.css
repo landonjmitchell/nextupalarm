@@ -215,7 +215,7 @@ footer a {
 .section .eyebrow {
   margin-bottom: 12px;
   font-size: 1rem;
-  color: var(--tint);
+  color: var(--text-secondary);
 }
 .section-nav {
   --pinned: 0;
