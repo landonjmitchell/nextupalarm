@@ -524,15 +524,8 @@ html:not(.js) .shows-controls {
 .day :is(#reviews, #good-to-know) {
   --section-space: 3.5rem;
 }
-#price,
 #good-to-know {
   padding-bottom: var(--ridge-room);
-}
-#reviews {
-  scroll-margin-top: 116px;
-}
-.day #reviews .section-grid::before {
-  margin-bottom: calc(var(--ridge-room) + 0.5rem - var(--column-gap));
 }
 .reviews {
   grid-column: 1/-1;
@@ -833,7 +826,7 @@ html:not(.js) .shows-controls {
 :root {
   --ridge-room: 6rem;
 }
-.day :is(.intro, .section:not(#reviews)) {
+.day :is(.intro, .section) {
   scroll-margin-top: calc(-1 * var(--higher));
 }
 html:has(.day) {
@@ -1098,8 +1091,10 @@ html.is-at-ending {
   background: #07080b;
 }
 .closing {
+  --room-over: var(--ridge-room);
   position: relative;
-  padding-top: var(--ridge-room);
+  padding-top: var(--room-over);
+  scroll-margin-top: -22px;
   text-align: center;
 }
 .ending .container {
@@ -1124,7 +1119,7 @@ html.is-at-ending {
   content: "";
   position: absolute;
   z-index: -1;
-  top: calc(-1 * var(--ridge-room));
+  top: calc(-1 * var(--room-over));
   bottom: calc(var(--sky-height) - var(--clear) - 120px);
   left: calc(50% - 50vw);
   width: 100vw;
@@ -1249,6 +1244,10 @@ html.is-at-ending {
 @media (max-width: 47.5em) {
   .ending {
     --clear: 68px;
+  }
+  .closing {
+    --room-over: 6rem;
+    scroll-margin-top: -46px;
   }
   .closing .app-store {
     display: block;

@@ -2135,7 +2135,6 @@ function startDay() {
   const nav = find('.section-nav');
   const links = findAll('.section-links li:not(.phones-only) a');
   const linked = links.map((link) => find(link.getAttribute('href')));
-  const reviews = find('#reviews');
   const skyAtFoot = find('.day-sky.is-foot');
   const skyAtTop = find('.sky-at-top');
   const edgeAtTop = find('.sky-edge.is-top');
@@ -2179,7 +2178,7 @@ function startDay() {
     const [foot, climb] = ['--foot', '--climb'].map((name) => parseFloat(style.getPropertyValue(name)));
     drawRidge({ left, across, climb });
     const start = topOf(day);
-    const rest = topOf(reviews);
+    const rest = topOf(ending);
     const [behind, over] = findAll('.day-sky-track');
     behind.style.height = px(topOf(footer) - start);
     over.style.height = px(topOf(footer) + footer.offsetHeight - start);
@@ -2206,12 +2205,12 @@ function startDay() {
       height,
       hours,
       atIntro,
+      atReviews: topOf(find('#reviews')),
       atEnding,
       row,
       hasLinksOnTop,
       coversFrom: hasLinksOnTop ? row : start,
       restsAt: rest + foot - height,
-      rest,
       start,
     };
     turn();
@@ -2238,13 +2237,11 @@ function startDay() {
     day.style.setProperty('--sky-to-low', `var(--${to.name}-low)`);
     day.style.setProperty('--sky-share', `${(shareBetween(from.hour, to.hour, hour) * 100).toFixed(1)}%`);
   };
-  const moveRidge = (comes) => {
-    const { height, atIntro, restsAt, rest, hasLinksOnTop } = sizes;
+  const moveRidge = (shown) => {
+    const { height, atIntro, restsAt } = sizes;
     const covers = smooth(shareBetween(atIntro - height * 0.7, atIntro - height * 0.42, scrollY));
-    const goes = hasLinksOnTop ? smooth(shareBetween(rest - 126, rest - 100, scrollY)) : 0;
-    const shown = comes * (1 - goes);
     day.style.setProperty('--shown', shown);
-    steps.classList.toggle('is-shown', shown > 0.5 || scrollY > rest);
+    steps.classList.toggle('is-shown', shown > 0.5);
     const stays = 1 - smooth(shareBetween(restsAt + 60, restsAt + 170, scrollY));
     skyAtFoot.style.opacity = covers * stays;
     edgeAtFoot.hidden = covers < 1 || scrollY > restsAt;
@@ -2267,9 +2264,9 @@ function startDay() {
     });
   };
   const moveLinks = () => {
-    const { height, row, atEnding, hasLinksOnTop, coversFrom } = sizes;
-    const stays = 1 - smooth(shareBetween(atEnding - height * 0.98, atEnding - height * 0.8, scrollY));
-    const clears = smooth(shareBetween(atEnding - height * 0.78, atEnding - height * 0.56, scrollY));
+    const { height, row, atReviews, hasLinksOnTop, coversFrom } = sizes;
+    const stays = 1 - smooth(shareBetween(atReviews - height * 0.32, atReviews - height * 0.14, scrollY));
+    const clears = smooth(shareBetween(atReviews - height * 0.12, atReviews + height * 0.1, scrollY));
     nav.style.setProperty('--pinned', hasLinksOnTop ? smooth(shareBetween(row - 110, row, scrollY)).toFixed(3) : 0);
     nav.style.opacity = stays;
     nav.style.visibility = stays > 0.02 ? '' : 'hidden';
@@ -2315,17 +2312,16 @@ const NEXT_UP_TINT = 'var(--moss)';
 function startSectionSteps() {
   const [up, down] = document.querySelectorAll('.section-steps button');
   const ending = byId('closing');
-  const sections = [...document.querySelectorAll('.day .intro, .day .section'), ending];
+  const sections = [...document.querySelectorAll('.day .intro, .day .section:not(#good-to-know)'), ending];
   const findStops = () => {
     const room = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const end = document.documentElement.scrollHeight - innerHeight;
-    return sections.reduce((found, section) => {
-      const { top, bottom } = section.getBoundingClientRect();
-      if (section.id === 'good-to-know' && bottom + scrollY <= found.at(-1).y + innerHeight) return found;
+    return sections.map((section) => {
+      const { top } = section.getBoundingClientRect();
       const over = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
       const y = Math.min(end, Math.round(top + scrollY - over - (section === ending ? 0 : room)));
-      return [...found, { y, tint: section.style.getPropertyValue('--tint') || NEXT_UP_TINT }];
-    }, []);
+      return { y, tint: section.style.getPropertyValue('--tint') || NEXT_UP_TINT };
+    });
   };
   let stops = [];
   let headedFor = null;
