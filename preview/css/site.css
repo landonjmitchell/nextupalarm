@@ -96,12 +96,13 @@ h3 {
   color: var(--text-secondary);
 }
 .icon {
-  width: 24px;
-  height: 24px;
+  --size: 24;
+  width: calc(var(--size) * 1px);
+  height: calc(var(--size) * 1px);
   flex: none;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.7;
+  stroke-width: calc(1.7px * 24 / var(--size));
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -311,8 +312,7 @@ footer a {
   gap: 16px;
 }
 .feature-list .icon {
-  width: 26px;
-  height: 26px;
+  --size: 26;
   color: var(--tint);
   margin-top: 1px;
 }
@@ -380,9 +380,7 @@ footer a {
   border-radius: 50%;
 }
 .shows-controls .icon {
-  width: 22px;
-  height: 22px;
-  stroke-width: 2;
+  --size: 22;
 }
 .shows-controls .icon-play,
 .shows-controls .is-paused .icon-pause {
@@ -488,9 +486,9 @@ html:not(.js) .shows-controls {
   padding-left: 0;
 }
 .price-table .icon {
+  --size: 22;
+  width: auto; 
   color: var(--tint);
-  width: auto;
-  height: 22px;
   vertical-align: middle;
 }
 .price-table .count {
@@ -575,8 +573,7 @@ html:not(.js) .shows-controls {
   color: var(--peach);
 }
 .review-stars .icon {
-  width: 18px;
-  height: 18px;
+  --size: 18;
 }
 @media (min-width: 56.3125em) {
   .section .section-grid {
@@ -751,11 +748,9 @@ html:not(.js) .shows-controls {
     font: 600 1.0625rem var(--font-display);
   }
   .show-more .icon {
-    width: 32px;
-    height: 32px;
+    --size: 32;
     margin-left: -4px;
     color: var(--tint);
-    stroke-width: 2;
     transition: rotate 0.2s;
   }
   .is-open .show-more .icon {
@@ -958,10 +953,10 @@ html:has(.day) {
   transition: opacity 0.6s 0.4s;
 }
 .orb {
-  --goes-after: calc(var(--turn, 0) * 0.2s);
+  --goes-after: calc(var(--turn, 0) * 0.4s);
 }
 .orb.is-past {
-  transition: opacity 0.5s var(--goes-after);
+  transition: opacity 0.9s var(--goes-after);
 }
 .orb.is-on-last {
   fill: var(--tint-last, var(--tint));
@@ -989,10 +984,10 @@ html:has(.day) {
 }
 .orb[data-moves="down"].is-past,
 .orb[data-moves="up"]:not(.is-here, .is-past) {
-  --takes: 1.2s;
+  --takes: 1.4s;
   --waits: var(--goes-after);
   --pace: ease-in;
-  --fades: 0s calc(1.2s + var(--goes-after));
+  --fades: 0s calc(1.4s + var(--goes-after));
   transform: translate(var(--aside, 0), var(--below, 0));
 }
 .section-steps {
@@ -1033,10 +1028,8 @@ html:has(.day) {
   border-radius: 50%;
 }
 .section-steps .icon {
+  --size: 44;
   display: block;
-  width: 44px;
-  height: 44px;
-  stroke-width: 1.6;
 }
 @media (max-width: 47.5em), (pointer: coarse) {
   .sky-edge:not([hidden]) {
@@ -1209,8 +1202,7 @@ html.is-at-ending {
   text-decoration: none;
 }
 .back-to-top .icon {
-  width: 20px;
-  height: 20px;
+  --size: 20;
 }
 .back-to-top:hover {
   text-decoration: underline;
@@ -2090,7 +2082,7 @@ body.hush-heading #heading-shade {
   height: 16px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: 1.7;
   stroke-linecap: round;
   opacity: 0.78;
 }
