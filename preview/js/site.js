@@ -2210,6 +2210,7 @@ function startDay() {
       hasLinksOnTop,
       coversFrom: hasLinksOnTop ? row : start,
       restsAt: rest + foot - height,
+      rest,
       start,
     };
     turn();
@@ -2236,11 +2237,13 @@ function startDay() {
     day.style.setProperty('--sky-to-low', `var(--${to.name}-low)`);
     day.style.setProperty('--sky-share', `${(shareBetween(from.hour, to.hour, hour) * 100).toFixed(1)}%`);
   };
-  const moveRidge = (shown) => {
-    const { height, atIntro, restsAt } = sizes;
+  const moveRidge = (comes) => {
+    const { height, atIntro, restsAt, rest, hasLinksOnTop } = sizes;
     const covers = smooth(shareBetween(atIntro - height * 0.7, atIntro - height * 0.42, scrollY));
+    const goes = hasLinksOnTop ? smooth(shareBetween(rest - 126, rest - 100, scrollY)) : 0;
+    const shown = comes * (1 - goes);
     day.style.setProperty('--shown', shown);
-    steps.classList.toggle('is-shown', shown > 0.5);
+    steps.classList.toggle('is-shown', shown > 0.5 || scrollY > rest);
     const stays = 1 - smooth(shareBetween(restsAt + 60, restsAt + 170, scrollY));
     skyAtFoot.style.opacity = covers * stays;
     edgeAtFoot.hidden = covers < 1 || scrollY > restsAt;

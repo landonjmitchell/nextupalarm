@@ -668,6 +668,13 @@ html:not(.js) .shows-controls {
   .facts .feature-list.is-thirds {
     grid-template-columns: repeat(3, 1fr);
   }
+  .facts .feature-list li {
+    flex-direction: column;
+    gap: 9px;
+  }
+  .facts .feature-list .icon {
+    margin: 0 0 0 -2px;
+  }
 }
 @media (min-width: 47.51em) and (max-width: 62em) {
   .intro h2 {
