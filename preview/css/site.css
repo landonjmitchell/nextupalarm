@@ -521,8 +521,15 @@ html:not(.js) .shows-controls {
 .day :is(#reviews, #good-to-know) {
   --section-space: 3.5rem;
 }
+#price,
 #good-to-know {
   padding-bottom: var(--ridge-room);
+}
+#reviews {
+  scroll-margin-top: 116px;
+}
+.day #reviews .section-grid::before {
+  margin-bottom: calc(var(--ridge-room) + 0.5rem - var(--column-gap));
 }
 .reviews {
   grid-column: 1/-1;
@@ -893,12 +900,15 @@ html:has(.day) {
   overflow: visible;
 }
 .sun-and-moon {
-  --orb: color-mix(in oklab, var(--orb-from), var(--orb-to) var(--orb-share));
   bottom: calc(var(--foot) * 1px - 2px + var(--past-window));
   opacity: var(--shown, 0);
 }
 .day-sky-track .sun-and-moon {
   opacity: var(--in-sky, 0);
+}
+.ridge-marks .sun-and-moon {
+  bottom: calc(var(--foot) * 1px - 2px);
+  opacity: var(--has-left, 0);
 }
 .sun-and-moon > g {
   transition: opacity 0.4s;
@@ -930,13 +940,16 @@ html:has(.day) {
   stroke-width: 1.25;
   stroke-linejoin: round;
 }
+.hood-light {
+  opacity: 0.2;
+}
 .time-of-day {
   position: absolute;
   left: var(--left);
   bottom: calc(var(--foot) * 1px - 34px);
-  transition: opacity 0.5s;
+  transition: opacity 0.4s;
 }
-.time-of-day.is-out {
+.time-of-day.is-away {
   opacity: 0;
 }
 .section-steps {
