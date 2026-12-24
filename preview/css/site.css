@@ -212,6 +212,11 @@ footer a {
   font-size: 1.5rem;
   color: var(--moss);
 }
+.section .eyebrow {
+  margin-bottom: 12px;
+  font-size: 1rem;
+  color: var(--tint);
+}
 .section-nav {
   --pinned: 0;
   position: sticky;
@@ -689,6 +694,10 @@ html:not(.js) .shows-controls {
     margin-bottom: 12px;
     font-size: 1.125rem;
   }
+  .section .eyebrow {
+    margin-bottom: 8px;
+    font-size: 0.9375rem;
+  }
   .section-nav {
     position: static;
     margin-top: 28px;
@@ -945,15 +954,6 @@ html:has(.day) {
 }
 .moon-dark {
   opacity: 0.2;
-}
-.time-of-day {
-  position: absolute;
-  left: var(--left);
-  bottom: calc(var(--foot) * 1px - 34px);
-  transition: opacity 0.4s;
-}
-.time-of-day.is-away {
-  opacity: 0;
 }
 .section-steps {
   position: absolute;

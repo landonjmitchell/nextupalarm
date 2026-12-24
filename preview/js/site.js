@@ -2026,8 +2026,6 @@ const SKY_COLORS = [
   { hour: 28.5, name: 'late' },
   { hour: 99, name: 'late' },
 ];
-const PARTS_OF_DAY = ['First light', 'By day', 'In the evening', 'At night', ''];
-const FADE_TIME = 400;
 const ORB = { radius: 8, room: 10, fade: 20 };
 const BEHIND = { down: 0.9, up: 0.4 };
 function withPaces(places) {
@@ -2133,7 +2131,6 @@ function startDay() {
     sizes = {
       height,
       hours,
-      partsFrom: places.slice(0, PARTS_OF_DAY.length),
       atIntro,
       atEnding,
       row,
@@ -2168,19 +2165,6 @@ function startDay() {
     day.style.setProperty('--sky-from-low', `var(--${from.name}-low)`);
     day.style.setProperty('--sky-to-low', `var(--${to.name}-low)`);
     day.style.setProperty('--sky-share', `${(shareBetween(from.hour, to.hour, hour) * 100).toFixed(1)}%`);
-  };
-  let words = '';
-  let fading = 0;
-  const caption = find('.time-of-day');
-  const nameTime = (next) => {
-    if (next === words) return;
-    words = next;
-    clearTimeout(fading);
-    caption.classList.add('is-away');
-    fading = setTimeout(() => {
-      caption.textContent = words;
-      caption.classList.remove('is-away');
-    }, FADE_TIME);
   };
   const moveRidge = (shown) => {
     const { height, atIntro, restsAt } = sizes;
@@ -2224,12 +2208,10 @@ function startDay() {
     });
   };
   const turn = () => {
-    const { height, atIntro, atEnding, partsFrom, start } = sizes;
+    const { height, atIntro, atEnding, start } = sizes;
     const shown = smooth(shareBetween(atIntro - height * 0.4, atIntro - height * 0.1, scrollY));
     const reading = scrollY + height * 0.55;
     colorSky(hourAt(reading));
-    const part = partsFrom.findLastIndex((from) => from <= reading);
-    nameTime(PARTS_OF_DAY[Math.max(0, part)]);
     moveRidge(shown);
     moveLinks();
     showInGaps();
