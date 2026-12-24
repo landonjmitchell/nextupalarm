@@ -305,11 +305,26 @@ function stripsAlong(from, to, arrival) {
 const NIGHT_AND_DAY = stripsAlong(0, WAKE_UP, { strip: SUNRISE[0], minute: minuteOf(SUNRISE[0]) });
 const MORNING = stripsAlong(WAKE_UP, LAST, STOPS[LAST]);
 const stripElement = (name) => byId('camp-strips').querySelector(`[data-strip="${name}"]`);
-const allStrips = () => byId('camp-strips').querySelectorAll('i');
+const allStrips = () => byId('camp-strips').querySelectorAll('[data-strip]');
+const campLayers = () => [...byId('camp-strips').children];
 const nightCamp = () => stripElement(STOPS[LOOK_AROUND].strip);
 const nightCampURL = () => (ready.has(STOPS[LOOK_AROUND].strip) ? stripURL(STOPS[LOOK_AROUND].strip) : '');
 function drawCamp() {
-  byId('camp-strips').innerHTML = STRIPS.map((name) => `<i data-strip="${name}"></i>`).join('');
+  const soft = tour.current === 0 ? '<i class="soft-camp"></i>' : '';
+  byId('camp-strips').innerHTML = soft + STRIPS.map((name) => `<i data-strip="${name}"></i>`).join('');
+  drawnAt = performance.now();
+}
+const SHARPENING = 700; 
+let drawnAt = 0;
+function sharpen(camp) {
+  const soft = byId('camp-strips').querySelector('.soft-camp');
+  if (!soft) return;
+  if (isResting() || performance.now() - drawnAt < 200) {
+    soft.remove();
+    return;
+  }
+  camp.animate([{ opacity: 0, offset: 0 }], { duration: SHARPENING, easing: 'ease-in-out' }).onfinish = () =>
+    soft.remove();
 }
 const wanted = new Set();
 const ready = new Set();
@@ -339,7 +354,9 @@ function loadStripsNear(stop) {
         ready.add(name);
         lastBlend = '';
         drawPosition();
-        if (isFirst) loadStripsNear(tour.current);
+        if (!isFirst) return;
+        sharpen(element);
+        loadStripsNear(tour.current);
       },
       () => wanted.delete(name),
     );
@@ -1530,7 +1547,7 @@ function placeCamp(layout) {
     right: px(inset),
   });
   const left = width / 2 - campWidth / 2 - inset + trackX(LOOK_AROUND);
-  allStrips().forEach(({ style }) => {
+  campLayers().forEach(({ style }) => {
     style.left = px(left);
     style.width = px(campWidth);
   });

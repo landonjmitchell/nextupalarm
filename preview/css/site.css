@@ -1320,6 +1320,11 @@ html:not(.js) .ways-back .section-steps {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
 }
+#camp .soft-camp {
+  opacity: 1;
+  background-image: url(/preview/img/camp/first-soft.webp?v=0e8344bc);
+  visibility: visible;
+}
 #camp-strips {
   position: absolute;
   left: 0;
@@ -1857,6 +1862,9 @@ body.hush-heading #heading-shade {
   opacity: 0;
   transition: opacity 0.45s ease;
   background: rgba(8, 11, 18, 0.4);
+}
+html:not(.tour-ready) :is(.wash-part, #previous-stop) {
+  transition: none;
 }
 .wash-part.is-on {
   opacity: 1;
