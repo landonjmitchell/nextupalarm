@@ -237,14 +237,10 @@ footer a {
   white-space: nowrap;
   scroll-margin-top: -24px;
 }
-.section-links a.is-quiet {
-  --tint: #a3a9b2;
-  color: var(--tint);
-}
 .section-links a[aria-current] {
   border-bottom-color: var(--tint);
 }
-.section-links a[aria-current]:not(.is-quiet) {
+.section-links a[aria-current] {
   color: var(--text);
 }
 .section-links a:hover {
