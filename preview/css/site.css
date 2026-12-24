@@ -1106,7 +1106,18 @@ html.is-at-ending {
   position: relative;
   z-index: 1;
 }
-.closing .app-store {
+.get-the-app {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  margin: 26px auto 0;
+}
+.get-the-app .app-store {
+  display: flex; 
+  margin: 0;
+}
+.closing .get-the-app {
   display: none;
 }
 .closing > img {
@@ -1246,9 +1257,8 @@ html:not(.js) .ways-back .section-steps {
   grid-template-columns: max-content max-content;
   gap: 6px 48px;
 }
-.ending footer .app-store {
-  margin-top: 26px;
-  text-align: center;
+.ending footer .get-the-app {
+  margin-left: 0;
 }
 @media (max-width: 56.25em) {
   .closing > img {
@@ -1266,10 +1276,10 @@ html:not(.js) .ways-back .section-steps {
     --room-over: 6rem;
     scroll-margin-top: -46px;
   }
-  .closing .app-store {
-    display: block;
+  .closing .get-the-app {
+    display: flex;
   }
-  .ending footer .app-store {
+  .ending footer .get-the-app {
     display: none;
   }
   .footer-columns {

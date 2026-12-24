@@ -2482,13 +2482,13 @@ function startEnding() {
   const ending = document.getElementById('closing');
   const star = ending.querySelector('.shooting-star');
   const words = ending.querySelector('h2');
-  const badge = ending.querySelector('.app-store');
+  const badge = ending.querySelector('.get-the-app');
   let timer = 0;
   let onScreen = false;
   let seen = false;
   const findSky = (isRight) => {
     const box = ending.getBoundingClientRect();
-    const button = badge.querySelector('a').getBoundingClientRect();
+    const button = badge.getBoundingClientRect();
     const middle = { left: box.left + box.width / 2, right: box.left + box.width / 2 };
     const { left: untilX, right: fromX } = button.width ? button : middle;
     const picture = ending.querySelector(':scope > img').getBoundingClientRect();
