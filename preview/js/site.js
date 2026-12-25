@@ -566,7 +566,7 @@ function drawWash() {
     `${corner} ${right - radius} ${height}H${left + radius}${corner} ${left} ${height - radius}V${radius}` +
     `${corner} ${left + radius} 0Z`;
   const across = campWidth + 40;
-  const feather = Math.round(height * 0.07);
+  const feather = Math.round(height * 0.05);
   byId('camp').style.setProperty('--feather', px(feather));
   const band = (top, bottom) => `M-20 ${top}H${across}V${bottom}H-20Z ${screenHole}`;
   const wash = byId('wash');
@@ -1474,6 +1474,7 @@ const SCREEN = { inset: 9, width: 242, height: 526.13 };
 const PICTURE_WIDTH = 603;
 const PICTURE_HEIGHT = 1311;
 const SCREEN_POINTS = 402;
+const TALLEST = { beside: 860, stacked: 820 };
 const ISLAND = { width: 126, height: 37.33, top: 11 };
 const FACING_STEP = 402;
 function layoutMode() {
@@ -1486,7 +1487,7 @@ function sizeHeader({ width, height, narrow, short }) {
   if (narrow) name = height < 700 ? 19 : width < 400 ? 21 : 23;
   else if (short) name = 20;
   const small = height < 700 ? 1.3 : 1.42;
-  const icon = name * (narrow || short ? small : 1.55);
+  const icon = name * (narrow || short ? small : 1.75);
   const header = byId('site-header');
   header.style.setProperty('--name-size', px(name));
   header.style.setProperty('--icon-size', px(Math.round(icon)));
@@ -1506,12 +1507,12 @@ function textSizes(mode, width, phoneHeight) {
     line: Math.round(Math.min(clamp(width / 50, 21, 28), Math.max(14, screenHeight * 0.067))),
   };
 }
-function stackWords({ width, height, narrow, top, bottom }, sizes, wordsWidth) {
+function stackWords({ width, height, top, bottom }, sizes, wordsWidth) {
   const needed = measureWords(wordsWidth, sizes);
   const headingRoom = needed.heading + Math.round(sizes.heading * 0.36) + 12;
   const lineRoom = needed.line + 10;
   const free = bottom - top - headingRoom - lineRoom;
-  const phoneHeight = Math.max(150, Math.min(free - 12, narrow ? 660 : 680));
+  const phoneHeight = Math.max(150, Math.min(free - 12, clamp(width * 1.1, 660, TALLEST.stacked)));
   const phoneTop = top + Math.max(headingRoom + 8, (free - phoneHeight) / 2 + headingRoom);
   const heading = byId('stop-heading').style;
   const line = byId('stop-line').style;
@@ -1598,10 +1599,10 @@ function layOut() {
   const narrow = width <= 820;
   const mode = layoutMode();
   const headerBottom = sizeHeader({ width, height, narrow, short: height < 560 });
-  const top = headerBottom + (narrow ? 20 : 16);
+  const top = headerBottom + (narrow ? 20 : mode === 'beside' ? 10 : 16);
   const chaptersShow = placeSlider();
   const bottom = height - byId('slider-box').offsetHeight - (chaptersShow ? 38 : 18);
-  const besideHeight = Math.min(bottom - top - 20, 760);
+  const besideHeight = Math.min(bottom - top - 12, width * 0.74, TALLEST.beside);
   const sizes = textSizes(mode, width, besideHeight);
   const heading = byId('stop-heading');
   heading.style.fontSize = px(sizes.heading);
@@ -1612,7 +1613,7 @@ function layOut() {
   let phoneTop = top + Math.max(6, (bottom - top - phoneHeight) / 2);
   if (mode === 'stacked') {
     wordsWidth = narrow ? width - 32 : Math.min(width - 32, 600);
-    ({ phoneHeight, phoneTop } = stackWords({ width, height, narrow, top, bottom }, sizes, wordsWidth));
+    ({ phoneHeight, phoneTop } = stackWords({ width, height, top, bottom }, sizes, wordsWidth));
   }
   const scale = phoneHeight / PHONE.height;
   const centerX = width / 2;
