@@ -544,9 +544,8 @@ html:not(.js) .shows-controls {
 }
 .reviews .review-source {
   display: block;
+  font: 600 1rem/1.5rem var(--font-display);
   color: var(--peach);
-  font-size: 0.9375rem;
-  line-height: 1.5rem;
 }
 .reviews b {
   display: block;
