@@ -124,23 +124,27 @@ const STOPS = [
       'Pick a show, pick a time, and repeat / on the days new episodes come out. / The newest ones download while you sleep.',
       'Pick a show, pick a time, / and repeat on the days / new episodes come out. / The newest ones download / while you sleep.',
     ],
-    spoken: 'Set an alarm that plays a podcast, rings an alarm sound, or rings first, then plays a podcast at a tap.',
+    spoken:
+      'Set an alarm that plays a podcast, rings an alarm sound, or rings first, then plays a podcast with one tap.',
     phone:
       'On the phone: Edit Alarm, set for 7:15 AM on weekdays, to play the newest History Daily episode, with Early Bird as the alarm sound. Then the same alarm with no podcast, only Early Bird. Then with both again.',
     screen: {
       picture: 's5-editor',
       ending: 'plays a <span class="tinted">podcast</span>.',
-      opening: [
-        [2300, { ending: 'rings an <span class="tinted">alarm sound</span>.', picture: 's5-editor-sound' }],
+      turnsFrom: 2300,
+      turnsEvery: 9700,
+      turns: [
+        [0, { ending: 'rings an <span class="tinted">alarm sound</span>.', picture: 's5-editor-sound' }],
         [
-          5000,
+          2700,
           {
             ending:
-              'rings an <span class="tinted">alarm sound</span>,<br><span class="joins">then plays a <span class="tinted">podcast</span> at a tap.</span>',
+              'rings an <span class="tinted">alarm sound</span>,<br><span class="joins">then plays a <span class="tinted">podcast</span><br>with one tap.</span>',
             picture: 's5-editor',
             joins: true,
           },
         ],
+        [7000, { ending: 'plays a <span class="tinted">podcast</span>.', picture: 's5-editor' }],
       ],
     },
   },
@@ -917,8 +921,8 @@ function openScreen(stop) {
     timer: 0,
     highlight: script.highlight ?? null,
     openedAtRest: isResting() && Boolean(script.restPicture),
-    opening: withFades(opening.filter(hasRoomFor), highlightLeads),
-    turns: withFades(turns, highlightLeads),
+    opening: withFades(opening, highlightLeads),
+    turns: withFades(turns.filter(hasRoomFor), highlightLeads),
     turnsFrom: turnsFrom * SLOWER,
     turnsEvery: turnsEvery * SLOWER,
   };
