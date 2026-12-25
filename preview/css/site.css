@@ -10,6 +10,11 @@
   font-weight: 600 700;
   font-display: swap;
 }
+@font-face {
+  font-family: "Signature";
+  src: url("/preview/fonts/signature.woff?v=1397f4bd") format("woff");
+  font-display: swap;
+}
 :root {
   --page: #0d0f12;
   --line: #2b3036;
@@ -1249,11 +1254,16 @@ html.is-at-ending {
   color: var(--text-secondary);
   font-size: 0.96875rem;
   max-width: 56ch;
+  text-wrap: pretty;
 }
 .maker-note .signature {
-  font: 500 1.125rem var(--font-text);
+  font:
+    400 1.25rem "Signature",
+    var(--font-text);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text);
-  margin-top: 6px;
+  margin-top: 16px;
 }
 .ways-back {
   display: flex;
@@ -1286,7 +1296,8 @@ html:not(.js) .ways-back .section-steps {
 }
 .ending .footer-links {
   grid-template-columns: max-content max-content;
-  gap: 6px 48px;
+  gap: 8px 40px;
+  font-size: 1.0625rem;
 }
 .ending footer .get-the-app {
   margin-left: 0;
