@@ -843,8 +843,7 @@ html:not(.js) .shows-controls {
   --section-space: 5rem;
   --higher: 0rem;
   --past-window: 200px;
-  --sky-now: color-mix(in oklab, var(--sky-from), var(--sky-to) var(--sky-share));
-  --sky-now-low: color-mix(in oklab, var(--sky-from-low), var(--sky-to-low) var(--sky-share));
+  --melts: 0px;
   position: relative;
 }
 :root {
@@ -895,24 +894,11 @@ html:has(.day) {
   background: linear-gradient(var(--sky-now) 0 0) 0 0 / 100% var(--middle, 0) no-repeat;
 }
 .day-sky {
-  --ground: var(--sky-now-low);
-  --melts: 0px;
   position: absolute;
   inset: auto 0 calc(-1 * var(--past-window));
+  width: 100%;
   height: calc(100lvh + 2 * var(--past-window));
-  background: linear-gradient(
-    var(--sky-now) calc(var(--past-window) + 35lvh),
-    var(--sky-now-low) calc(100% - var(--past-window) - var(--melts)),
-    var(--ground) calc(100% - var(--past-window))
-  );
-}
-.day-sky-track:first-child::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 0 0 auto;
-  height: var(--sky-starts, 420px);
-  background: linear-gradient(var(--page), transparent);
+  image-rendering: pixelated;
 }
 .day-sky.is-foot {
   opacity: 0;
@@ -1102,8 +1088,7 @@ html:has(.day) {
   .sky-edge:not([hidden]) {
     display: block;
   }
-  .day-sky {
-    --ground: var(--page);
+  .day {
     --melts: 96px;
   }
   .sky-at-top {

@@ -2225,6 +2225,50 @@ function hoodLight({ hood, left, step }) {
   const height = ((GROUND - LIGHT_TOP) * step) / 16;
   return { x: left, y: -height, width: hood, height };
 }
+const GOLDEN = (Math.sqrt(5) - 1) / 2;
+const roundsUpFrom = (row, channel) => (row * GOLDEN + channel / 3) % 1;
+const toLinear = (value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+const fromLinear = (value) => (value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055);
+function readColor(hex) {
+  const [r, g, b] = [1, 3, 5].map((at) => toLinear(parseInt(hex.trim().slice(at, at + 2), 16) / 255));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
+const mixColors = (from, to, share) => from.map((value, i) => mix(value, to[i], share));
+function toRGB([light, a, b]) {
+  const l = (light + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (light - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (light - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ].map((value) => 255 * fromLinear(Math.max(0, value)));
+}
+function paintSky(canvases, height, stops, before) {
+  const rows = new ImageData(1, canvases[0].height);
+  const rowHeight = height / rows.height;
+  let next = 1;
+  for (let row = 0; row < rows.height; row += 1) {
+    const at = (row + 0.5) * rowHeight;
+    while (next < stops.length - 1 && at > stops[next].at) next += 1;
+    const [from, to] = [stops[next - 1], stops[next]];
+    const share = shareBetween(from.at, to.at, at);
+    const isIn = at < before.to ? shareBetween(before.from, before.to, at) : 1;
+    for (let channel = 0; channel < 3; channel += 1) {
+      const color = mix(from.color[channel], to.color[channel], share);
+      rows.data[row * 4 + channel] = Math.floor(mix(before.color[channel], color, isIn) + roundsUpFrom(row, channel));
+    }
+    rows.data[row * 4 + 3] = 255;
+  }
+  canvases.forEach((canvas) => canvas.getContext('2d').putImageData(rows, 0, 0));
+}
 const SKY_COLORS = [
   { hour: 4, name: 'dawn' },
   { hour: 6.2, name: 'morning' },
@@ -2261,6 +2305,7 @@ function startDay() {
   const nav = find('.section-nav');
   const links = findAll('.section-links li:not(.phones-only) a');
   const linked = links.map((link) => find(link.getAttribute('href')));
+  const skies = findAll('.day-sky');
   const skyAtFoot = find('.day-sky.is-foot');
   const skyAtTop = find('.sky-at-top');
   const edgeAtTop = find('.sky-edge.is-top');
@@ -2269,9 +2314,15 @@ function startDay() {
   const orbs = findAll('.orb');
   const ending = byId('closing');
   const footer = document.querySelector('.ending footer');
+  const colors = {};
   let sizes = null;
   let drawnFor = '';
   let orbsFor = -1;
+  let colorsFor = '';
+  const colorOf = (name) => {
+    colors[name] ??= readColor(getComputedStyle(day).getPropertyValue(name));
+    return colors[name];
+  };
   const drawRidge = ({ left, across, headings, climb }) => {
     const wanted = [left, across, headings, climb].join();
     if (wanted === drawnFor) return;
@@ -2304,6 +2355,11 @@ function startDay() {
     const style = getComputedStyle(day);
     const [foot, climb] = ['--foot', '--climb'].map((name) => parseFloat(style.getPropertyValue(name)));
     const headings = find('.section-grid > header').getBoundingClientRect().width;
+    const [pastWindow, melts] = ['--past-window', '--melts'].map((name) => parseFloat(style.getPropertyValue(name)));
+    skies.forEach((sky) => {
+      sky.height = Math.round(sky.offsetHeight * devicePixelRatio);
+    });
+    colorsFor = '';
     drawRidge({ left, across, headings, climb });
     const start = topOf(day);
     const rest = topOf(ending);
@@ -2312,7 +2368,6 @@ function startDay() {
     over.style.height = px(topOf(footer) + footer.offsetHeight - start);
     find('.ridge-track').style.height = px(rest + foot - start);
     const row = topOf(intro) + intro.offsetHeight + parseFloat(getComputedStyle(nav).marginTop);
-    day.style.setProperty('--sky-starts', px(Math.round(row - start)));
     const hasLinksOnTop = getComputedStyle(nav).position === 'sticky';
     const atReviews = topOf(find('#reviews'));
     const restsAt = rest + foot - height;
@@ -2333,6 +2388,7 @@ function startDay() {
     ]);
     sizes = {
       height,
+      sky: { height: skies[0].offsetHeight, pastWindow, melts },
       hours,
       atIntro,
       atReviews,
@@ -2362,11 +2418,24 @@ function startDay() {
       SKY_COLORS.findIndex((color) => color.hour > hour),
     );
     const [from, to] = [SKY_COLORS[next - 1], SKY_COLORS[next]];
-    day.style.setProperty('--sky-from', `var(--${from.name})`);
-    day.style.setProperty('--sky-to', `var(--${to.name})`);
-    day.style.setProperty('--sky-from-low', `var(--${from.name}-low)`);
-    day.style.setProperty('--sky-to-low', `var(--${to.name}-low)`);
-    day.style.setProperty('--sky-share', `${(shareBetween(from.hour, to.hour, hour) * 100).toFixed(1)}%`);
+    const share = shareBetween(from.hour, to.hour, hour);
+    const { height, pastWindow, melts } = sizes.sky;
+    const inCanvas = (y) => Math.max(0, Math.round(y - scrollY + pastWindow));
+    const comesIn = { from: inCanvas(sizes.start), to: inCanvas(sizes.row) };
+    const wanted = [from.name, to.name, share.toFixed(4), comesIn.from, comesIn.to].join();
+    if (wanted === colorsFor) return;
+    colorsFor = wanted;
+    const colorAt = (where) => mixColors(colorOf(`--${from.name}${where}`), colorOf(`--${to.name}${where}`), share);
+    const [high, low] = [colorAt(''), colorAt('-low')];
+    day.style.setProperty('--sky-now', `oklab(${high.map((value) => value.toFixed(5)).join(' ')})`);
+    const foot = height - pastWindow;
+    const page = toRGB(colorOf('--page'));
+    const stops = [
+      { at: mix(pastWindow, foot, 0.35), color: toRGB(high) },
+      { at: foot - melts, color: toRGB(low) },
+      { at: foot, color: melts ? page : toRGB(low) },
+    ];
+    paintSky(skies, height, stops, { ...comesIn, color: page });
   };
   const moveRidge = (shown) => {
     const { height, atIntro, restsAt } = sizes;
