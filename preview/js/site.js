@@ -277,6 +277,7 @@ const tour = {
   sliderHeld: false,
   inView: true,
   layout: null,
+  hasRoomForRows: true,
 };
 const MEDIA_VERSION = '?v=d34f8bf7';
 const pictureURL = (name) => `tour/screens/${name}.webp${MEDIA_VERSION}`;
@@ -496,7 +497,7 @@ function positionAt(x) {
 const phoneShare = () => Math.min(1, tour.layout.phoneReach / tour.layout.trackReach);
 const phoneX = (position) => tour.layout.width / 2 + trackX(position) * phoneShare();
 const headingHTML = (stop, ending) => STOPS[stop].heading.replace('{ending}', ending);
-const hasRoomFor = ([, { joins }]) => !joins || !tour.layout?.short;
+const hasRoomFor = ([, { joins }]) => !joins || tour.hasRoomForRows;
 function endingsOf(stop) {
   const { ending = '', opening = [], turns = [] } = STOPS[stop].screen;
   return [
@@ -902,16 +903,22 @@ function scheduleStep() {
 }
 function showRound(stop) {
   const { screen: script, dwell } = STOPS[stop];
-  const { opening = [], turns = [], turnsFrom, turnsEvery } = script;
+  const { opening = [], turnsFrom, turnsEvery } = script;
+  const turns = turnsOf(script);
   const changes = stop === LOOK_AROUND ? !reduceMotion : opening.length || turns.length;
   if (!changes) return;
   const [lastTurn] = turns.at(-1) ?? [0];
   startRound({ seenAt: dwell, backAt: turnsFrom + lastTurn + ENDING_GAP, every: turnsEvery });
 }
+function turnsOf({ turns = [], turnsEvery }) {
+  const kept = turns.filter(hasRoomFor);
+  return kept.length === turns.length ? turns : kept.map(([, change], i) => [(i * turnsEvery) / kept.length, change]);
+}
 function openScreen(stop) {
   closeScreen();
   const script = STOPS[stop].screen;
-  const { opening = [], turns = [], turnsFrom = 0, turnsEvery = 0, highlightLeads = false } = script;
+  const { opening = [], turnsFrom = 0, turnsEvery = 0, highlightLeads = false } = script;
+  const turns = turnsOf(script);
   visit = {
     stop,
     startedAt: performance.now(),
@@ -922,7 +929,7 @@ function openScreen(stop) {
     highlight: script.highlight ?? null,
     openedAtRest: isResting() && Boolean(script.restPicture),
     opening: withFades(opening, highlightLeads),
-    turns: withFades(turns.filter(hasRoomFor), highlightLeads),
+    turns: withFades(turns, highlightLeads),
     turnsFrom: turnsFrom * SLOWER,
     turnsEvery: turnsEvery * SLOWER,
   };
@@ -1673,6 +1680,7 @@ function layOut() {
   const narrow = width <= 820;
   const mode = layoutMode();
   const short = height < 560;
+  tour.hasRoomForRows = mode === 'beside' && !short;
   const headerBottom = sizeHeader({ width, height, narrow, short });
   const top = headerBottom + (narrow ? 20 : short ? 10 : 18);
   const chaptersShow = placeSlider();

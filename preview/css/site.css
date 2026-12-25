@@ -1934,8 +1934,11 @@ body.hush-heading #heading-shade {
 #stop-words.no-transition #stop-line {
   transition: none;
 }
-#stop-heading .subheading {
+#stop-heading .subheading,
+#measure-heading .subheading {
   font-weight: 400;
+}
+#stop-heading .subheading {
   opacity: 0.95;
 }
 #stop-heading .turning {
