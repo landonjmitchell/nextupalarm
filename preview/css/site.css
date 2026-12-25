@@ -1052,6 +1052,17 @@ html:has(.day) {
   --size: 44;
   display: block;
 }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .section-steps .icon {
+    transition: translate 0.25s ease-out;
+  }
+  .section-steps button:not([aria-disabled="true"]):hover .icon {
+    translate: 0 4px;
+  }
+  .section-steps button:first-child:not([aria-disabled="true"]):hover .icon {
+    translate: 0 -4px;
+  }
+}
 @media (min-width: 47.51em) {
   .day .intro {
     --higher: 4rem;

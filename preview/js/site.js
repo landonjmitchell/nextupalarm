@@ -2371,7 +2371,20 @@ function startDay() {
   document.fonts.ready.then(measure);
 }
 const GLIDE_TIME = 1200;
+const PASS = { by: 12, time: 600 };
 const NEXT_UP_TINT = 'var(--moss)';
+function passBy(arrow, by) {
+  if (reduceMotion) return;
+  arrow.querySelector('.icon').animate(
+    [
+      { transform: 'none', opacity: 1, easing: 'ease-in' },
+      { transform: `translateY(${by}px)`, opacity: 0, offset: 0.4 },
+      { transform: `translateY(${-by}px)`, opacity: 0, offset: 0.4, easing: 'ease-out' },
+      { transform: 'none', opacity: 1 },
+    ],
+    PASS.time,
+  );
+}
 function startSectionSteps() {
   const ups = document.querySelectorAll('.section-steps button:first-child');
   const downs = document.querySelectorAll('.section-steps button:last-child');
@@ -2410,18 +2423,19 @@ function startSectionSteps() {
     paint();
   };
   const arrive = () => (headedFor = null);
-  const step = (findStop) => () => {
+  const step = (findStop, by) => (event) => {
     stops = findStops();
     const stop = findStop();
     if (!stop) return;
+    passBy(event.currentTarget, by);
     headedFor = stop.y;
     paint();
     clearTimeout(glideTimer);
     glideTimer = setTimeout(arrive, GLIDE_TIME);
     scrollTo({ top: stop.y, behavior: reduceMotion ? 'instant' : 'smooth' });
   };
-  ups.forEach((arrow) => arrow.addEventListener('click', step(stopAbove)));
-  downs.forEach((arrow) => arrow.addEventListener('click', step(stopBelow)));
+  ups.forEach((arrow) => arrow.addEventListener('click', step(stopAbove, -PASS.by)));
+  downs.forEach((arrow) => arrow.addEventListener('click', step(stopBelow, PASS.by)));
   addEventListener('scrollend', arrive);
   addEventListener('wheel', arrive, { passive: true });
   addEventListener('touchmove', arrive, { passive: true });
