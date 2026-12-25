@@ -1601,7 +1601,7 @@ function layOut() {
   const headerBottom = sizeHeader({ width, height, narrow, short: height < 560 });
   const top = headerBottom + (narrow ? 20 : mode === 'beside' ? 10 : 16);
   const chaptersShow = placeSlider();
-  const bottom = height - byId('slider-box').offsetHeight - (chaptersShow ? 38 : 18);
+  const bottom = height - byId('slider-box').offsetHeight - (chaptersShow ? 38 : 18) - (narrow ? 0 : 4);
   const besideHeight = Math.min(bottom - top - 12, width * 0.74, TALLEST.beside);
   const sizes = textSizes(mode, width, besideHeight);
   const heading = byId('stop-heading');
@@ -2043,22 +2043,18 @@ function listenForPlay() {
 function placePlay() {
   const stage = byId('stage').getBoundingClientRect();
   const slider = byId('slider-box').getBoundingClientRect();
-  const middle = slider.top - stage.top + slider.height / 2;
-  const left = Math.max(6, slider.left - stage.left - 64);
-  const top = middle - 20;
+  const gap = stage.width > 820 ? 20 : 16;
+  const start = slider.left - stage.left;
+  const top = slider.top - stage.top;
   const button = byId('play');
-  button.style.left = px(left);
-  button.style.top = px(top);
-  showState(button.dataset.state);
   const pause = byId('pause-motion');
-  pause.style.left = px(Math.min(stage.width - pause.offsetWidth - 6, slider.right - stage.left + 12));
-  pause.style.top = px(middle - pause.offsetHeight / 2);
+  const buttonTop = px(top + (slider.height - button.offsetHeight) / 2);
+  Object.assign(button.style, { left: px(start - gap - button.offsetWidth), top: buttonTop });
+  Object.assign(pause.style, { left: px(start + slider.width + gap), top: buttonTop });
+  showState(button.dataset.state);
   const length = byId('play-length');
   length.textContent = playLength();
-  const width = length.offsetWidth;
-  const fitsBeside = left - width - 10 >= 8;
-  length.style.left = px(fitsBeside ? left - width - 10 : left + 20 - width / 2);
-  length.style.top = px(fitsBeside ? top + 14 : top - 17);
+  Object.assign(length.style, { left: px(start), top: px(top + 36) });
 }
 function restOrResume() {
   if (isResting()) {
