@@ -3,7 +3,6 @@
 const MIDNIGHT = 24 * 60;
 const searchRow = (top) => ({ left: 10, top, width: 583, height: 74 });
 const libraryRow = (top) => ({ left: 12, top, width: 579, height: 70 });
-const PODCAST_GRID = { left: 14, top: 806, width: 575, height: 292, outlined: true };
 const STOPS = [
   {
     name: 'Meet Next Up',
@@ -65,7 +64,6 @@ const STOPS = [
     screen: {
       picture: 's3-library',
       ending: '<span class="tinted">Subscribe</span> to<br>the shows you love.',
-      highlight: PODCAST_GRID,
       turnsFrom: 2500,
       turnsEvery: 12500,
       turns: [
@@ -85,7 +83,7 @@ const STOPS = [
           { ending: '<span class="tinted">Download</span> episodes<br>to play offline.', highlight: libraryRow(343) },
         ],
         [7500, { ending: 'Save your<br><span class="tinted">favorite</span> episodes.', highlight: libraryRow(415) }],
-        [10000, { ending: '<span class="tinted">Subscribe</span> to<br>the shows you love.', highlight: PODCAST_GRID }],
+        [10000, { ending: '<span class="tinted">Subscribe</span> to<br>the shows you love.', highlight: null }],
       ],
     },
   },
@@ -741,7 +739,6 @@ function light(row) {
     height: `${(row.height / PICTURE_HEIGHT) * 100}%`,
     opacity: 1,
   });
-  rowHighlight.classList.toggle('is-outlined', Boolean(row.outlined));
 }
 function playRecording(name) {
   if (reduceMotion) return;

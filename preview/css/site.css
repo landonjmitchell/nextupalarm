@@ -1738,10 +1738,6 @@ html.js:not(.tour-ready) :is(#phone-body, .arrow, #play, #pause-motion, #chapter
   opacity: 0;
   transition: opacity 0.3s ease;
 }
-#screen .row-highlight.is-outlined {
-  background: transparent;
-  box-shadow: inset 0 0 0 calc(4 * var(--screen-px, 1px)) var(--coral);
-} 
 #download {
   position: absolute;
   z-index: 6;
