@@ -16,7 +16,7 @@ const STOPS = [
     line: 'A podcast player with a built-in alarm clock, sleep timer, and white noise, under a sky that follows your day.',
     spoken: 'Meet Next Up, your new daily podcast player.',
     phone:
-      'On the phone: Next Up’s home screen at 9:41 AM, under a morning sky over Mt. Hood and the lake. A card shows tomorrow’s 7:15 AM alarm with History Daily, and Hidden Brain plays in the mini player.',
+      'On the phone: Next Up’s home screen at 9:41 AM, under a morning sky over Mt. Hood and the lake. Hidden Brain plays in Now Playing, with the play controls, the sleep timer and the volume, and tomorrow’s 7:15 AM alarm with History Daily sits above it.',
     screen: { picture: 's1-home.ui' },
   },
   {
@@ -245,7 +245,7 @@ const tour = {
   inView: true,
   layout: null,
 };
-const MEDIA_VERSION = '?v=6c5d3d0d';
+const MEDIA_VERSION = '?v=7dfda15b';
 const pictureURL = (name) => `tour/screens/${name}.webp${MEDIA_VERSION}`;
 const interfaceURL = (name) => `tour/ui/${name}.webp${MEDIA_VERSION}`;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
