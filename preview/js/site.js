@@ -1482,10 +1482,11 @@ function layoutMode() {
   return wide || onItsSide ? 'beside' : 'stacked';
 }
 function sizeHeader({ width, height, narrow, short }) {
-  let name = Math.round(clamp(width / 45, 28, 38));
+  let name = Math.round(clamp(width / 55, 23, 30));
   if (narrow) name = height < 700 ? 19 : width < 400 ? 21 : 23;
   else if (short) name = 20;
-  const icon = name * ((narrow || short) && height < 700 ? 1.3 : 1.42);
+  const small = height < 700 ? 1.3 : 1.42;
+  const icon = name * (narrow || short ? small : 1.55);
   const header = byId('site-header');
   header.style.setProperty('--name-size', px(name));
   header.style.setProperty('--icon-size', px(Math.round(icon)));
