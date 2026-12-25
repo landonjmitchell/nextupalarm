@@ -1865,6 +1865,7 @@ body.hush-heading #heading-shade {
 }
 #stop-line {
   transition-delay: 0.09s;
+  white-space: pre-line; 
   text-wrap: balance;
   line-height: 1.42;
 }
@@ -1921,6 +1922,7 @@ body.hush-heading #heading-shade {
   letter-spacing: -0.01em;
 }
 #measure-line {
+  white-space: pre-line;
   line-height: 1.42;
 }
 .wash-part {

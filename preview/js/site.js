@@ -12,7 +12,10 @@ const STOPS = [
     tabBar: 'moss-nu',
     dwell: 4500,
     heading: 'Meet Next Up,<br><span class="subheading">your new daily podcast player.</span>',
-    line: 'A podcast player with a built-in alarm clock, sleep timer, and white noise, under a sky that follows your day.',
+    line: [
+      'A podcast player with a built-in alarm clock, / sleep timer, and white noise, / under a sky that follows your day.',
+      'A podcast player / with a built-in alarm clock, / sleep timer, and white noise, / under a sky that follows your day.',
+    ],
     spoken: 'Meet Next Up, your new daily podcast player.',
     phone:
       'On the phone: Next Up’s home screen at 9:41 AM, under a morning sky over Mt. Hood and the lake. Hidden Brain plays in Now Playing, with the play controls, the sleep timer and the volume, and tomorrow’s 7:15 AM alarm with History Daily sits above it.',
@@ -26,7 +29,11 @@ const STOPS = [
     tabBar: 'coral-pod',
     dwell: 12700,
     heading: 'Find your daily dose of<br><span class="turning tinted">{ending}</span>',
-    line: 'Search shows, episodes, and topics, or import your shows from Apple Podcasts and other podcast apps.',
+    line: [
+      'Search shows, episodes, and topics, / or import your shows from Apple Podcasts / and other podcast apps.',
+      'Search shows, episodes, and topics, / or import your shows / from Apple Podcasts / and other podcast apps.',
+      'Search shows, episodes, / and topics, or import / your shows from Apple Podcasts / and other podcast apps.',
+    ],
     spoken: 'Find your daily dose of good news, sports updates, cozy mysteries, standup comedy, or science.',
     phone:
       'On the phone: Search, with recent searches for science, good news, sports updates, cozy mysteries, standup comedy, affirmations, Spanish lessons, and campfire stories. Then “science” is searched, and Apple’s podcast results for it appear.',
@@ -56,7 +63,11 @@ const STOPS = [
     tabBar: 'coral-pod',
     dwell: 12350,
     heading: '<span class="turning">{ending}</span>',
-    line: 'Get new episodes as they come out, download them, and save your favorites.',
+    line: [
+      'Get new episodes as they come out, / download them, and save your favorites.',
+      'Get new episodes as they come out, / download them, / and save your favorites.',
+      'Get new episodes / as they come out, / download them, / and save your favorites.',
+    ],
     spoken:
       'Subscribe to the shows you love. Line up what plays next in your Queue. See what’s new from every show. Download episodes to play offline. Save your favorite episodes.',
     phone:
@@ -95,7 +106,7 @@ const STOPS = [
     tabBar: 'coral-nu4',
     dwell: 5000,
     heading: 'Control what’s playing,<br>see what’s next.',
-    line: 'Change the speed, skip ahead, set a sleep timer, and choose what plays next.',
+    line: ['Change the speed, skip ahead, / set a sleep timer, / and choose what plays next.'],
     spoken: 'Control what’s playing, see what’s next.',
     phone:
       'On the phone: Now Playing at 7:40 PM, with LeVar Burton Reads playing, playback controls, and the next episode listed below.',
@@ -109,7 +120,10 @@ const STOPS = [
     tabBar: 'peach-nu',
     dwell: 8200,
     heading: 'Set an alarm that<br><span class="turning">{ending}</span>',
-    line: 'Pick a show, pick a time, and repeat on the days new episodes come out. The newest ones download while you sleep.',
+    line: [
+      'Pick a show, pick a time, and repeat / on the days new episodes come out. / The newest ones download while you sleep.',
+      'Pick a show, pick a time, / and repeat on the days / new episodes come out. / The newest ones download / while you sleep.',
+    ],
     spoken: 'Set an alarm that plays a podcast, or rings an alarm sound.',
     phone:
       'On the phone: Edit Alarm, set for 7:15 AM on weekdays, to play the newest History Daily episode, with Early Bird as the alarm sound. Then the same alarm with no podcast, only Early Bird.',
@@ -130,7 +144,10 @@ const STOPS = [
     tabBar: 'lav-sleep',
     dwell: 10500,
     heading: 'Drift off to<br><span class="turning tinted">{ending}</span>',
-    line: 'Fall asleep to a podcast, rain, white noise, or other comforting sounds. Set a timer, or play to the end of the episode.',
+    line: [
+      'Fall asleep to a podcast, rain, white noise, / or other comforting sounds. / Set a timer, or play to the end of the episode.',
+      'Fall asleep to a podcast, / rain, white noise, / or other comforting sounds. / Set a timer, or play / to the end of the episode.',
+    ],
     spoken: 'Drift off to a bedtime story, white noise, your favorite podcast, or something boring.',
     phone:
       'On the phone: the Sleep tab at 10:30 PM, under the moon over Mt. Hood. A sleep timer plays each choice in turn: a podcast to the end of its episode, a sound until the 7:15 AM alarm, or a 30-minute timer.',
@@ -155,7 +172,10 @@ const STOPS = [
     facing: 6,
     dwell: 13600,
     heading: 'See the night sky<br>where you are.',
-    line: 'The sun, moon, and stars move as they do outside your window. Turn on Constellations to see their shapes.',
+    line: [
+      'The sun, moon, and stars move / as they do outside your window. / Turn on Constellations to see their shapes.',
+      'The sun, moon, and stars move / as they do outside your window. / Turn on Constellations / to see their shapes.',
+    ],
     spoken: 'See the night sky where you are.',
     phone:
       'On the phone: Look Around at 1:15 AM, stars over Mt. Hood and the lake. Beside it, the constellation lines of Lyra and the Northern Cross, and now and then a shooting star, reflected in the lake.',
@@ -168,7 +188,10 @@ const STOPS = [
     facing: 7,
     dwell: 17450,
     heading: 'Wake up to<br><span class="turning tinted">{ending}</span>',
-    line: 'Choose a podcast or a classic alarm sound. When the alarm sound rings first, one tap starts your podcast.',
+    line: [
+      'Choose a podcast or classic alarm sound. / When the alarm sound rings first, / one tap starts your podcast.',
+      'Choose a podcast / or classic alarm sound. / When the alarm sound rings first, / one tap starts your podcast.',
+    ],
     spoken: 'Wake up to your morning podcast, a classic alarm sound, or a sound, then your podcast.',
     phone:
       'On the phone: the sky brightens to sunrise over Mt. Hood. Then three ways the 7:15 AM alarm can go, one after another: it plays History Daily; or it rings with an alarm sound; or the iPhone’s alert shows a Next Up button that starts the podcast.',
@@ -194,7 +217,7 @@ const STOPS = [
     tabBar: 'moss-nu9',
     dwell: 5000,
     heading: 'Your new daily podcast player<br>is ready to download.',
-    line: 'Free on the App Store. No account, no subscription, no ads from Next Up, no data collected.',
+    line: ['Free on the App Store. / No account, no subscription, / no ads from Next Up, no data collected.'],
     spoken: 'Your new daily podcast player is ready to download.',
     phone:
       'On the phone: the Next Up app icon and Apple’s Download on the App Store badge, over the home screen at 7:40 AM, the sun just up beside Mt. Hood.',
@@ -468,6 +491,17 @@ function endingsOf(stop) {
 const wordsStop = () => tour.wordsShown ?? tour.current;
 let measuredFor = '';
 let measured = null;
+function rowsOf(stop, width, size) {
+  const measure = byId('measure-line');
+  measure.style.cssText = `width:max-content;font-size:${size}px`;
+  const fits = (row) => {
+    measure.textContent = row;
+    return measure.offsetWidth <= width;
+  };
+  const versions = STOPS[stop].line;
+  const written = versions.find((version) => version.split(' / ').every(fits));
+  return written ? written.replaceAll(' / ', '\n') : versions[0].replaceAll(' / ', ' ');
+}
 function measureWords(width, sizes) {
   const heading = byId('measure-heading');
   const line = byId('measure-line');
@@ -475,15 +509,15 @@ function measureWords(width, sizes) {
   const key = [width, sizes.heading, sizes.line, letterSpacing, wordSpacing, lineHeight].join('|');
   if (key === measuredFor) return measured;
   heading.style.cssText = `width:${width}px;font-size:${sizes.heading}px`;
-  line.style.cssText = `width:${width}px;font-size:${sizes.line}px`;
   measuredFor = key;
   measured = { heading: 0, line: 0 };
-  STOPS.forEach((stop, i) => {
+  STOPS.forEach((_, i) => {
     endingsOf(i).forEach((ending) => {
       heading.innerHTML = headingHTML(i, ending);
       measured.heading = Math.max(measured.heading, heading.offsetHeight);
     });
-    line.textContent = stop.line;
+    line.textContent = rowsOf(i, width, sizes.line);
+    line.style.width = px(width);
     measured.line = Math.max(measured.line, line.offsetHeight);
   });
   return measured;
@@ -504,7 +538,11 @@ function placeBeside(stop) {
   heading.left = line.left = px(left);
   heading.textAlign = line.textAlign = 'left';
   heading.width = px(width);
-  line.width = px(Math.min(onRight ? rightRoom : width, Math.round(27 * (parseFloat(line.fontSize) || 24))));
+  const size = parseFloat(line.fontSize) || 24;
+  const column = Math.min(onRight ? rightRoom : width, Math.round(27 * size));
+  byId('stop-line').textContent = rowsOf(stop, column, size);
+  line.width = 'max-content'; 
+  line.maxWidth = px(column);
   heading.top = px(screenTop + screenHeight * 0.07);
   heading.bottom = 'auto';
   line.top = 'auto';
@@ -536,9 +574,13 @@ function fitHeading() {
 }
 function placeWords() {
   if (!tour.layout) return;
+  const stop = clamp(wordsStop(), 0, LAST);
   if (tour.layout.mode === 'beside') {
-    placeBeside(clamp(wordsStop(), 0, LAST));
+    placeBeside(stop);
   } else {
+    const line = byId('stop-line');
+    line.textContent = rowsOf(stop, tour.layout.wordsWidth, parseFloat(line.style.fontSize));
+    line.style.maxWidth = 'none';
     ['wash-left', 'wash-right'].forEach((id) => byId(id).classList.remove('is-on'));
     byId('wash').classList.add('is-on');
     byId('stop-words').classList.remove('is-beside-phone');
@@ -601,7 +643,6 @@ function showWords(stop, fades) {
   const put = () => {
     tour.wordsShown = stop;
     byId('stop-heading').innerHTML = headingHTML(stop, STOPS[stop].screen.ending || '');
-    byId('stop-line').textContent = STOPS[stop].line;
     words.style.setProperty('--tint', chapterOf(stop).tint);
     placeWords();
     placeShades();
