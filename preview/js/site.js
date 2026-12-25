@@ -1764,6 +1764,7 @@ function render() {
     showWords(nearest, true);
   }
   moveKnob();
+  showTimes();
   if (tour.arrivedAt !== null && (!settled || tour.arrivedAt !== nearest)) leave();
   if (settled && tour.arrivedAt === null) arrive(nearest);
   drawGlimpses();
@@ -2029,11 +2030,36 @@ const LABELS = { play: 'Play the day', pause: 'Pause the day', again: 'Play the 
 let playing = false;
 let nextTimer = 0;
 let ring = null;
+let leg = null;
+let ticker = 0;
 const restTime = (stop) => STOPS[stop].dwell * SLOWER;
 const stopHere = () => Math.round(tour.position);
+function playedAt(position) {
+  const over = (stop) => STOPS.slice(1, stop + 1).reduce((sum, _, i) => sum + travelTime(1) + restTime(i + 1), 0);
+  const stop = Math.floor(position);
+  return mix(over(stop), over(Math.min(stop + 1, LAST)), position - stop);
+}
+const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+function showTimes() {
+  const length = Math.round(playedAt(LAST) / 1000);
+  const played = leg
+    ? Math.min(leg.to, leg.from + performance.now() - leg.startedAt)
+    : playedAt(clamp(tour.position, 0, LAST));
+  const seconds = Math.min(length, Math.round(played / 1000));
+  byId('time-played').textContent = clock(seconds);
+  byId('time-left').textContent = `${seconds < length ? '−' : ''}${clock(length - seconds)}`;
+}
+function startLeg(from, to) {
+  leg = { from, to, startedAt: performance.now() };
+  clearInterval(ticker);
+  ticker = setInterval(showTimes, 250);
+}
+function endLeg() {
+  clearInterval(ticker);
+  leg = null;
+}
 function playLength() {
-  const total = STOPS.slice(1).reduce((sum, _, i) => sum + travelTime(1) + restTime(i + 1), 0);
-  const seconds = Math.round(total / 5000) * 5;
+  const seconds = Math.round(playedAt(LAST) / 1000);
   if (seconds < 90) return `${seconds} s`;
   return `${Math.floor(seconds / 60)} min${seconds % 60 ? ` ${seconds % 60} s` : ''}`;
 }
@@ -2059,16 +2085,20 @@ function playNext() {
   const stop = stopHere();
   if (stop >= LAST) {
     playing = false;
+    endLeg();
+    showTimes();
     emptyRing();
     showState('again');
     return;
   }
+  startLeg(playedAt(stop), playedAt(stop) + travelTime(1));
   fillRing(travelTime(1) + restTime(stop + 1));
   goTo(stop + 1);
 }
 function restAt(stop) {
   if (!playing) return;
   clearTimeout(nextTimer);
+  startLeg(stop ? playedAt(stop) - restTime(stop) : 0, playedAt(stop));
   nextTimer = setTimeout(playNext, restTime(stop));
 }
 function startPlaying() {
@@ -2079,6 +2109,7 @@ function startPlaying() {
     playNext();
     return;
   }
+  startLeg(0, 0);
   fillRing(travelTime(LAST) + restTime(0));
   goTo(0);
 }
@@ -2086,6 +2117,7 @@ function stopPlaying() {
   if (!playing) return;
   playing = false;
   clearTimeout(nextTimer);
+  endLeg();
   emptyRing();
   showState('play');
 }
@@ -2129,9 +2161,9 @@ function placePlay() {
   Object.assign(button.style, { left: px(start - gap - button.offsetWidth), top: buttonTop });
   Object.assign(pause.style, { left: px(start + slider.width + gap), top: buttonTop });
   showState(button.dataset.state);
-  const length = byId('play-length');
-  length.textContent = playLength();
-  Object.assign(length.style, { left: px(start), top: px(top + 36) });
+  Object.assign(byId('time-played').style, { left: px(start), top: px(top + 36) });
+  Object.assign(byId('time-left').style, { right: px(stage.width - start - slider.width), top: px(top + 36) });
+  showTimes();
 }
 function restOrResume() {
   if (isResting()) {

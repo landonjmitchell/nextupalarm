@@ -13,7 +13,7 @@
 <link rel="icon" href="/preview/icon-192.png" sizes="192x192" type="image/png" />
 <link rel="apple-touch-icon" href="/preview/apple-touch-icon.png" />
 <link rel="preload" as="font" type="font/woff" href="/preview/fonts/national-park-400.woff?v=6a48c406" crossorigin />
-<link rel="stylesheet" href="/preview/css/site.css?v=0578738e" />
+<link rel="stylesheet" href="/preview/css/site.css?v=80bdb4a0" />
     <link rel="canonical" href="https://nextup.fm/" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Next&nbsp;Up:&nbsp;Daily Podcast Player" />
@@ -68,7 +68,7 @@
         true,
       );
     </script>
-    <script src="/preview/js/site.js?v=e30761dd" defer></script>
+    <script src="/preview/js/site.js?v=105f5a99" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#features">Skip the tour</a>
@@ -155,7 +155,8 @@
             </svg>
             <span class="restart" aria-hidden="true">Start over</span>
           </button>
-          <span id="play-length" aria-hidden="true"></span>
+          <span id="time-played" class="play-time" aria-hidden="true"></span>
+          <span id="time-left" class="play-time" aria-hidden="true"></span>
           <button id="play" type="button" data-state="play" aria-label="Play the day">
             <svg viewBox="0 0 40 40" aria-hidden="true"><circle class="progress-ring" id="play-ring" cx="20" cy="20" r="18" /></svg>
             <svg class="play-icon" data-s="play" viewBox="0 0 16 16" aria-hidden="true">

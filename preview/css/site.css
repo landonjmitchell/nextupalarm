@@ -1545,7 +1545,7 @@ html:not(.js) .ways-back .section-steps {
   #site-header .get-app img {
     height: 40px;
   }
-  #play-length {
+  .play-time {
     display: none;
   }
 }
@@ -2192,10 +2192,11 @@ html:not(.tour-ready) :is(.wash-part, #previous-stop) {
 #play[data-state="again"] [data-s="again"] {
   display: block;
 }
-#play-length {
+.play-time {
   position: absolute;
   z-index: 7;
-  font: 500 12px/1 var(--font-text);
+  font: 500 12px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
   color: rgba(255, 255, 255, 0.72);
   white-space: nowrap;
   pointer-events: none;
