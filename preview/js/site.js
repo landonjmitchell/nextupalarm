@@ -185,8 +185,8 @@ const STOPS = [
     dwell: 13600,
     heading: 'See the night sky<br>where you are.',
     line: [
-      'The sun, moon, and stars move / as they do outside your window. // Turn on Constellations to see their shapes.',
       'The sun, moon, and stars move / as they do outside your window. // Turn on Constellations / to see their shapes.',
+      'The sun, moon, and stars move / as they do outside your window. // Turn on Constellations to see their shapes.',
     ],
     spoken: 'See the night sky where you are.',
     phone:
@@ -519,7 +519,10 @@ function rowsOf(stop, width, size) {
     return measure.offsetWidth <= width;
   };
   const versions = STOPS[stop].line;
-  const written = versions.find((version) => version.split(/ \/\/? /).every(fits));
+  const rowsIn = (version) => version.split(/ \/\/? /);
+  const fitting = versions.filter((version) => rowsIn(version).every(fits));
+  if (!tour.hasRoomForRows) fitting.sort((one, other) => rowsIn(one).length - rowsIn(other).length);
+  const [written] = fitting;
   if (!written) return [versions[0].replaceAll(/ \/\/? /g, ' ')];
   return written.split(' // ').map((sentence) => sentence.replaceAll(' / ', '\n'));
 }
