@@ -1118,7 +1118,7 @@ html:has(.day) {
 .ending {
   --picture-width: max(100vw, 680px);
   --sky-height: calc(0.1675 * var(--picture-width)); 
-  --clear: max(108px, min(12.5vw, 22svh, 215px));
+  --clear: max(80px, min(9.2vw, 16.2svh, 158px)); 
   --shore: max(170px, 0.085 * var(--picture-width), 0.2584 * var(--picture-width) - 225px);
   --under-footer: calc(
     0.337 * var(--picture-width) - var(--shore)
