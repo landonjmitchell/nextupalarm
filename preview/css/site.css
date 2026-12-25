@@ -675,12 +675,6 @@ html:not(.js) .shows-controls {
   }
 }
 @media (max-width: 56.25em) {
-  .feature-list.is-thirds {
-    grid-template-columns: 1fr 1fr;
-  }
-  .facts .feature-list.is-thirds {
-    grid-template-columns: repeat(3, 1fr);
-  }
   .facts .feature-list li {
     flex-direction: column;
     gap: 9px;
@@ -740,8 +734,7 @@ html:not(.js) .shows-controls {
     max-width: none;
   }
   .feature-list,
-  .feature-list.is-thirds,
-  .facts .feature-list.is-thirds {
+  .feature-list.is-thirds {
     grid-template-columns: 1fr;
     gap: 20px;
   }
@@ -1423,7 +1416,7 @@ html:not(.js) .ways-back .section-steps {
 }
 #camp .soft-camp {
   opacity: 1;
-  background-image: url(/preview/img/camp/first-soft.webp?v=0e8344bc);
+  background-image: url(/preview/img/camp/first-soft.webp?v=ed99b58f);
   visibility: visible;
 }
 #camp-strips {
