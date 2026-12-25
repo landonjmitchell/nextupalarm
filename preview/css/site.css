@@ -1333,9 +1333,9 @@ html:not(.js) .ways-back .section-steps {
   color: #fff;
   font: 16px/1.45 var(--font-text);
 }
-@media (min-width: 1000px) {
+@media (min-width: 1000px) and (min-height: 77.5em) {
   #tour {
-    height: min(var(--screen-height), 912px);
+    height: 912px;
   }
 }
 @media (orientation: landscape) and (max-height: 559px) and (min-width: 560px) {
@@ -2220,7 +2220,7 @@ html:not(.tour-ready) :is(.wash-part, #previous-stop) {
   #slider-box {
     --margin: max(24px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
     width: calc(min(1120px, 100% - 2 * var(--margin)) - 120px);
-    bottom: max(16px, env(safe-area-inset-bottom)); 
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--slider-lift, 0px)); 
   }
 }
 @media (max-width: 820px) {

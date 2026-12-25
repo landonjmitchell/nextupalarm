@@ -1603,7 +1603,10 @@ function layOut() {
   const headerBottom = sizeHeader({ width, height, narrow, short });
   const top = headerBottom + (narrow ? 20 : short ? 10 : 18);
   const chaptersShow = placeSlider();
-  const bottom = height - byId('slider-box').offsetHeight - (chaptersShow ? 38 : 18) - (narrow ? 0 : short ? 4 : 12);
+  const lowest = height - byId('slider-box').offsetHeight - (chaptersShow ? 38 : 18) - (narrow ? 0 : short ? 4 : 12);
+  const spare = mode === 'beside' ? Math.max(0, lowest - top - 12 - TALLEST.beside) : 0;
+  const bottom = lowest - spare / 3;
+  byId('stage').style.setProperty('--slider-lift', px(spare / 3));
   const besideHeight = Math.min(bottom - top - 12, TALLEST.beside);
   const sizes = textSizes(mode, width, besideHeight);
   const heading = byId('stop-heading');
