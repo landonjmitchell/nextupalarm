@@ -13,8 +13,8 @@ const STOPS = [
     dwell: 4500,
     heading: 'Meet Next Up,<br><span class="subheading">your new daily podcast player.</span>',
     line: [
-      'A podcast player with a built-in alarm clock, / sleep timer, and white noise, / under a sky that follows your day.',
-      'A podcast player / with a built-in alarm clock, / sleep timer, and white noise, / under a sky that follows your day.',
+      'A podcast player with a built-in alarm clock, / sleep timer, and white noise machine, / under a sky that follows your day.',
+      'A podcast player / with a built-in alarm clock, / sleep timer, and white noise machine, / under a sky that follows your day.',
     ],
     spoken: 'Meet Next Up, your new daily podcast player.',
     phone:
@@ -145,8 +145,8 @@ const STOPS = [
     dwell: 10500,
     heading: 'Drift off to<br><span class="turning tinted">{ending}</span>',
     line: [
-      'Fall asleep to a podcast, rain, white noise, / or other comforting sounds. / Set a timer, or play to the end of the episode.',
-      'Fall asleep to a podcast, / rain, white noise, / or other comforting sounds. / Set a timer, or play / to the end of the episode.',
+      'Fall asleep to a podcast, rain, white noise, / or other comforting sounds. / Start a timer, or play to the end of the episode.',
+      'Fall asleep to a podcast, / rain, white noise, / or other comforting sounds. / Start a timer, or play / to the end of the episode.',
     ],
     spoken: 'Drift off to a bedtime story, white noise, your favorite podcast, or something boring.',
     phone:
