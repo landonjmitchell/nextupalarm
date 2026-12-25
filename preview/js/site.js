@@ -1584,8 +1584,8 @@ function placePhone(layout) {
     width: px(layout.phoneWidth),
     height: px(layout.phoneHeight),
     borderRadius: px(PHONE.radius * scale),
-    borderWidth: px(SCREEN.inset * scale + 1),
   });
+  byId('phone-body').style.setProperty('--frame', px(SCREEN.inset * scale + 1));
   const point = screenWidth / SCREEN_POINTS;
   Object.assign(byId('island').style, {
     width: px(ISLAND.width * point),
