@@ -106,7 +106,7 @@ const STOPS = [
     tabBar: 'coral-nu4',
     dwell: 5000,
     heading: 'Control what’s playing,<br>see what’s next.',
-    line: ['Change the speed, skip ahead, / set a sleep timer, / and choose what plays next.'],
+    line: ['Change the speed, skip ahead, / start a sleep timer, / and choose what plays next.'],
     spoken: 'Control what’s playing, see what’s next.',
     phone:
       'On the phone: Now Playing at 7:40 PM, with LeVar Burton Reads playing, playback controls, and the next episode listed below.',
@@ -217,7 +217,7 @@ const STOPS = [
     tabBar: 'moss-nu9',
     dwell: 5000,
     heading: 'Your new daily podcast player<br>is ready to download.',
-    line: ['Free on the App Store. / No account, no subscription, / no ads from Next Up, no data collected.'],
+    line: ['Free on the App Store. / No account, no subscription. / No ads from Next Up, no data collected.'],
     spoken: 'Your new daily podcast player is ready to download.',
     phone:
       'On the phone: the Next Up app icon and Apple’s Download on the App Store badge, over the home screen at 7:40 AM, the sun just up beside Mt. Hood.',
