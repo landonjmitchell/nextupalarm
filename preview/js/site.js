@@ -2286,6 +2286,7 @@ const SKY_COLORS = [
   { hour: 99, name: 'late' },
 ];
 const ORB_RADIUS = 8;
+const LINE_FADE = 150;
 const BEHIND = { down: { along: 0.9, under: 32 }, up: { along: 0, under: 0 } };
 function withPaces(places) {
   const paces = places.slice(1).map(({ y, hour }, i) => (hour - places[i].hour) / (y - places[i].y));
@@ -2376,6 +2377,7 @@ function startDay() {
     const hasLinksOnTop = getComputedStyle(nav).position === 'sticky';
     const atReviews = topOf(find('#reviews'));
     const restsAt = rest + foot - height;
+    const lineGoes = restsAt - LINE_FADE;
     const places = [intro, ...linked, find('#good-to-know'), ending].map(topOf);
     const [atIntro, atPodcasts, atAlarms, atSleep, atSky, atPrice, atFacts, atEnding] = places;
     const hours = withPaces([
@@ -2402,7 +2404,8 @@ function startDay() {
       hasLinksOnTop,
       coversFrom: hasLinksOnTop ? row : start,
       restsAt,
-      setsAt: hasLinksOnTop ? restsAt : Math.min(restsAt, atReviews - height / 2),
+      lineGoes,
+      setsAt: hasLinksOnTop ? lineGoes : Math.min(lineGoes, atReviews - height / 2),
       start,
     };
     turn();
@@ -2443,9 +2446,10 @@ function startDay() {
     paintSky(skies, height, stops, { ...comesIn, color: page });
   };
   const moveRidge = (shown) => {
-    const { height, atIntro, restsAt } = sizes;
+    const { height, atIntro, restsAt, lineGoes } = sizes;
     const covers = smooth(shareBetween(atIntro - height * 0.7, atIntro - height * 0.42, scrollY));
     day.style.setProperty('--shown', shown);
+    day.style.setProperty('--line-stays', 1 - smooth(shareBetween(lineGoes, restsAt, scrollY)));
     steps.classList.toggle('is-shown', shown > 0.5);
     const stays = 1 - smooth(shareBetween(restsAt + 60, restsAt + 170, scrollY));
     skyAtFoot.style.opacity = covers * stays;
