@@ -12,7 +12,7 @@
 }
 @font-face {
   font-family: "Signature";
-  src: url("/preview/fonts/signature.woff?v=1397f4bd") format("woff");
+  src: url("/preview/fonts/signature.woff?v=cc5658de") format("woff");
   font-display: swap;
 }
 :root {
@@ -1258,7 +1258,7 @@ html.is-at-ending {
 }
 .maker-note .signature {
   font:
-    400 1.25rem "Signature",
+    400 1.0625rem "Signature",
     var(--font-text);
   letter-spacing: 0.08em;
   text-transform: uppercase;
