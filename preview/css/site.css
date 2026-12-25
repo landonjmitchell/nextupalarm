@@ -1922,6 +1922,14 @@ body.hush-heading #heading-shade {
   text-wrap: balance;
   line-height: 1.42;
 }
+#stop-line span,
+#measure-line span {
+  display: block;
+}
+#stop-line span + span,
+#measure-line span + span {
+  margin-top: 0.5em;
+}
 #stop-words.is-leaving #stop-heading,
 #stop-words.is-leaving #stop-line {
   filter: blur(6px);

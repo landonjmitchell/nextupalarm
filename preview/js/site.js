@@ -121,8 +121,8 @@ const STOPS = [
     dwell: 9200,
     heading: 'Set an alarm that<br><span class="turning">{ending}</span>',
     line: [
-      'Pick a show, a time, and alarm settings. / New episodes download while you sleep.',
-      'Pick a show, a time, / and alarm settings. / New episodes download / while you sleep.',
+      'Pick a show, a time, and alarm settings. // New episodes download while you sleep.',
+      'Pick a show, a time, / and alarm settings. // New episodes download / while you sleep.',
     ],
     spoken:
       'Set an alarm that plays a podcast, rings an alarm sound, or rings first, then plays a podcast with one tap.',
@@ -157,8 +157,8 @@ const STOPS = [
     dwell: 10500,
     heading: 'Drift off to<br><span class="turning tinted">{ending}</span>',
     line: [
-      'Fall asleep to a podcast or sleep sounds. / Start a timer, or play to the end of the episode.',
-      'Fall asleep to a podcast / or sleep sounds. / Start a timer, or play / to the end of the episode.',
+      'Fall asleep to a podcast or sleep sounds. // Start a timer, or play to the end of the episode.',
+      'Fall asleep to a podcast / or sleep sounds. // Start a timer, or play / to the end of the episode.',
     ],
     spoken: 'Drift off to a bedtime story, white noise, your favorite podcast, or something boring.',
     phone:
@@ -185,8 +185,8 @@ const STOPS = [
     dwell: 13600,
     heading: 'See the night sky<br>where you are.',
     line: [
-      'The sun, moon, and stars move / as they do outside your window. / Turn on Constellations to see their shapes.',
-      'The sun, moon, and stars move / as they do outside your window. / Turn on Constellations / to see their shapes.',
+      'The sun, moon, and stars move / as they do outside your window. // Turn on Constellations to see their shapes.',
+      'The sun, moon, and stars move / as they do outside your window. // Turn on Constellations / to see their shapes.',
     ],
     spoken: 'See the night sky where you are.',
     phone:
@@ -201,8 +201,8 @@ const STOPS = [
     dwell: 17450,
     heading: 'Wake up to<br><span class="turning tinted">{ending}</span>',
     line: [
-      'Choose a podcast or classic alarm sound. / When the alarm sound rings first, / one tap starts your podcast.',
-      'Choose a podcast / or classic alarm sound. / When the alarm sound rings first, / one tap starts your podcast.',
+      'Choose a podcast or alarm sound. // Or let an alarm sound ring first, / then start your podcast with one tap.',
+      'Choose a podcast / or alarm sound. // Or let an alarm sound ring first, / then start your podcast / with one tap.',
     ],
     spoken: 'Wake up to your morning podcast, a classic alarm sound, or a sound, then your podcast.',
     phone:
@@ -519,8 +519,17 @@ function rowsOf(stop, width, size) {
     return measure.offsetWidth <= width;
   };
   const versions = STOPS[stop].line;
-  const written = versions.find((version) => version.split(' / ').every(fits));
-  return written ? written.replaceAll(' / ', '\n') : versions[0].replaceAll(' / ', ' ');
+  const written = versions.find((version) => version.split(/ \/\/? /).every(fits));
+  if (!written) return [versions[0].replaceAll(/ \/\/? /g, ' ')];
+  return written.split(' // ').map((sentence) => sentence.replaceAll(' / ', '\n'));
+}
+function writeLine(line, stop, width, size) {
+  const sentences = rowsOf(stop, width, size).map((rows) => {
+    const sentence = document.createElement('span');
+    sentence.textContent = rows;
+    return sentence;
+  });
+  line.replaceChildren(...sentences);
 }
 function measureWords(width, sizes) {
   const heading = byId('measure-heading');
@@ -536,7 +545,7 @@ function measureWords(width, sizes) {
       heading.innerHTML = headingHTML(i, ending);
       measured.heading = Math.max(measured.heading, heading.offsetHeight);
     });
-    line.textContent = rowsOf(i, width, sizes.line);
+    writeLine(line, i, width, sizes.line);
     line.style.width = px(width);
     measured.line = Math.max(measured.line, line.offsetHeight);
   });
@@ -561,7 +570,7 @@ function placeBeside(stop) {
   const size = Number(byId('stop-line').dataset.size) || 24;
   line.fontSize = px(size);
   const column = Math.min(onRight ? rightRoom : width, Math.round(27 * size));
-  byId('stop-line').textContent = rowsOf(stop, column, size);
+  writeLine(byId('stop-line'), stop, column, size);
   line.width = 'max-content'; 
   line.maxWidth = px(column);
   heading.top = px(screenTop + screenHeight * 0.07);
@@ -609,7 +618,7 @@ function placeWords() {
     placeBeside(stop);
   } else {
     const line = byId('stop-line');
-    line.textContent = rowsOf(stop, tour.layout.wordsWidth, parseFloat(line.style.fontSize));
+    writeLine(line, stop, tour.layout.wordsWidth, parseFloat(line.style.fontSize));
     line.style.maxWidth = 'none';
     ['wash-left', 'wash-right'].forEach((id) => byId(id).classList.remove('is-on'));
     byId('wash').classList.add('is-on');
