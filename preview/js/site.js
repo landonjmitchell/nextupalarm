@@ -2307,7 +2307,7 @@ function startDay() {
     edgeAtFoot.hidden = covers < 1 || scrollY > restsAt;
   };
   const showOrb = (current) => {
-    const sections = [intro, ...linked];
+    const sections = [intro, ...linked, ending];
     const now = sections.indexOf(current);
     if (now === orbsFor) return;
     const isUnderWay = orbs.map((orb) => orb.getAnimations());
@@ -2324,7 +2324,7 @@ function startDay() {
     });
   };
   const moveLinks = () => {
-    const { height, row, atReviews, hasLinksOnTop, coversFrom } = sizes;
+    const { height, row, atReviews, hasLinksOnTop, coversFrom, restsAt } = sizes;
     const stays = 1 - smooth(shareBetween(atReviews - height * 0.32, atReviews - height * 0.14, scrollY));
     const clears = smooth(shareBetween(atReviews - height * 0.12, atReviews + height * 0.1, scrollY));
     nav.style.setProperty('--pinned', hasLinksOnTop ? smooth(shareBetween(row - 110, row, scrollY)).toFixed(3) : 0);
@@ -2335,7 +2335,7 @@ function startDay() {
     edgeAtTop.hidden = covers < 0.1;
     const current = linked.findLast((section) => section.getBoundingClientRect().top < height * 0.5);
     const isEarly = !current || linked[0].getBoundingClientRect().top > Math.min(height * 0.3, 240);
-    showOrb(isEarly ? intro : current);
+    showOrb(scrollY > restsAt ? ending : isEarly ? intro : current);
     links.forEach((link, i) => {
       if (linked[i] === current) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');

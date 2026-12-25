@@ -969,7 +969,7 @@ html:has(.day) {
   --nth: calc(4 - var(--turn));
 }
 .is-going-back .orb.is-phase.is-here {
-  --starts: 0.5s; 
+  --starts: -0.4s; 
 }
 .orb.is-on-last {
   fill: var(--tint-last, var(--tint));
@@ -1003,15 +1003,11 @@ html:has(.day) {
 }
 .orb[data-moves="down"].is-past,
 .orb[data-moves="up"]:not(.is-here, .is-past) {
-  --sets-after: 0s;
   --takes: 1.4s;
-  --waits: var(--sets-after);
+  --waits: 0s;
   --pace: ease-in;
-  --fades: 0s calc(1.4s + var(--sets-after));
+  --fades: 0s 1.4s;
   transform: translate(var(--aside, 0), var(--below, 0));
-}
-.orb[data-moves="down"].is-phase.is-past {
-  --sets-after: calc(var(--after) + 0.2s);
 }
 .section-steps {
   display: flex;
