@@ -2142,19 +2142,18 @@ const HOOD = [
 ];
 const GROUND = 640;
 const LIGHT_TOP = 360;
-function placeHood(width) {
-  const hood = Math.min(400, width * 0.64);
-  const middle = width * (width < 700 ? 0.33 : 0.2);
-  const left = Math.max(0, Math.min(middle - hood / 2, 24));
+const HOOD_SUMMIT = HOOD.indexOf(Math.min(...HOOD)) / (HOOD.length - 1);
+function placeHood(width, headings) {
+  const isBeside = headings < width / 2;
+  const hood = isBeside ? headings : Math.min(400, width * 0.64);
+  const left = isBeside ? hood * (0.5 - HOOD_SUMMIT) : Math.max(0, width * (width < 700 ? 0.33 : 0.2) - hood / 2);
   return { hood, left, step: hood / (HOOD.length - 1) };
 }
-function ridgePath(width, beyond) {
-  const { left, step } = placeHood(width);
+function ridgePath({ left, step }, width, beyond) {
   const points = HOOD.map((y, i) => `L${(left + i * step).toFixed(1)} ${(((y - GROUND) * step) / 16).toFixed(1)}`);
   return `M${-beyond} 0${points.join('')}L${width + beyond} 0`;
 }
-function hoodLight(width) {
-  const { hood, left, step } = placeHood(width);
+function hoodLight({ hood, left, step }) {
   const height = ((GROUND - LIGHT_TOP) * step) / 16;
   return { x: left, y: -height, width: hood, height };
 }
@@ -2178,10 +2177,9 @@ function withPaces(places) {
     return { ...place, pace: before && after ? (2 * before * after) / (before + after) : 0 };
   });
 }
-function placeOnArc(along, across, climb) {
-  const { x, width } = hoodLight(across);
+function placeOnArc(along, mountain, across, climb) {
   return {
-    x: mix(x + width * 0.66, across * 0.95, along),
+    x: mix(mountain.left + mountain.hood * 0.66, across * 0.95, along),
     up: climb * Math.sin(Math.PI * along) + ORB_RADIUS * 1.25,
   };
 }
@@ -2206,11 +2204,12 @@ function startDay() {
   let sizes = null;
   let drawnFor = '';
   let orbsFor = -1;
-  const drawRidge = ({ left, across, climb }) => {
-    const wanted = [left, across, climb].join();
+  const drawRidge = ({ left, across, headings, climb }) => {
+    const wanted = [left, across, headings, climb].join();
     if (wanted === drawnFor) return;
     drawnFor = wanted;
-    const path = ridgePath(across, left);
+    const mountain = placeHood(across, headings);
+    const path = ridgePath(mountain, across, left);
     day.style.setProperty('--left', px(left));
     const line = find('.ridge-line');
     line.setAttribute('viewBox', `0 ${-climb} ${across} ${climb + 2}`);
@@ -2218,14 +2217,14 @@ function startDay() {
     line.setAttribute('height', climb + 2);
     find('.ridge-line .outline').setAttribute('d', path);
     find('#over-ridge path').setAttribute('d', `${path}V${-2 * climb - 4 * ORB_RADIUS}H${-left}Z`);
-    Object.entries(hoodLight(across)).forEach(([name, value]) => find('.hood-light').setAttribute(name, value));
+    Object.entries(hoodLight(mountain)).forEach(([name, value]) => find('.hood-light').setAttribute(name, value));
     orbs.forEach((orb) => {
       orb.querySelectorAll('[data-along]').forEach((shape) => {
-        const { x, up } = placeOnArc(Number(shape.dataset.along), across, climb);
+        const { x, up } = placeOnArc(Number(shape.dataset.along), mountain, across, climb);
         shape.setAttribute('transform', `translate(${x.toFixed(1)} ${(-up).toFixed(1)})`);
         if (!orb.dataset.moves) return;
         const { along, under } = BEHIND[orb.dataset.moves];
-        const behind = placeOnArc(along, across, climb);
+        const behind = placeOnArc(along, mountain, across, climb);
         orb.style.setProperty('--aside', px(behind.x - x));
         orb.style.setProperty('--below', px(up - behind.up + under));
       });
@@ -2236,7 +2235,8 @@ function startDay() {
     const { left, width: across } = heading.getBoundingClientRect();
     const style = getComputedStyle(day);
     const [foot, climb] = ['--foot', '--climb'].map((name) => parseFloat(style.getPropertyValue(name)));
-    drawRidge({ left, across, climb });
+    const headings = find('.section-grid > header').getBoundingClientRect().width;
+    drawRidge({ left, across, headings, climb });
     const start = topOf(day);
     const rest = topOf(ending);
     const [behind, over] = findAll('.day-sky-track');
