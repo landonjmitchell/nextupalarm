@@ -2246,6 +2246,8 @@ function startDay() {
     const row = topOf(intro) + intro.offsetHeight + parseFloat(getComputedStyle(nav).marginTop);
     day.style.setProperty('--sky-starts', px(Math.round(row - start)));
     const hasLinksOnTop = getComputedStyle(nav).position === 'sticky';
+    const atReviews = topOf(find('#reviews'));
+    const restsAt = rest + foot - height;
     const places = [intro, ...linked, find('#good-to-know'), ending].map(topOf);
     const [atIntro, atPodcasts, atAlarms, atSleep, atSky, atPrice, atFacts, atEnding] = places;
     const hours = withPaces([
@@ -2265,12 +2267,13 @@ function startDay() {
       height,
       hours,
       atIntro,
-      atReviews: topOf(find('#reviews')),
+      atReviews,
       atEnding,
       row,
       hasLinksOnTop,
       coversFrom: hasLinksOnTop ? row : start,
-      restsAt: rest + foot - height,
+      restsAt,
+      setsAt: hasLinksOnTop ? restsAt : Math.min(restsAt, atReviews - height / 2),
       start,
     };
     turn();
@@ -2324,7 +2327,7 @@ function startDay() {
     });
   };
   const moveLinks = () => {
-    const { height, row, atReviews, hasLinksOnTop, coversFrom, restsAt } = sizes;
+    const { height, row, atReviews, hasLinksOnTop, coversFrom, setsAt } = sizes;
     const stays = 1 - smooth(shareBetween(atReviews - height * 0.32, atReviews - height * 0.14, scrollY));
     const clears = smooth(shareBetween(atReviews - height * 0.12, atReviews + height * 0.1, scrollY));
     nav.style.setProperty('--pinned', hasLinksOnTop ? smooth(shareBetween(row - 110, row, scrollY)).toFixed(3) : 0);
@@ -2335,7 +2338,7 @@ function startDay() {
     edgeAtTop.hidden = covers < 0.1;
     const current = linked.findLast((section) => section.getBoundingClientRect().top < height * 0.5);
     const isEarly = !current || linked[0].getBoundingClientRect().top > Math.min(height * 0.3, 240);
-    showOrb(scrollY > restsAt ? ending : isEarly ? intro : current);
+    showOrb(scrollY > setsAt ? ending : isEarly ? intro : current);
     links.forEach((link, i) => {
       if (linked[i] === current) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
