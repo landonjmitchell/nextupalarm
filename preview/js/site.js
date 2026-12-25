@@ -121,8 +121,8 @@ const STOPS = [
     dwell: 9200,
     heading: 'Set an alarm that<br><span class="turning">{ending}</span>',
     line: [
-      'Pick a show, pick a time, and repeat / on the days new episodes come out. / The newest ones download while you sleep.',
-      'Pick a show, pick a time, / and repeat on the days / new episodes come out. / The newest ones download / while you sleep.',
+      'Pick a show, a time, and alarm settings. / New episodes download while you sleep.',
+      'Pick a show, a time, / and alarm settings. / New episodes download / while you sleep.',
     ],
     spoken:
       'Set an alarm that plays a podcast, rings an alarm sound, or rings first, then plays a podcast with one tap.',
@@ -157,8 +157,8 @@ const STOPS = [
     dwell: 10500,
     heading: 'Drift off to<br><span class="turning tinted">{ending}</span>',
     line: [
-      'Fall asleep to a podcast, rain, white noise, / or other comforting sounds. / Start a timer, or play to the end of the episode.',
-      'Fall asleep to a podcast, / rain, white noise, / or other comforting sounds. / Start a timer, or play / to the end of the episode.',
+      'Fall asleep to a podcast or sleep sounds. / Start a timer, or play to the end of the episode.',
+      'Fall asleep to a podcast / or sleep sounds. / Start a timer, or play / to the end of the episode.',
     ],
     spoken: 'Drift off to a bedtime story, white noise, your favorite podcast, or something boring.',
     phone:
@@ -1584,7 +1584,9 @@ function textSizes(mode, width, phoneHeight) {
   const screenHeight = (phoneHeight * SCREEN.height) / PHONE.height;
   return {
     heading: Math.round(Math.min(clamp(width / 30.5, 34, 44), Math.max(18, screenHeight * 0.1))),
-    line: Math.round(Math.min(clamp(width / 50, 21, 28), Math.max(14, screenHeight * 0.067))),
+    line: Math.round(
+      Math.min(Math.max(clamp(width / 50, 21, 28), Math.min(width / 54, 32)), Math.max(14, screenHeight * 0.067)),
+    ),
   };
 }
 function stackWords({ width, height, top, bottom }, sizes, wordsWidth) {
