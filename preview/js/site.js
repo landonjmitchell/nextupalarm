@@ -318,7 +318,7 @@ const SUNRISE_STEPS = [
   [2000, 5000, 'wed-0700', 'wed-0715'],
 ];
 const SUNRISE_LENGTH = 5000;
-const stripURL = (name) => `tour/strips/${name}.webp`;
+const stripURL = (name) => `tour/strips/${name}.webp?v=4b7894e8`;
 const minuteOf = (name) =>
   (name.startsWith('wed') ? 24 * 60 : 0) + Number(name.slice(4, 6)) * 60 + Number(name.slice(6, 8));
 function stripsAlong(from, to, arrival) {
