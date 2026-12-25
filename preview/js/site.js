@@ -105,9 +105,9 @@ const STOPS = [
     facing: 3,
     tabBar: 'coral-nu4',
     dwell: 5000,
-    heading: 'Control what’s playing,<br>see what’s next.',
-    line: ['Change the speed, skip ahead, / read along with a transcript, / and choose what plays next.'],
-    spoken: 'Control what’s playing, see what’s next.',
+    heading: 'Pick what’s playing,<br>see what’s next.',
+    line: ['Change the speed, skip ahead, / or read along with a transcript.'],
+    spoken: 'Pick what’s playing, see what’s next.',
     phone:
       'On the phone: Now Playing at 7:40 PM, with Liftoff’s episode “171: Apollo 17” playing, its chapters marked along the bar. Below it, the playback controls, buttons for the transcript and the chapters, and the next episode in line.',
     screen: { picture: 's4-now-playing.ui' },
