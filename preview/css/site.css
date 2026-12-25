@@ -1976,12 +1976,14 @@ html:not(.tour-ready) :is(.wash-part, #previous-stop) {
   cursor: grabbing;
 }
 .arrow {
+  --tall: clamp(96px, 15vh, 160px);
+  --wide: clamp(44px, 5.6vh, 60px);
   position: absolute;
   z-index: 6;
-  width: 44px;
-  height: 96px;
+  width: var(--wide);
+  height: var(--tall);
   border: 0;
-  border-radius: 14px;
+  border-radius: 16px;
   background: rgba(0, 0, 0, 0.28);
   color: #fff;
   display: grid;
@@ -2003,15 +2005,14 @@ html:not(.tour-ready) :is(.wash-part, #previous-stop) {
   outline-offset: 2px;
 }
 .arrow svg {
-  width: 22px;
-  height: 44px;
+  width: calc(var(--tall) * 0.21);
+  height: calc(var(--tall) * 0.42);
   fill: none;
   stroke: #fff;
-  stroke-width: 2.2;
+  stroke-width: 2.4px;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.arrow::after,
 #play::after,
 #pause-motion::after {
   content: "";
@@ -2034,10 +2035,10 @@ html:not(.tour-ready) :is(.wash-part, #previous-stop) {
   bottom: -12px;
 }
 #previous-stop {
-  left: max(14px, var(--camp-side, 0px) - 50px);
+  left: max(14px, var(--camp-side, 0px) - var(--wide) - 6px);
 }
 #next-stop {
-  right: max(14px, var(--camp-side, 0px) - 50px);
+  right: max(14px, var(--camp-side, 0px) - var(--wide) - 6px);
 }
 #next-stop .restart {
   display: none;
@@ -2045,47 +2046,35 @@ html:not(.tour-ready) :is(.wash-part, #previous-stop) {
 #next-stop.is-again .forward {
   display: none;
 }
+.arrow path {
+  vector-effect: non-scaling-stroke; 
+}
 #next-stop.is-again {
   gap: 6px;
   align-content: center;
 }
 #next-stop.is-again svg.restart {
   display: block;
-  width: 24px;
-  height: 24px;
-  stroke-width: 2;
+  width: max(24px, var(--tall) * 0.2);
+  height: max(24px, var(--tall) * 0.2);
 }
 #next-stop.is-again span.restart {
   display: block;
-  font: 600 11px/1.15 var(--font-text);
+  font: 600 clamp(12px, 1.3vh, 14px) / 1.15 var(--font-text);
   text-align: center;
   color: rgba(255, 255, 255, 0.85);
 }
 @media (max-width: 820px) {
   .arrow {
-    width: 36px;
-    height: 72px;
-    border-radius: 12px;
-  }
-  .arrow::after {
-    inset: 0 -4px;
-  }
-  .arrow svg {
-    width: 18px;
-    height: 36px;
+    --tall: clamp(84px, 15vh, 112px);
+    --wide: 44px;
+    border-radius: 14px;
   }
   #previous-stop {
     left: 6px;
   }
   #next-stop {
     right: 6px;
-  }
-  #next-stop.is-again svg.restart {
-    width: 20px;
-    height: 20px;
-  }
-  #next-stop.is-again span.restart {
-    font-size: 10px;
   }
 }
 #play {
