@@ -2373,19 +2373,16 @@ function startDay() {
   document.fonts.ready.then(measure);
 }
 const GLIDE_TIME = 1200;
-const PASS = { by: 12, time: 600 };
+const NUDGE = { by: 4, time: 450 };
 const NEXT_UP_TINT = 'var(--moss)';
-function passBy(arrow, by) {
+function nudge(arrow, by) {
   if (reduceMotion) return;
-  arrow.querySelector('.icon').animate(
-    [
-      { transform: 'none', opacity: 1, easing: 'ease-in' },
-      { transform: `translateY(${by}px)`, opacity: 0, offset: 0.4 },
-      { transform: `translateY(${-by}px)`, opacity: 0, offset: 0.4, easing: 'ease-out' },
-      { transform: 'none', opacity: 1 },
-    ],
-    PASS.time,
-  );
+  const slides = [
+    { transform: 'none', easing: 'ease-out' },
+    { transform: `translateY(${by}px)`, offset: 0.35, easing: 'ease-in-out' },
+    { transform: 'none' },
+  ];
+  arrow.querySelector('.icon').animate(slides, NUDGE.time);
 }
 function startSectionSteps() {
   const ups = document.querySelectorAll('.section-steps button:first-child');
@@ -2429,15 +2426,15 @@ function startSectionSteps() {
     stops = findStops();
     const stop = findStop();
     if (!stop) return;
-    passBy(event.currentTarget, by);
+    nudge(event.currentTarget, by);
     headedFor = stop.y;
     paint();
     clearTimeout(glideTimer);
     glideTimer = setTimeout(arrive, GLIDE_TIME);
     scrollTo({ top: stop.y, behavior: reduceMotion ? 'instant' : 'smooth' });
   };
-  ups.forEach((arrow) => arrow.addEventListener('click', step(stopAbove, -PASS.by)));
-  downs.forEach((arrow) => arrow.addEventListener('click', step(stopBelow, PASS.by)));
+  ups.forEach((arrow) => arrow.addEventListener('click', step(stopAbove, -NUDGE.by)));
+  downs.forEach((arrow) => arrow.addEventListener('click', step(stopBelow, NUDGE.by)));
   addEventListener('scrollend', arrive);
   addEventListener('wheel', arrive, { passive: true });
   addEventListener('touchmove', arrive, { passive: true });

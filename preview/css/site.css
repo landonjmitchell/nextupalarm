@@ -482,6 +482,7 @@ html:not(.js) .shows-controls {
 } 
 .price-table tbody th {
   font: inherit;
+  font-weight: 600;
   color: var(--text);
 }
 .price-table tbody th span {
@@ -614,6 +615,7 @@ html:not(.js) .shows-controls {
   }
   .price-words {
     grid-area: 4 / 2;
+    margin-top: 38px;
   }
   .price-ads {
     grid-area: 5 / 2;
@@ -622,9 +624,10 @@ html:not(.js) .shows-controls {
     grid-area: 4 / 1 / 6 / 2;
     align-self: center;
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 10px 18px;
-    margin: 22px 0 0;
+    grid-template-columns: 111px minmax(0, 180px);
+    align-content: space-between;
+    gap: 0 18px;
+    margin: 38px 0 0;
   }
   .price-get img {
     display: block;
@@ -637,9 +640,14 @@ html:not(.js) .shows-controls {
     display: flex; 
     margin: 0;
   }
+  .price-get .app-store :is(a, img) {
+    width: 100%;
+    height: auto;
+  }
   .price-get .fine-print {
     max-width: 24ch;
-    margin: 0;
+    align-self: end;
+    margin: 0 0 -0.45em; 
     text-wrap: balance;
   }
 }
@@ -782,14 +790,15 @@ html:not(.js) .shows-controls {
     border-radius: 11px;
   }
   .price-table {
-    font-size: 0.9375rem;
+    font-size: 0.90625rem;
   }
   .price-table th,
   .price-table td {
-    padding: 5px;
+    padding: 5px 3px;
   }
   .price-table th small {
-    margin: 0 -5px;
+    margin: 0 -3px;
+    font-size: 0.78125rem;
   } 
   .day :is(#reviews, #good-to-know) {
     --section-space: 3rem;
@@ -1011,6 +1020,7 @@ html:has(.day) {
 }
 .section-steps {
   display: flex;
+  gap: 14px;
 }
 .day .section-steps {
   position: absolute;
@@ -1054,13 +1064,14 @@ html:has(.day) {
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .section-steps .icon {
-    transition: translate 0.25s ease-out;
+    transition: translate 0.15s ease-out;
   }
   .section-steps button:not([aria-disabled="true"]):hover .icon {
-    translate: 0 4px;
+    translate: 0 2px;
+    transition: translate 0.3s 0.06s ease-out;
   }
   .section-steps button:first-child:not([aria-disabled="true"]):hover .icon {
-    translate: 0 -4px;
+    translate: 0 -2px;
   }
 }
 @media (min-width: 47.51em) {
