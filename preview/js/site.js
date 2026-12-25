@@ -2371,10 +2371,8 @@ function startDay() {
     const rest = topOf(ending);
     const [behind, over] = findAll('.day-sky-track');
     behind.style.height = px(topOf(footer) - start);
-    const toTheEnd = px(topOf(footer) + footer.offsetHeight - start);
-    over.style.height = toTheEnd;
-    find('.ridge-track.is-line').style.height = toTheEnd;
-    find('.ridge-track:not(.is-line)').style.height = px(rest + foot - start);
+    over.style.height = px(topOf(footer) + footer.offsetHeight - start);
+    find('.ridge-track').style.height = px(rest + foot - start);
     const row = topOf(intro) + intro.offsetHeight + parseFloat(getComputedStyle(nav).marginTop);
     const hasLinksOnTop = getComputedStyle(nav).position === 'sticky';
     const atReviews = topOf(find('#reviews'));
