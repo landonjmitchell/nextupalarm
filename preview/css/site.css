@@ -1072,7 +1072,7 @@ html:has(.day) {
     display: block;
     position: fixed;
     z-index: 8;
-    left: calc(50% + 560px + 14px);
+    right: calc(max(28px, 2.5vw) - 13px);
     bottom: 20px;
   }
   :is(.day, .ways-back) .section-steps {
