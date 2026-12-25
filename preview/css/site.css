@@ -1204,11 +1204,11 @@ html.is-at-ending {
   content: "";
   position: absolute;
   z-index: -1;
-  top: calc(var(--under-footer) - 188 / 2240 * var(--picture-width));
+  top: calc(var(--under-footer) - 184 / 2240 * var(--picture-width));
   left: calc(50% - 213 / 2240 * var(--picture-width));
-  width: calc(128 / 2240 * var(--picture-width));
-  aspect-ratio: 128 / 120;
-  background: url("/preview/img/camp/tent-light.webp?v=cc19b2c8") center / 100% 100%;
+  width: calc(160 / 2240 * var(--picture-width));
+  aspect-ratio: 160 / 100;
+  background: url("/preview/img/camp/tent-light.webp?v=54c9a100") center / 100% 100%;
   transform: translate(-50%, -50%);
 }
 .footer-end {
