@@ -118,21 +118,29 @@ const STOPS = [
     strip: 'tue-2130',
     facing: 4,
     tabBar: 'peach-nu',
-    dwell: 8200,
+    dwell: 9200,
     heading: 'Set an alarm that<br><span class="turning">{ending}</span>',
     line: [
       'Pick a show, pick a time, and repeat / on the days new episodes come out. / The newest ones download while you sleep.',
       'Pick a show, pick a time, / and repeat on the days / new episodes come out. / The newest ones download / while you sleep.',
     ],
-    spoken: 'Set an alarm that plays a podcast, or rings an alarm sound.',
+    spoken: 'Set an alarm that plays a podcast, rings an alarm sound, or rings first, then plays a podcast at a tap.',
     phone:
-      'On the phone: Edit Alarm, set for 7:15 AM on weekdays, to play the newest History Daily episode, with Early Bird as the alarm sound. Then the same alarm with no podcast, only Early Bird.',
+      'On the phone: Edit Alarm, set for 7:15 AM on weekdays, to play the newest History Daily episode, with Early Bird as the alarm sound. Then the same alarm with no podcast, only Early Bird. Then with both again.',
     screen: {
       picture: 's5-editor',
       ending: 'plays a <span class="tinted">podcast</span>.',
       opening: [
         [2300, { ending: 'rings an <span class="tinted">alarm sound</span>.', picture: 's5-editor-sound' }],
-        [5300, { ending: 'plays a <span class="tinted">podcast</span>.', picture: 's5-editor' }],
+        [
+          5000,
+          {
+            ending:
+              'rings an <span class="tinted">alarm sound</span>,<br><span class="joins">then plays a <span class="tinted">podcast</span> at a tap.</span>',
+            picture: 's5-editor',
+            joins: true,
+          },
+        ],
       ],
     },
   },
@@ -484,9 +492,16 @@ function positionAt(x) {
 const phoneShare = () => Math.min(1, tour.layout.phoneReach / tour.layout.trackReach);
 const phoneX = (position) => tour.layout.width / 2 + trackX(position) * phoneShare();
 const headingHTML = (stop, ending) => STOPS[stop].heading.replace('{ending}', ending);
+const hasRoomFor = ([, { joins }]) => !joins || !tour.layout?.short;
 function endingsOf(stop) {
   const { ending = '', opening = [], turns = [] } = STOPS[stop].screen;
-  return [ending, ...[...opening, ...turns].map(([, change]) => change.ending).filter(Boolean)];
+  return [
+    ending,
+    ...[...opening, ...turns]
+      .filter(hasRoomFor)
+      .map(([, change]) => change.ending)
+      .filter(Boolean),
+  ];
 }
 const wordsStop = () => tour.wordsShown ?? tour.current;
 let measuredFor = '';
@@ -538,7 +553,8 @@ function placeBeside(stop) {
   heading.left = line.left = px(left);
   heading.textAlign = line.textAlign = 'left';
   heading.width = px(width);
-  const size = parseFloat(line.fontSize) || 24;
+  const size = Number(byId('stop-line').dataset.size) || 24;
+  line.fontSize = px(size);
   const column = Math.min(onRight ? rightRoom : width, Math.round(27 * size));
   byId('stop-line').textContent = rowsOf(stop, column, size);
   line.width = 'max-content'; 
@@ -569,8 +585,17 @@ function fitHeading() {
     });
   };
   let size = fullSize;
-  while (size > fullSize * 0.75 && !fits(size)) size--;
+  while (size > fullSize * 0.7 && !fits(size)) size--;
   heading.style.fontSize = px(size);
+  const line = byId('stop-line');
+  const heights = endingsOf(stop).map((ending) => {
+    measure.style.cssText = `width:${heading.offsetWidth}px;font-size:${size}px`;
+    measure.innerHTML = headingHTML(stop, ending);
+    return measure.offsetHeight;
+  });
+  const foot = heading.offsetTop + Math.max(...heights) + 6;
+  let lineSize = parseFloat(line.style.fontSize);
+  while (lineSize > 14 && line.offsetTop < foot) line.style.fontSize = px(--lineSize);
 }
 function placeWords() {
   if (!tour.layout) return;
@@ -677,10 +702,16 @@ function fadeEnding(stop) {
 function showEnding(stop, ending) {
   const part = turningPart(stop);
   if (!part) return;
+  const heading = byId('stop-heading');
+  const before = heading.offsetTop;
   part.innerHTML = ending;
   part.style.opacity = 1;
   placeWords();
   placeShades();
+  const moved = before - heading.offsetTop;
+  if (moved && before && !reduceMotion) {
+    heading.animate({ translate: [`0 ${moved}px`, '0 0'] }, { duration: 600, easing: 'ease-in-out' });
+  }
 }
 const CIRCLE_LENGTH = 66; 
 const CIRCLE_FADE = 300; 
@@ -816,10 +847,10 @@ function fadeRecording(video) {
 }
 function withFades(changes, highlightLeads) {
   const steps = [];
-  changes.forEach(([time, { ending, picture, highlight }]) => {
+  changes.forEach(([time, { ending, picture, highlight, joins }]) => {
     const at = time * SLOWER;
-    if (ending === undefined) {
-      steps.push([at, { picture, highlight }]);
+    if (ending === undefined || joins) {
+      steps.push([at, { ending, picture, highlight }]);
       return;
     }
     steps.push([at, { fadesEnding: true, highlight: highlightLeads ? highlight : undefined }]);
@@ -886,7 +917,7 @@ function openScreen(stop) {
     timer: 0,
     highlight: script.highlight ?? null,
     openedAtRest: isResting() && Boolean(script.restPicture),
-    opening: withFades(opening, highlightLeads),
+    opening: withFades(opening.filter(hasRoomFor), highlightLeads),
     turns: withFades(turns, highlightLeads),
     turnsFrom: turnsFrom * SLOWER,
     turnsEvery: turnsEvery * SLOWER,
@@ -1535,7 +1566,7 @@ function sizeHeader({ width, height, narrow, short }) {
 function textSizes(mode, width, phoneHeight) {
   if (mode === 'stacked') {
     return {
-      heading: width < 400 ? 24 : width < 820 ? 26 : 34,
+      heading: width < 400 ? Math.min(24, width * 0.065) : width < 820 ? 26 : 34,
       line: width < 400 ? 15 : width < 820 ? 15.5 : 17,
     };
   }
@@ -1650,7 +1681,9 @@ function layOut() {
   const heading = byId('stop-heading');
   heading.style.fontSize = px(sizes.heading);
   heading.dataset.size = sizes.heading;
-  byId('stop-line').style.fontSize = px(sizes.line);
+  const line = byId('stop-line');
+  line.style.fontSize = px(sizes.line);
+  line.dataset.size = sizes.line;
   let wordsWidth = 0;
   let phoneHeight = besideHeight;
   let phoneTop = top + Math.max(6, (bottom - top - phoneHeight) / 2);
@@ -1666,6 +1699,7 @@ function layOut() {
     width,
     height,
     narrow,
+    short,
     scale,
     centerX,
     wordsWidth,
