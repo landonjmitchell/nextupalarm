@@ -786,7 +786,7 @@ html:not(.js) .shows-controls {
   }
   .price-table th,
   .price-table td {
-    padding: 8px 5px;
+    padding: 5px;
   }
   .price-table th small {
     margin: 0 -5px;

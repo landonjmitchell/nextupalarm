@@ -2145,8 +2145,10 @@ const LIGHT_TOP = 360;
 const HOOD_SUMMIT = HOOD.indexOf(Math.min(...HOOD)) / (HOOD.length - 1);
 function placeHood(width, headings) {
   const isBeside = headings < width / 2;
-  const hood = isBeside ? headings : Math.min(400, width * 0.64);
-  const left = isBeside ? hood * (0.5 - HOOD_SUMMIT) : Math.max(0, width * (width < 700 ? 0.33 : 0.2) - hood / 2);
+  const hood = isBeside ? headings * 0.84 : Math.min(400, width * 0.64);
+  const left = isBeside
+    ? headings * 0.4 - hood * HOOD_SUMMIT
+    : Math.max(0, width * (width < 700 ? 0.33 : 0.2) - hood / 2);
   return { hood, left, step: hood / (HOOD.length - 1) };
 }
 function ridgePath({ left, step }, width, beyond) {
