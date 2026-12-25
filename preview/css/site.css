@@ -1173,7 +1173,7 @@ html.is-at-ending {
   position: absolute;
   top: calc(100% - var(--picture-width) * 64 / 1120);
   margin: 0;
-  mask-image: none;
+  mask-image: linear-gradient(#000 calc(100% - 200px), transparent);
 }
 .ending footer {
   position: relative;
@@ -1208,7 +1208,7 @@ html.is-at-ending {
   left: calc(50% - 213 / 2240 * var(--picture-width));
   width: calc(160 / 2240 * var(--picture-width));
   aspect-ratio: 160 / 100;
-  background: url("/preview/img/camp/tent-light.webp?v=54c9a100") center / 100% 100%;
+  background: url("/preview/img/camp/tent-light.webp?v=a78fe981") center / 100% 100%;
   transform: translate(-50%, -50%);
 }
 .footer-end {
@@ -1334,7 +1334,7 @@ html:not(.js) .ways-back .section-steps {
 }
 @media (min-width: 1000px) {
   #tour {
-    height: min(var(--screen-height), min(860px, 74vw) + 172px);
+    height: min(var(--screen-height), min(860px, 74vw) + 188px);
   }
 }
 @media (orientation: landscape) and (max-height: 559px) and (min-width: 560px) {

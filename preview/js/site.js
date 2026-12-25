@@ -1598,10 +1598,11 @@ function layOut() {
   const height = byId('stage').clientHeight || innerHeight;
   const narrow = width <= 820;
   const mode = layoutMode();
-  const headerBottom = sizeHeader({ width, height, narrow, short: height < 560 });
-  const top = headerBottom + (narrow ? 20 : mode === 'beside' ? 10 : 16);
+  const short = height < 560;
+  const headerBottom = sizeHeader({ width, height, narrow, short });
+  const top = headerBottom + (narrow ? 20 : short ? 10 : 18);
   const chaptersShow = placeSlider();
-  const bottom = height - byId('slider-box').offsetHeight - (chaptersShow ? 38 : 18) - (narrow ? 0 : 4);
+  const bottom = height - byId('slider-box').offsetHeight - (chaptersShow ? 38 : 18) - (narrow ? 0 : short ? 4 : 12);
   const besideHeight = Math.min(bottom - top - 12, width * 0.74, TALLEST.beside);
   const sizes = textSizes(mode, width, besideHeight);
   const heading = byId('stop-heading');
