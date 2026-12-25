@@ -439,6 +439,7 @@ html:not(.js) .shows-controls {
   color: var(--text-secondary);
   font-size: 0.875rem;
   margin-top: 2px;
+  text-wrap: balance;
 }
 .sky-views {
   list-style: none;
