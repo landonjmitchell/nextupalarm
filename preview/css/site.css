@@ -1335,7 +1335,7 @@ html:not(.js) .ways-back .section-steps {
 }
 @media (min-width: 1000px) {
   #tour {
-    height: min(var(--screen-height), min(860px, 74vw) + 188px);
+    height: min(var(--screen-height), 912px);
   }
 }
 @media (orientation: landscape) and (max-height: 559px) and (min-width: 560px) {
@@ -2014,10 +2014,10 @@ html:not(.tour-ready) :is(.wash-part, #previous-stop) {
   bottom: -12px;
 }
 #previous-stop {
-  left: 14px;
+  left: max(14px, var(--camp-side, 0px) - 50px);
 }
 #next-stop {
-  right: 14px;
+  right: max(14px, var(--camp-side, 0px) - 50px);
 }
 #next-stop .restart {
   display: none;

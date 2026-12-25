@@ -1474,7 +1474,7 @@ const SCREEN = { inset: 9, width: 242, height: 526.13 };
 const PICTURE_WIDTH = 603;
 const PICTURE_HEIGHT = 1311;
 const SCREEN_POINTS = 402;
-const TALLEST = { beside: 860, stacked: 820 };
+const TALLEST = { beside: 700, stacked: 820 };
 const ISLAND = { width: 126, height: 37.33, top: 11 };
 const FACING_STEP = 402;
 function layoutMode() {
@@ -1528,16 +1528,17 @@ function stackWords({ width, height, top, bottom }, sizes, wordsWidth) {
 function placeCamp(layout) {
   const { mode, width } = layout;
   const beside = mode === 'beside';
-  const inset = beside ? Math.max(28, width * 0.025) : 0;
   const scale = layout.screenHeight / CAMP_HEIGHT;
   const campWidth = CAMP_WIDTH * scale;
+  layout.trackReach = ((FACING_STEP * STOPS[LAST].facing) / 2) * scale;
+  const fromMiddle = trackX(LOOK_AROUND) - campWidth / 2;
+  const inset = beside ? Math.max(28, width * 0.025, width / 2 + fromMiddle) : 0;
   layout.campLeft = inset;
   layout.campRight = width - inset;
   layout.phoneReach = Math.max(
     0,
     beside ? (width - 2 * inset) * 0.38 - layout.screenWidth / 2 - 6 : width / 2 - layout.phoneWidth / 2 - 70,
   );
-  layout.trackReach = ((FACING_STEP * STOPS[LAST].facing) / 2) * scale;
   layout.stopWidth = (2 * layout.trackReach) / LAST;
   layout.dragDirection = layout.phoneReach >= layout.trackReach * 0.5 ? 1 : -1;
   const camp = byId('camp');
@@ -1548,9 +1549,9 @@ function placeCamp(layout) {
     left: px(inset),
     right: px(inset),
   });
-  const left = width / 2 - campWidth / 2 - inset + trackX(LOOK_AROUND);
+  byId('stage').style.setProperty('--camp-side', px(inset));
   campLayers().forEach(({ style }) => {
-    style.left = px(left);
+    style.left = px(width / 2 - inset + fromMiddle);
     style.width = px(campWidth);
   });
 }
@@ -1603,7 +1604,7 @@ function layOut() {
   const top = headerBottom + (narrow ? 20 : short ? 10 : 18);
   const chaptersShow = placeSlider();
   const bottom = height - byId('slider-box').offsetHeight - (chaptersShow ? 38 : 18) - (narrow ? 0 : short ? 4 : 12);
-  const besideHeight = Math.min(bottom - top - 12, width * 0.74, TALLEST.beside);
+  const besideHeight = Math.min(bottom - top - 12, TALLEST.beside);
   const sizes = textSizes(mode, width, besideHeight);
   const heading = byId('stop-heading');
   heading.style.fontSize = px(sizes.heading);
