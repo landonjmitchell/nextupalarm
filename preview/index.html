@@ -13,7 +13,7 @@
 <link rel="icon" href="/preview/icon-192.png" sizes="192x192" type="image/png" />
 <link rel="apple-touch-icon" href="/preview/apple-touch-icon.png" />
 <link rel="preload" as="font" type="font/woff" href="/preview/fonts/national-park-400.woff?v=6a48c406" crossorigin />
-<link rel="stylesheet" href="/preview/css/site.css?v=8c28f1a0" />
+<link rel="stylesheet" href="/preview/css/site.css?v=a6f5b40e" />
     <link rel="canonical" href="https://nextup.fm/" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Next&nbsp;Up:&nbsp;Daily Podcast Player" />
@@ -68,7 +68,7 @@
         true,
       );
     </script>
-    <script src="/preview/js/site.js?v=b22c03b5" defer></script>
+    <script src="/preview/js/site.js?v=118ed215" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#features">Skip the tour</a>
@@ -193,7 +193,7 @@
         </div>
       </section>
       <a class="back-to-top is-in-place" href="#tour"
-        ><svg class="icon icon-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span><span class="visually-hidden">Back to </span>Top</span></a
+        ><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg><span><span class="visually-hidden">Back to </span>Top</span></a
       >
       <div class="steps-in-place"><div class="section-steps" role="group" aria-label="Sections">
   <button type="button" aria-label="Previous section"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg></button>
@@ -1022,8 +1022,16 @@
   <div class="sky-edge is-foot" aria-hidden="true" hidden></div>
   <div class="window-foot">
     <canvas class="day-sky is-foot" width="1" aria-hidden="true"></canvas>
+    <div class="ridge-marks"><div class="section-steps" role="group" aria-label="Sections">
+  <button type="button" aria-label="Previous section"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg></button>
+  <button type="button" aria-label="Next section"><svg class="icon icon-section-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 10.1 12 14.2l4.1-4.1" /></svg></button>
+</div></div>
+  </div>
+</div>
+<div class="ridge-track is-line at-foot" aria-hidden="true">
+  <div class="window-foot">
     <div class="ridge-marks">
-      <svg class="ridge-line" aria-hidden="true">
+      <svg class="ridge-line">
         <image class="hood-light" href="/preview/img/camp/hood-light.webp?v=d690608c" />
         <clipPath id="over-ridge"><path /></clipPath>
         <g clip-path="url(#over-ridge)">
@@ -1071,10 +1079,6 @@
         </g>
         <path class="outline" />
       </svg>
-      <div class="section-steps" role="group" aria-label="Sections">
-  <button type="button" aria-label="Previous section"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg></button>
-  <button type="button" aria-label="Next section"><svg class="icon icon-section-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 10.1 12 14.2l4.1-4.1" /></svg></button>
-</div>
     </div>
   </div>
 </div>

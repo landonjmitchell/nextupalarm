@@ -930,12 +930,16 @@ html:has(.day) {
   opacity: var(--shown, 0);
 }
 .ridge-line {
-  opacity: var(--line-stays, 1);
   position: absolute;
   left: var(--left);
   bottom: calc(var(--foot) * 1px - 2px);
   display: block;
   overflow: visible;
+  transition: opacity 0.9s ease-in-out;
+}
+.ridge-line.is-gone {
+  opacity: 0;
+  transition-delay: 0.8s;
 }
 .ridge-line .outline {
   fill: none;
@@ -1081,14 +1085,23 @@ html:has(.day) {
     display: inline-flex;
     position: fixed;
     z-index: 8;
-    left: max(28px, 2.5vw);
+    left: calc(max(28px, 2.5vw) - 13px);
     bottom: 20px;
-    color: var(--moss);
+    gap: 0;
+    margin: 0;
+    color: #ffffff9e;
     opacity: 0;
     visibility: hidden;
     transition:
       opacity 0.4s,
       visibility 0.4s;
+  }
+  .back-to-top.is-in-place .icon {
+    --size: 44;
+  }
+  html.js .back-to-top.is-in-place:hover {
+    color: var(--text);
+    text-decoration: none;
   }
   html.js .back-to-top.is-in-place.is-shown {
     opacity: 1;
@@ -1126,6 +1139,9 @@ html:has(.day) {
   }
   :root {
     --ridge-room: 4.75rem;
+  }
+  .ridge-line.is-gone {
+    transition-delay: 0s;
   }
   .day .section-steps {
     bottom: 0;

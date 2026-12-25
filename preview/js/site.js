@@ -2286,7 +2286,7 @@ const SKY_COLORS = [
   { hour: 99, name: 'late' },
 ];
 const ORB_RADIUS = 8;
-const LINE_FADE = 150;
+const LINE_GOES_BEFORE = { withMoon: 240, onPhone: 120, atLatest: 60 };
 const BEHIND = { down: { along: 0.9, under: 32 }, up: { along: 0, under: 0 } };
 function withPaces(places) {
   const paces = places.slice(1).map(({ y, hour }, i) => (hour - places[i].hour) / (y - places[i].y));
@@ -2371,15 +2371,18 @@ function startDay() {
     const rest = topOf(ending);
     const [behind, over] = findAll('.day-sky-track');
     behind.style.height = px(topOf(footer) - start);
-    over.style.height = px(topOf(footer) + footer.offsetHeight - start);
-    find('.ridge-track').style.height = px(rest + foot - start);
+    const toTheEnd = px(topOf(footer) + footer.offsetHeight - start);
+    over.style.height = toTheEnd;
+    find('.ridge-track.is-line').style.height = toTheEnd;
+    find('.ridge-track:not(.is-line)').style.height = px(rest + foot - start);
     const row = topOf(intro) + intro.offsetHeight + parseFloat(getComputedStyle(nav).marginTop);
     const hasLinksOnTop = getComputedStyle(nav).position === 'sticky';
     const atReviews = topOf(find('#reviews'));
     const restsAt = rest + foot - height;
-    const lineGoes = restsAt - LINE_FADE;
     const places = [intro, ...linked, find('#good-to-know'), ending].map(topOf);
     const [atIntro, atPodcasts, atAlarms, atSleep, atSky, atPrice, atFacts, atEnding] = places;
+    const { withMoon, onPhone, atLatest } = LINE_GOES_BEFORE;
+    const lineGoes = Math.max(restsAt - (hasLinksOnTop ? withMoon : onPhone), Math.min(atPrice, restsAt - atLatest));
     const hours = withPaces([
       { y: atIntro - height * 0.35, hour: 4.6 },
       { y: mix(atIntro, atPodcasts, 0.6), hour: 6.2 },
@@ -2449,7 +2452,7 @@ function startDay() {
     const { height, atIntro, restsAt, lineGoes } = sizes;
     const covers = smooth(shareBetween(atIntro - height * 0.7, atIntro - height * 0.42, scrollY));
     day.style.setProperty('--shown', shown);
-    day.style.setProperty('--line-stays', 1 - smooth(shareBetween(lineGoes, restsAt, scrollY)));
+    find('.ridge-line').classList.toggle('is-gone', scrollY > lineGoes);
     steps.classList.toggle('is-shown', shown > 0.5);
     const stays = 1 - smooth(shareBetween(restsAt + 60, restsAt + 170, scrollY));
     skyAtFoot.style.opacity = covers * stays;
