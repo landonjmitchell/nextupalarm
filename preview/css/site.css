@@ -473,6 +473,9 @@ html:not(.js) .shows-controls {
   color: var(--tint);
   white-space: nowrap;
 }
+.price-table thead :is(th, td) {
+  padding-top: 0;
+} 
 .price-table thead th {
   vertical-align: baseline;
 } 
@@ -486,7 +489,7 @@ html:not(.js) .shows-controls {
 .price-table th:first-child,
 .price-table td:first-child {
   text-align: left;
-  padding-left: 0;
+  padding-inline: 0;
 }
 .price-table .icon {
   --size: 22;
@@ -796,10 +799,10 @@ html:not(.js) .shows-controls {
   }
   .price-table th,
   .price-table td {
-    padding: 10px 8px;
+    padding: 8px 5px;
   }
   .price-table th small {
-    margin: 0 -8px;
+    margin: 0 -5px;
   } 
   .day :is(#reviews, #good-to-know) {
     --section-space: 3rem;
