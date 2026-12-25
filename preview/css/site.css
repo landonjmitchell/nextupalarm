@@ -596,19 +596,6 @@ html:not(.js) .shows-controls {
   .day .feature-list .icon {
     margin: 0 0 0 -2px;
   }
-  .sky-views {
-    container-type: inline-size;
-    --words: calc((100cqw - 56px) / 3);
-    display: flex;
-    gap: 16px;
-  }
-  .sky-views li {
-    flex: none;
-    width: calc((var(--words) * 2 - 4px) / 3);
-  }
-  .sky-views li:last-child {
-    margin-left: 12px;
-  }
   .section .price-grid {
     row-gap: 0;
     grid-template-rows: auto auto 1fr auto auto;
