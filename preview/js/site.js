@@ -1718,6 +1718,7 @@ function layOut() {
     phoneShift: 0,
   };
   placeCamp(tour.layout);
+  placeSlider();
   placePhone(tour.layout);
   drawTabBar();
   placeWords();
@@ -2512,6 +2513,7 @@ function startDay() {
   document.fonts.ready.then(measure);
 }
 const GLIDE_TIME = 1200;
+const LEFT_THE_TOP = 0.25;
 const NUDGE = { by: 4, time: 450 };
 const NEXT_UP_TINT = 'var(--moss)';
 function nudge(arrow, by) {
@@ -2526,6 +2528,7 @@ function nudge(arrow, by) {
 function startSectionSteps() {
   const ups = document.querySelectorAll('.section-steps button:first-child');
   const downs = document.querySelectorAll('.section-steps button:last-child');
+  const toTop = document.querySelector('.back-to-top.is-in-place');
   const ending = byId('closing');
   const sections = [byId('tour'), ...document.querySelectorAll('.day .intro, .day .section'), ending];
   const findStops = () => {
@@ -2546,6 +2549,7 @@ function startSectionSteps() {
   const stopAbove = () => stops.findLast(({ y }) => y < place() - 8);
   const stopBelow = () => stops.find(({ y }) => y > place() + 8);
   const paint = () => {
+    toTop.classList.toggle('is-shown', scrollY > innerHeight * LEFT_THE_TOP);
     [
       [ups, stopAbove()],
       [downs, stopBelow()],

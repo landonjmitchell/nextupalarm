@@ -1064,7 +1064,8 @@ html:has(.day) {
     translate: 0 -2px;
   }
 }
-.steps-in-place {
+.steps-in-place,
+.back-to-top.is-in-place {
   display: none;
 }
 @media (min-width: 1400px) {
@@ -1075,7 +1076,25 @@ html:has(.day) {
     right: calc(max(28px, 2.5vw) - 13px);
     bottom: 20px;
   }
-  :is(.day, .ways-back) .section-steps {
+  html.js .back-to-top.is-in-place {
+    display: inline-flex;
+    position: fixed;
+    z-index: 8;
+    left: max(28px, 2.5vw);
+    bottom: 20px;
+    color: var(--moss);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.4s,
+      visibility 0.4s;
+  }
+  html.js .back-to-top.is-in-place.is-shown {
+    opacity: 1;
+    visibility: visible;
+  }
+  .day .section-steps,
+  .footer-end .ways-back {
     display: none;
   }
 }
@@ -2271,6 +2290,13 @@ html:not(.tour-ready) :is(.wash-part, #previous-stop) {
     --margin: max(24px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
     width: calc(min(1120px, 100% - 2 * var(--margin)) - 120px);
     bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--slider-lift, 0px)); 
+  }
+}
+@media (min-width: 1400px) {
+  #slider-box {
+    --clear-of-arrows: calc(max(28px, 2.5vw) + 113px);
+    --inside-camp: calc(var(--camp-side, 0px) + 3vw);
+    width: calc(max(1120px, 100% - 2 * max(var(--clear-of-arrows), var(--inside-camp))) - 120px);
   }
 }
 @media (max-width: 820px) {
