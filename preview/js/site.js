@@ -19,7 +19,7 @@ const STOPS = [
     spoken: 'Meet Next Up, your new daily podcast player.',
     phone:
       'On the phone: Next Up’s home screen at 9:41 AM, under a morning sky over Mt. Hood and the lake. Hidden Brain plays in Now Playing, with the play controls, the sleep timer and the volume, and tomorrow’s 7:15 AM alarm with History Daily sits above it.',
-    screen: { picture: 's1-home.ui' },
+    screen: { picture: 's1-now-playing.ui' },
   },
   {
     name: 'Search',
@@ -109,7 +109,7 @@ const STOPS = [
     line: ['Change the speed, skip ahead, / start a sleep timer, / and choose what plays next.'],
     spoken: 'Control what’s playing, see what’s next.',
     phone:
-      'On the phone: Now Playing at 7:40 PM, with LeVar Burton Reads playing, playback controls, and the next episode listed below.',
+      'On the phone: Now Playing at 7:40 PM, with Liftoff’s episode “171: Apollo 17” playing, its chapters marked along the bar. Below it, the playback controls, buttons for the transcript and the chapters, and the next episode in line.',
     screen: { picture: 's4-now-playing.ui' },
   },
   {
@@ -266,7 +266,7 @@ const tour = {
   inView: true,
   layout: null,
 };
-const MEDIA_VERSION = '?v=7dfda15b';
+const MEDIA_VERSION = '?v=d34f8bf7';
 const pictureURL = (name) => `tour/screens/${name}.webp${MEDIA_VERSION}`;
 const interfaceURL = (name) => `tour/ui/${name}.webp${MEDIA_VERSION}`;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
