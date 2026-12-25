@@ -482,7 +482,7 @@ html:not(.js) .shows-controls {
 } 
 .price-table tbody th {
   font: inherit;
-  color: var(--text-secondary);
+  color: var(--text);
 }
 .price-table tbody th span {
   white-space: nowrap;
