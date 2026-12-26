@@ -269,6 +269,7 @@ function timeOf(stop) {
 const byId = (id) => document.getElementById(id);
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 const px = (number) => `${number}px`;
+const shift = (pixels) => `translateX(${pixels.toFixed(2)}px)`;
 const mix = (from, to, share) => from + (to - from) * share;
 const shareBetween = (from, to, value) => clamp((value - from) / (to - from), 0, 1);
 const smooth = (share) => share * share * (3 - 2 * share);
@@ -660,6 +661,21 @@ function placeWords() {
   }
   fitHeading();
 }
+function drawWords() {
+  const { layout, position } = tour;
+  const words = byId('stop-words').style;
+  const mover = byId('words-mover').style;
+  if (layout.mode === 'beside') {
+    const stop = wordsStop();
+    words.transform = 'none';
+    mover.transform = shift(layout.width / 2 + layout.phoneShift - phoneX(stop));
+    mover.opacity = Math.max(0, 1 - (Math.abs(position - stop) / 0.42) ** 2).toFixed(3);
+  } else {
+    words.transform = shift(layout.onPhone ? 0 : Math.min(layout.phoneShift, layout.wordsReach));
+    mover.transform = '';
+    mover.opacity = '';
+  }
+}
 function drawWash() {
   const { layout } = tour;
   if (!layout) return;
@@ -717,10 +733,11 @@ function showWords(stop, fades) {
     tour.wordsShown = stop;
     const heading = byId('stop-heading');
     heading.innerHTML = headingHTML(stop, STOPS[stop].screen.ending || '');
-    heading.classList.toggle('is-arriving', !reduceMotion && !isResting());
+    heading.classList.toggle('is-arriving', !isResting());
     words.style.setProperty('--tint', chapterOf(stop).tint);
     placeWords();
     placeShades();
+    if (tour.layout) drawWords();
     words.classList.add('no-transition');
     words.style.setProperty('--slide', px(tour.direction * SLIDE));
     void words.offsetWidth; 
@@ -1805,7 +1822,6 @@ function layOut() {
   placePlay();
 }
 const SETTLED = 0.004; 
-const shift = (pixels) => `translateX(${pixels.toFixed(2)}px)`;
 function drawPosition() {
   const { layout, position } = tour;
   if (!layout) return;
@@ -1816,18 +1832,7 @@ function drawPosition() {
   byId('download').style.transform = shift(phoneShift);
   byId('camp-strips').style.transform = shift(phoneShift - along);
   drawWash();
-  const words = byId('stop-words').style;
-  const mover = byId('words-mover').style;
-  if (layout.mode === 'beside') {
-    const stop = tour.wordsShown ?? tour.current;
-    words.transform = 'none';
-    mover.transform = shift(layout.width / 2 + phoneShift - phoneX(stop));
-    mover.opacity = Math.max(0, 1 - (Math.abs(position - stop) / 0.42) ** 2).toFixed(3);
-  } else {
-    words.transform = shift(layout.onPhone ? 0 : Math.min(phoneShift, layout.wordsReach));
-    mover.transform = '';
-    mover.opacity = '';
-  }
+  drawWords();
   blendCamp();
 }
 let lastPosition = -1;

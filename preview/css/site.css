@@ -1957,14 +1957,17 @@ body.hush-heading #heading-shade {
 #stop-heading .turning {
   transition: opacity 0.6s ease-in-out;
 }
+@media (prefers-reduced-motion: reduce) {
+  #stop-heading .turning {
+    transition: opacity 0.6s ease-in-out !important;
+  }
+}
 #stop-heading .joins,
 #measure-heading .joins {
   display: inline-block;
 }
-@media (prefers-reduced-motion: no-preference) {
-  #stop-heading .joins {
-    animation: join 0.6s ease-in-out;
-  }
+#stop-heading .joins {
+  animation: join 0.6s ease-in-out;
 }
 #stop-heading.is-arriving .turning:not(:first-child) {
   animation: join 0.6s ease-in-out 0.4s backwards;
