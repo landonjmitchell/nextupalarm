@@ -24,12 +24,13 @@ const STOPS = [
     strip: 'tue-1120',
     facing: 1,
     tabBar: 'coral-pod',
-    dwell: 12700,
+    dwell: 13200,
     heading: 'Find your daily dose of<br><span class="turning tinted">{ending}</span>',
     line: [
       'Search shows, episodes, and topics, / or import your shows from Apple Podcasts / and other podcast apps.',
       'Search shows, episodes, and topics, / or import your shows / from Apple Podcasts / and other podcast apps.',
       'Search shows, episodes, / and topics, or import / your shows from Apple Podcasts / and other podcast apps.',
+      'Search shows, episodes, / and topics, / or import your shows / from Apple Podcasts / and other podcast apps.',
     ],
     spoken: 'Find your daily dose of good news, sports updates, cozy mysteries, standup comedy, or science.',
     phone:
@@ -39,7 +40,7 @@ const STOPS = [
       ending: 'good news.',
       highlight: searchRow(436),
       highlightLeads: true,
-      turnsFrom: 1800,
+      turnsFrom: 2300,
       turnsEvery: 14710,
       turns: [
         [0, { ending: 'sports updates.', highlight: searchRow(515) }],
@@ -58,7 +59,7 @@ const STOPS = [
     strip: 'tue-1430',
     facing: 2,
     tabBar: 'coral-pod',
-    dwell: 12350,
+    dwell: 12850,
     heading: '<span class="turning">{ending}</span>',
     line: [
       'Get new episodes as they come out, / download them, and save your favorites.',
@@ -72,7 +73,7 @@ const STOPS = [
     screen: {
       picture: 's3-library',
       ending: '<span class="tinted">Subscribe</span> to<br>the shows you love.',
-      turnsFrom: 2500,
+      turnsFrom: 3000,
       turnsEvery: 12500,
       turns: [
         [
@@ -106,6 +107,7 @@ const STOPS = [
     line: [
       'Change the playback speed, / or read along with a transcript. // Pick the next episode / from the show or your Queue.',
       'Change the playback speed, / or read along with a transcript. // Pick the next episode from the show or your Queue.',
+      'Change the playback speed, / or read along / with a transcript. // Pick the next episode / from the show or your Queue.',
     ],
     spoken: 'Pick what’s playing, see what’s next.',
     phone:
@@ -118,7 +120,7 @@ const STOPS = [
     strip: 'tue-2130',
     facing: 4,
     tabBar: 'peach-nu',
-    dwell: 9200,
+    dwell: 9700,
     heading: 'Set an alarm that<br><span class="turning">{ending}</span>',
     line: [
       'Pick a show, a time, and alarm settings. // New episodes download while you sleep.',
@@ -131,7 +133,7 @@ const STOPS = [
     screen: {
       picture: 's5-editor',
       ending: 'plays a <span class="tinted">podcast</span>.',
-      turnsFrom: 2300,
+      turnsFrom: 2800,
       turnsEvery: 9700,
       turns: [
         [0, { ending: 'rings an <span class="tinted">alarm sound</span>.', picture: 's5-editor-sound' }],
@@ -154,7 +156,7 @@ const STOPS = [
     strip: 'tue-2230',
     facing: 5,
     tabBar: 'lav-sleep',
-    dwell: 10500,
+    dwell: 11000,
     heading: 'Drift off to<br><span class="turning tinted">{ending}</span>',
     line: [
       'Fall asleep to a podcast or sleep sounds. // Start a timer, or play to the end of the episode.',
@@ -167,7 +169,7 @@ const STOPS = [
       picture: 's6-a',
       recording: 's6',
       ending: 'a bedtime story.',
-      turnsFrom: 2700,
+      turnsFrom: 3200,
       turnsEvery: 10650,
       turns: [
         [0, { ending: 'white noise.', picture: 's6-b' }],
@@ -698,7 +700,9 @@ function showWords(stop, fades) {
   const words = byId('stop-words');
   const put = () => {
     tour.wordsShown = stop;
-    byId('stop-heading').innerHTML = headingHTML(stop, STOPS[stop].screen.ending || '');
+    const heading = byId('stop-heading');
+    heading.innerHTML = headingHTML(stop, STOPS[stop].screen.ending || '');
+    heading.classList.toggle('is-arriving', !reduceMotion && !isResting());
     words.style.setProperty('--tint', chapterOf(stop).tint);
     placeWords();
     placeShades();
@@ -728,14 +732,16 @@ function showWords(stop, fades) {
 const turningPart = (stop) => (tour.wordsShown === stop ? byId('stop-heading').querySelector('.turning') : null);
 function fadeEnding(stop) {
   const part = turningPart(stop);
-  if (part) part.style.opacity = 0;
+  if (!part) return;
+  byId('stop-heading').classList.remove('is-arriving');
+  part.style.opacity = 0;
 }
 function showEnding(stop, ending) {
   const part = turningPart(stop);
   if (!part) return;
   const heading = byId('stop-heading');
   const before = heading.offsetTop;
-  part.innerHTML = ending;
+  if (part.innerHTML !== ending) part.innerHTML = ending; 
   part.style.opacity = 1;
   placeWords();
   placeShades();
@@ -1709,6 +1715,10 @@ function layOut() {
   const mode = layoutMode();
   const short = height < 560;
   tour.hasRoomForRows = mode === 'beside' && !short;
+  byId('tour').classList.toggle(
+    'has-room',
+    tour.hasRoomForRows,
+  ); 
   const headerBottom = sizeHeader({ width, height, narrow, short });
   const top = headerBottom + (narrow ? 20 : short ? 10 : 18);
   const chaptersShow = placeSlider();

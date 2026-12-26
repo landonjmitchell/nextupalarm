@@ -1958,6 +1958,17 @@ body.hush-heading #heading-shade {
     animation: join 0.6s ease-in-out;
   }
 }
+#stop-heading.is-arriving .turning:not(:first-child) {
+  animation: join 0.6s ease-in-out 0.55s backwards;
+}
+#stop-heading.is-arriving .turning:first-child .tinted {
+  animation: tint 0.6s ease-in-out 0.55s backwards;
+}
+@keyframes tint {
+  from {
+    color: inherit;
+  }
+}
 @keyframes join {
   from {
     opacity: 0;
@@ -1969,8 +1980,8 @@ body.hush-heading #heading-shade {
     opacity 0.6s ease-in-out,
     color 0.6s;
 }
-#stop-words.is-beside-phone #stop-line {
-  font-weight: 500;
+#tour.has-room :is(#stop-line, #measure-line) {
+  font-weight: 600;
 }
 #stop-words.is-beside-phone #stop-heading,
 #stop-words.is-beside-phone #stop-line {
