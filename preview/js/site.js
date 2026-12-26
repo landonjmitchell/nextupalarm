@@ -206,7 +206,7 @@ const STOPS = [
     ],
     spoken: 'Wake up to your morning podcast, a classic alarm sound, or a sound, then your podcast.',
     phone:
-      'On the phone: the sky brightens to sunrise over Mt. Hood. Then three ways the 7:15 AM alarm can go, one after another: it plays History Daily; or it rings with an alarm sound; or the iPhone’s alert shows a Next Up button that starts the podcast.',
+      'On the phone: the sky brightens to sunrise over Mt. Hood, and the 7:15 AM alarm plays History Daily. Then two other ways it can go, one after the other: it rings with an alarm sound; or the iPhone’s alert shows a Next Up button that starts the podcast.',
     screen: {
       picture: '',
       ending: 'your morning podcast.',
