@@ -11,12 +11,9 @@ const STOPS = [
     facing: 0,
     tabBar: 'moss-nu',
     dwell: 4500,
-    heading: 'Meet Next Up,<br><span class="subheading">your new daily podcast player.</span>',
-    line: [
-      'A podcast player with a built-in alarm clock, / sleep timer, and white noise machine, / under a sky that follows your day.',
-      'A podcast player / with a built-in alarm clock, / sleep timer, and white noise machine, / under a sky that follows your day.',
-    ],
-    spoken: 'Meet Next Up, your new daily podcast player.',
+    heading: 'Meet Next Up,<br><span class="tinted">a daily podcast player.</span>',
+    line: ['With a built-in alarm clock, / sleep timer, and white noise machine, / under a sky that follows your day.'],
+    spoken: 'Meet Next Up, a daily podcast player.',
     phone:
       'On the phone: Next Up’s home screen at 9:41 AM, under a morning sky over Mt. Hood and the lake. Hidden Brain plays in Now Playing, with the play controls, the sleep timer and the volume, and tomorrow’s 7:15 AM alarm with History Daily sits above it.',
     screen: { picture: 's1-now-playing.ui' },
