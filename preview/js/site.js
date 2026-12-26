@@ -2308,7 +2308,7 @@ const SKY_COLORS = [
   { hour: 99, name: 'late' },
 ];
 const ORB_RADIUS = 8;
-const LINE_GOES_BEFORE = { withMoon: 240, onPhone: 120, atLatest: 60 };
+const LINE_GOES_BEFORE = { early: 240, atLatest: 60 };
 const BEHIND = { down: { along: 0.9, under: 32 }, up: { along: 0, under: 0 } };
 function withPaces(places) {
   const paces = places.slice(1).map(({ y, hour }, i) => (hour - places[i].hour) / (y - places[i].y));
@@ -2401,8 +2401,8 @@ function startDay() {
     const restsAt = rest + foot - height;
     const places = [intro, ...linked, find('#good-to-know'), ending].map(topOf);
     const [atIntro, atPodcasts, atAlarms, atSleep, atSky, atPrice, atFacts, atEnding] = places;
-    const { withMoon, onPhone, atLatest } = LINE_GOES_BEFORE;
-    const lineGoes = Math.max(restsAt - (hasLinksOnTop ? withMoon : onPhone), Math.min(atPrice, restsAt - atLatest));
+    const { early, atLatest } = LINE_GOES_BEFORE;
+    const lineGoes = Math.max(restsAt - early, Math.min(atPrice, restsAt - atLatest));
     const hours = withPaces([
       { y: atIntro - height * 0.35, hour: 4.6 },
       { y: mix(atIntro, atPodcasts, 0.6), hour: 6.2 },

@@ -930,9 +930,11 @@ html:has(.day) {
   overflow: visible;
   transition: opacity 0.9s ease-in-out;
 }
-.ridge-line.is-gone {
-  opacity: 0;
-  transition-delay: 0.8s;
+@media (min-width: 1400px) {
+  .ridge-line.is-gone {
+    opacity: 0;
+    transition-delay: 0.8s;
+  }
 }
 .ridge-line .outline {
   fill: none;
@@ -1128,9 +1130,6 @@ html:has(.day) {
   }
   :root {
     --ridge-room: 4.75rem;
-  }
-  .ridge-line.is-gone {
-    transition-delay: 0s;
   }
   .day .section-steps {
     bottom: 0;
