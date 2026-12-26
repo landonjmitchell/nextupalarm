@@ -1510,7 +1510,6 @@ html:not(.js) .ways-back .section-steps {
 #site-header .site-nav a {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   height: 44px;
   border-bottom: 2px solid rgba(255, 255, 255, 0.3);
   color: rgba(255, 255, 255, 0.86);
@@ -1525,14 +1524,24 @@ html:not(.js) .ways-back .section-steps {
   border-color: #fff;
   color: #fff;
 }
-#site-header .site-nav .icon {
-  --size: 18;
-  margin-right: -3px;
+#site-header .site-nav .download-link {
+  justify-content: center;
+  border: 2px solid var(--moss);
+  border-radius: 10px;
+  color: var(--moss);
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+#site-header .site-nav .download-link:hover {
+  border-color: var(--moss);
+  background: var(--moss);
+  color: var(--on-white);
 }
 @media (min-width: 1024px) {
   #site-header .site-nav {
     display: grid;
-    grid-template-columns: repeat(4, clamp(108px, 9.4vw, 144px));
+    grid-template-columns: repeat(3, clamp(108px, 9.4vw, 144px));
     gap: 16px;
   }
   #site-header .site-nav + .get-app {
