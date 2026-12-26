@@ -1959,10 +1959,10 @@ body.hush-heading #heading-shade {
   }
 }
 #stop-heading.is-arriving .turning:not(:first-child) {
-  animation: join 0.6s ease-in-out 0.55s backwards;
+  animation: join 0.6s ease-in-out 0.4s backwards;
 }
 #stop-heading.is-arriving .turning:first-child .tinted {
-  animation: tint 0.6s ease-in-out 0.55s backwards;
+  animation: tint 0.6s ease-in-out 0.4s backwards;
 }
 @keyframes tint {
   from {
