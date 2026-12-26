@@ -180,7 +180,7 @@ const STOPS = [
     strip: 'l0115',
     facing: 6,
     dwell: 13600,
-    heading: 'See the night sky<br>where you are.',
+    heading: 'See the <span class="tinted">night sky</span><br>where you are.',
     line: [
       'The sun, moon, and stars move / as they do outside your window. // Turn on Constellations / to see their shapes.',
       'The sun, moon, and stars move / as they do outside your window. // Turn on Constellations to see their shapes.',
