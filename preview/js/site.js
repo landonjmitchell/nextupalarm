@@ -279,7 +279,7 @@ const tour = {
   layout: null,
   hasRoomForRows: true,
 };
-const MEDIA_VERSION = '?v=89d59baf';
+const MEDIA_VERSION = '?v=c920dfb6';
 const pictureURL = (name) => `tour/screens/${name}.webp${MEDIA_VERSION}`;
 const interfaceURL = (name) => `tour/ui/${name}.webp${MEDIA_VERSION}`;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -307,10 +307,24 @@ function savePause(paused) {
   }
   listeners.forEach((listener) => listener(paused));
 }
-const STRIPS = ["l0115", "tue-0941", "tue-1030", "tue-1120", "tue-1230", "tue-1430", "tue-1530", "tue-1630", "tue-1730", "tue-1830", "tue-1905", "tue-1920", "tue-1940", "tue-1955", "tue-2015", "tue-2045", "tue-2130", "tue-2200", "tue-2230", "tue-2250", "wed-0015", "wed-0215", "wed-0315", "wed-0415", "wed-0515", "wed-0600", "wed-0620", "wed-0640", "wed-0650", "wed-0700", "wed-0715", "wed-0740"];
+const STRIPS = ["l0115", "tue-0941", "tue-1030", "tue-1120", "tue-1230", "tue-1430", "tue-1530", "tue-1630", "tue-1730", "tue-1830", "tue-1905", "tue-1920", "tue-1940", "tue-1955", "tue-2130", "tue-2230", "wed-0640", "wed-0650", "wed-0700", "wed-0715", "wed-0740"];
 const CAMP_WIDTH = 8442;
 const CAMP_HEIGHT = 2622;
-const SKIPPED = new Set(['tue-1330', 'tue-2315']);
+const SKIPPED = new Set([
+  'tue-1330',
+  'tue-2015',
+  'tue-2045',
+  'tue-2200',
+  'tue-2250',
+  'tue-2315',
+  'wed-0015',
+  'wed-0215',
+  'wed-0315',
+  'wed-0415',
+  'wed-0515',
+  'wed-0600',
+  'wed-0620',
+]);
 const SUNRISE = ['wed-0640', 'wed-0650', 'wed-0700', 'wed-0715'];
 const SUNRISE_STEPS = [
   [0, 1000, 'wed-0640', 'wed-0650'],
@@ -318,7 +332,7 @@ const SUNRISE_STEPS = [
   [2000, 5000, 'wed-0700', 'wed-0715'],
 ];
 const SUNRISE_LENGTH = 5000;
-const stripURL = (name) => `tour/strips/${name}.webp?v=bcf82e57`;
+const stripURL = (name) => `tour/strips/${name}.webp?v=539384da`;
 const minuteOf = (name) =>
   (name.startsWith('wed') ? 24 * 60 : 0) + Number(name.slice(4, 6)) * 60 + Number(name.slice(6, 8));
 function stripsAlong(from, to, arrival) {
@@ -1569,9 +1583,6 @@ const SCREEN_POINTS = 402;
 const TALLEST = { beside: 700, stacked: 820 };
 const ISLAND = { width: 126, height: 37.33, top: 11 };
 const FACING_STEP = 402;
-const LYRA_REACH = 1570;
-const MOST_TURN = 470;
-const LYRA_ROOM = 24;
 function layoutMode() {
   const wide = innerWidth >= 1000 && innerHeight >= 560;
   const onItsSide = innerHeight < 560 && innerWidth >= innerHeight * 1.3 && innerWidth >= 560;
@@ -1630,8 +1641,6 @@ function placeCamp(layout) {
   layout.trackReach = ((FACING_STEP * STOPS[LAST].facing) / 2) * scale;
   const fromMiddle = trackX(LOOK_AROUND) - campWidth / 2;
   const inset = beside ? Math.max(28, width * 0.025, width / 2 + fromMiddle) : 0;
-  const toLyra = beside ? 0 : Math.max(0, LYRA_REACH * scale + LYRA_ROOM - width / 2);
-  layout.turnToLyra = toLyra <= MOST_TURN * scale ? toLyra : 0;
   layout.campLeft = inset;
   layout.campRight = width - inset;
   layout.phoneReach = Math.max(
@@ -1755,7 +1764,6 @@ function layOut() {
 }
 const SETTLED = 0.004; 
 const shift = (pixels) => `translateX(${pixels.toFixed(2)}px)`;
-const nearLookAround = (position) => smooth(1 - Math.min(1, Math.abs(position - LOOK_AROUND)));
 function drawPosition() {
   const { layout, position } = tour;
   if (!layout) return;
@@ -1764,7 +1772,7 @@ function drawPosition() {
   layout.phoneShift = phoneShift;
   byId('phone').style.transform = shift(phoneShift);
   byId('download').style.transform = shift(phoneShift);
-  byId('camp-strips').style.transform = shift(phoneShift - along + layout.turnToLyra * nearLookAround(position));
+  byId('camp-strips').style.transform = shift(phoneShift - along);
   drawWash();
   const words = byId('stop-words').style;
   const mover = byId('words-mover').style;
