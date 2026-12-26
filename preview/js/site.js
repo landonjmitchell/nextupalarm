@@ -279,7 +279,7 @@ const tour = {
   layout: null,
   hasRoomForRows: true,
 };
-const MEDIA_VERSION = '?v=8411848e';
+const MEDIA_VERSION = '?v=d34f8bf7';
 const pictureURL = (name) => `tour/screens/${name}.webp${MEDIA_VERSION}`;
 const interfaceURL = (name) => `tour/ui/${name}.webp${MEDIA_VERSION}`;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -332,7 +332,7 @@ const SUNRISE_STEPS = [
   [2000, 5000, 'wed-0700', 'wed-0715'],
 ];
 const SUNRISE_LENGTH = 5000;
-const stripURL = (name) => `tour/strips/${name}.webp?v=d2bc08fe`;
+const stripURL = (name) => `tour/strips/${name}.webp?v=f8af0ecc`;
 const minuteOf = (name) =>
   (name.startsWith('wed') ? 24 * 60 : 0) + Number(name.slice(4, 6)) * 60 + Number(name.slice(6, 8));
 function stripsAlong(from, to, arrival) {
