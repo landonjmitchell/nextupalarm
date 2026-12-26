@@ -109,6 +109,10 @@ const STOPS = [
       'Change the playback speed, / or read along with a transcript. // Pick the next episode from the show or your Queue.',
       'Change the playback speed, / or read along / with a transcript. // Pick the next episode / from the show or your Queue.',
     ],
+    lineOnPhones: [
+      'Change the speed, or read a transcript. // Pick the next episode / from the show or your Queue.',
+      'Change the speed, / or read a transcript. // Pick the next episode / from the show or your Queue.',
+    ],
     spoken: 'Pick what’s playing, see what’s next.',
     phone:
       'On the phone: Now Playing at 7:40 PM, with Liftoff’s episode “171: Apollo 17” playing, its chapters marked along the bar. Below it, the playback controls, buttons for the transcript and the chapters, and the next episode in line.',
@@ -231,7 +235,10 @@ const STOPS = [
     tabBar: 'moss-nu9',
     dwell: 5000,
     heading: 'Your new <span class="tinted">daily podcast player</span><br>is ready to download.',
-    line: ['Free on the App Store. / No account, no subscription. / No ads from Next Up, no data collected.'],
+    line: [
+      'Free on the App Store. / No account, no subscription. / No ads from Next Up, no data collected.',
+      'Free on the App Store. / No account, no subscription. / No ads from Next Up, / no data collected.',
+    ],
     spoken: 'Your new daily podcast player is ready to download.',
     phone:
       'On the phone: the Next Up app icon and Apple’s Download on the App Store badge, over the home screen at 7:40 AM, the sun just up beside Mt. Hood.',
@@ -280,6 +287,7 @@ const tour = {
   inView: true,
   layout: null,
   hasRoomForRows: true,
+  isOnPhone: false,
 };
 const MEDIA_VERSION = '?v=d34f8bf7';
 const pictureURL = (name) => `tour/screens/${name}.webp${MEDIA_VERSION}`;
@@ -534,7 +542,8 @@ function rowsOf(stop, width, size) {
     measure.textContent = row;
     return measure.offsetWidth <= width;
   };
-  const versions = STOPS[stop].line;
+  const { line, lineOnPhones } = STOPS[stop];
+  const versions = (tour.isOnPhone && lineOnPhones) || line;
   const rowsIn = (version) => version.split(/ \/\/? /);
   const fitting = versions.filter((version) => rowsIn(version).every(fits));
   if (!tour.hasRoomForRows) fitting.sort((one, other) => rowsIn(one).length - rowsIn(other).length);
@@ -550,16 +559,32 @@ function writeLine(line, stop, width, size) {
   });
   line.replaceChildren(...sentences);
 }
+function headingSizeFor(stop, width, fullSize) {
+  const measure = byId('measure-heading');
+  const fits = (size) => {
+    measure.style.cssText = `width:${width}px;font-size:${size}px`;
+    const lineHeight = parseFloat(getComputedStyle(measure).lineHeight) || size * 1.1;
+    return endingsOf(stop).every((ending) => {
+      measure.innerHTML = headingHTML(stop, ending);
+      const written = measure.querySelectorAll('br').length + 1;
+      return Math.round(measure.offsetHeight / lineHeight) <= written;
+    });
+  };
+  let size = fullSize;
+  while (size > fullSize * 0.7 && !fits(size)) size--;
+  return size;
+}
 function measureWords(width, sizes) {
   const heading = byId('measure-heading');
   const line = byId('measure-line');
   const { letterSpacing, wordSpacing, lineHeight } = getComputedStyle(heading);
   const key = [width, sizes.heading, sizes.line, letterSpacing, wordSpacing, lineHeight].join('|');
   if (key === measuredFor) return measured;
-  heading.style.cssText = `width:${width}px;font-size:${sizes.heading}px`;
   measuredFor = key;
   measured = { heading: 0, line: 0 };
   STOPS.forEach((_, i) => {
+    const size = tour.isOnPhone ? headingSizeFor(i, width, sizes.heading) : sizes.heading;
+    heading.style.cssText = `width:${width}px;font-size:${size}px`;
     endingsOf(i).forEach((ending) => {
       heading.innerHTML = headingHTML(i, ending);
       measured.heading = Math.max(measured.heading, heading.offsetHeight);
@@ -605,22 +630,13 @@ function placeBeside(stop) {
 function fitHeading() {
   const heading = byId('stop-heading');
   const fullSize = Number(heading.dataset.size) || 0;
-  if (!fullSize || tour.layout.mode === 'stacked') return;
+  if (!fullSize || (tour.layout.mode === 'stacked' && !tour.isOnPhone)) return;
   const stop = wordsStop();
-  const measure = byId('measure-heading');
-  const fits = (size) => {
-    measure.style.cssText = `width:${heading.offsetWidth}px;font-size:${size}px`;
-    const lineHeight = parseFloat(getComputedStyle(measure).lineHeight) || size * 1.1;
-    return endingsOf(stop).every((ending) => {
-      measure.innerHTML = headingHTML(stop, ending);
-      const written = measure.querySelectorAll('br').length + 1;
-      return Math.round(measure.offsetHeight / lineHeight) <= written;
-    });
-  };
-  let size = fullSize;
-  while (size > fullSize * 0.7 && !fits(size)) size--;
+  const size = headingSizeFor(stop, heading.offsetWidth, fullSize);
   heading.style.fontSize = px(size);
+  if (tour.isOnPhone) return;
   const line = byId('stop-line');
+  const measure = byId('measure-heading');
   const heights = endingsOf(stop).map((ending) => {
     measure.style.cssText = `width:${heading.offsetWidth}px;font-size:${size}px`;
     measure.innerHTML = headingHTML(stop, ending);
@@ -1594,9 +1610,11 @@ function layoutMode() {
   const onItsSide = innerHeight < 560 && innerWidth >= innerHeight * 1.3 && innerWidth >= 560;
   return wide || onItsSide ? 'beside' : 'stacked';
 }
-function sizeHeader({ width, height, narrow, short }) {
+const isUprightPhone = (mode, width) => mode === 'stacked' && width < 600;
+function sizeHeader({ width, height, narrow, short, onPhone }) {
   let name = Math.round(clamp(width / 55, 23, 30));
-  if (narrow) name = height < 700 ? 19 : width < 400 ? 21 : 23;
+  if (onPhone) name = 21;
+  else if (narrow) name = height < 700 ? 19 : 23;
   else if (short) name = 20;
   const small = height < 700 ? 1.3 : 1.42;
   const icon = name * (narrow || short ? small : 1.75);
@@ -1621,7 +1639,7 @@ function textSizes(mode, width, phoneHeight) {
     ),
   };
 }
-function stackWords({ width, height, top, bottom }, sizes, wordsWidth) {
+function stackWords({ width, height, top, bottom }, sizes, wordsLeft, wordsWidth) {
   const needed = measureWords(wordsWidth, sizes);
   const headingRoom = needed.heading + Math.round(sizes.heading * 0.36) + 12;
   const lineRoom = needed.line + 10;
@@ -1630,9 +1648,9 @@ function stackWords({ width, height, top, bottom }, sizes, wordsWidth) {
   const phoneTop = top + Math.max(headingRoom + 8, (free - phoneHeight) / 2 + headingRoom);
   const heading = byId('stop-heading').style;
   const line = byId('stop-line').style;
-  heading.left = line.left = px(width / 2 - wordsWidth / 2);
+  heading.left = line.left = px(wordsLeft);
   heading.width = line.width = px(wordsWidth);
-  heading.textAlign = line.textAlign = 'center';
+  heading.textAlign = line.textAlign = tour.isOnPhone ? 'left' : 'center';
   heading.top = 'auto';
   heading.bottom = px(height - phoneTop + 14);
   line.top = px(phoneTop + phoneHeight + 12);
@@ -1715,12 +1733,13 @@ function layOut() {
   const mode = layoutMode();
   const short = height < 560;
   tour.hasRoomForRows = mode === 'beside' && !short;
+  tour.isOnPhone = isUprightPhone(mode, width);
   byId('tour').classList.toggle(
     'has-room',
     tour.hasRoomForRows,
   ); 
-  const headerBottom = sizeHeader({ width, height, narrow, short });
-  const top = headerBottom + (narrow ? 20 : short ? 10 : 18);
+  const headerBottom = sizeHeader({ width, height, narrow, short, onPhone: tour.isOnPhone });
+  const top = headerBottom + (tour.isOnPhone ? 14 : narrow ? 20 : short ? 10 : 18);
   const chaptersShow = placeSlider();
   const lowest = height - byId('slider-box').offsetHeight - (chaptersShow ? 38 : 18) - (narrow ? 0 : short ? 4 : 12);
   const spare = mode === 'beside' ? Math.max(0, lowest - top - 12 - TALLEST.beside) : 0;
@@ -1739,7 +1758,12 @@ function layOut() {
   let phoneTop = top + Math.max(6, (bottom - top - phoneHeight) / 2);
   if (mode === 'stacked') {
     wordsWidth = narrow ? width - 32 : Math.min(width - 32, 600);
-    ({ phoneHeight, phoneTop } = stackWords({ width, height, top, bottom }, sizes, wordsWidth));
+    let wordsLeft = (width - wordsWidth) / 2;
+    if (tour.isOnPhone) {
+      wordsLeft = byId('site-header').querySelector('h1').getBoundingClientRect().left;
+      wordsWidth = width - wordsLeft - 16;
+    }
+    ({ phoneHeight, phoneTop } = stackWords({ width, height, top, bottom }, sizes, wordsLeft, wordsWidth));
   }
   const scale = phoneHeight / PHONE.height;
   const centerX = width / 2;
@@ -1792,7 +1816,7 @@ function drawPosition() {
     mover.transform = shift(layout.width / 2 + phoneShift - phoneX(stop));
     mover.opacity = Math.max(0, 1 - (Math.abs(position - stop) / 0.42) ** 2).toFixed(3);
   } else {
-    const room = Math.max(0, (layout.width - layout.wordsWidth) / 2 - 16);
+    const room = tour.isOnPhone ? 0 : Math.max(0, (layout.width - layout.wordsWidth) / 2 - 16);
     words.transform = shift(clamp(phoneShift, -room, room));
     mover.transform = '';
     mover.opacity = '';

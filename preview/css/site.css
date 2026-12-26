@@ -1573,6 +1573,14 @@ html:not(.js) .ways-back .section-steps {
     display: none;
   }
 }
+@media (max-width: 599px) {
+  #site-header {
+    top: max(8px, env(safe-area-inset-top));
+  }
+  #site-header.has-rule::after {
+    bottom: -8px;
+  }
+}
 @media (max-width: 359px) {
   #site-header .get-app img {
     display: none;
