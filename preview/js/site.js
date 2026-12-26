@@ -109,7 +109,7 @@ const STOPS = [
       'Change the playback speed, / or read along with a transcript. // Pick the next episode from the show or your Queue.',
       'Change the playback speed, / or read along / with a transcript. // Pick the next episode / from the show or your Queue.',
     ],
-    lineOnPhones: [
+    stackedLine: [
       'Change the speed, or read a transcript. // Pick the next episode / from the show or your Queue.',
       'Change the speed, / or read a transcript. // Pick the next episode / from the show or your Queue.',
     ],
@@ -287,7 +287,7 @@ const tour = {
   inView: true,
   layout: null,
   hasRoomForRows: true,
-  isOnPhone: false,
+  isStacked: false,
 };
 const MEDIA_VERSION = '?v=d34f8bf7';
 const pictureURL = (name) => `tour/screens/${name}.webp${MEDIA_VERSION}`;
@@ -542,8 +542,8 @@ function rowsOf(stop, width, size) {
     measure.textContent = row;
     return measure.offsetWidth <= width;
   };
-  const { line, lineOnPhones } = STOPS[stop];
-  const versions = (tour.isOnPhone && lineOnPhones) || line;
+  const { line, stackedLine } = STOPS[stop];
+  const versions = (tour.isStacked && stackedLine) || line;
   const rowsIn = (version) => version.split(/ \/\/? /);
   const fitting = versions.filter((version) => rowsIn(version).every(fits));
   if (!tour.hasRoomForRows) fitting.sort((one, other) => rowsIn(one).length - rowsIn(other).length);
@@ -583,7 +583,7 @@ function measureWords(width, sizes) {
   measuredFor = key;
   measured = { heading: 0, line: 0 };
   STOPS.forEach((_, i) => {
-    const size = tour.isOnPhone ? headingSizeFor(i, width, sizes.heading) : sizes.heading;
+    const size = tour.isStacked ? headingSizeFor(i, width, sizes.heading) : sizes.heading;
     heading.style.cssText = `width:${width}px;font-size:${size}px`;
     endingsOf(i).forEach((ending) => {
       heading.innerHTML = headingHTML(i, ending);
@@ -609,7 +609,6 @@ function placeBeside(stop) {
   const heading = byId('stop-heading').style;
   const line = byId('stop-line').style;
   heading.left = line.left = px(left);
-  heading.textAlign = line.textAlign = 'left';
   heading.width = px(width);
   const size = Number(byId('stop-line').dataset.size) || 24;
   line.fontSize = px(size);
@@ -630,11 +629,11 @@ function placeBeside(stop) {
 function fitHeading() {
   const heading = byId('stop-heading');
   const fullSize = Number(heading.dataset.size) || 0;
-  if (!fullSize || (tour.layout.mode === 'stacked' && !tour.isOnPhone)) return;
+  if (!fullSize) return;
   const stop = wordsStop();
   const size = headingSizeFor(stop, heading.offsetWidth, fullSize);
   heading.style.fontSize = px(size);
-  if (tour.isOnPhone) return;
+  if (tour.isStacked) return;
   const line = byId('stop-line');
   const measure = byId('measure-heading');
   const heights = endingsOf(stop).map((ending) => {
@@ -1605,12 +1604,15 @@ const SCREEN_POINTS = 402;
 const TALLEST = { beside: 700, stacked: 820 };
 const ISLAND = { width: 126, height: 37.33, top: 11 };
 const FACING_STEP = 402;
+const PHONE_TO_EDGE = 70;
+const MARGIN = 16;
+const SHORTEST_COLUMN = 352;
+const nameLeft = () => byId('site-header').querySelector('h1').getBoundingClientRect().left;
 function layoutMode() {
   const wide = innerWidth >= 1000 && innerHeight >= 560;
   const onItsSide = innerHeight < 560 && innerWidth >= innerHeight * 1.3 && innerWidth >= 560;
   return wide || onItsSide ? 'beside' : 'stacked';
 }
-const isUprightPhone = (mode, width) => mode === 'stacked' && width < 600;
 function sizeHeader({ width, height, narrow, short, onPhone }) {
   let name = Math.round(clamp(width / 55, 23, 30));
   if (onPhone) name = 21;
@@ -1627,8 +1629,8 @@ function sizeHeader({ width, height, narrow, short, onPhone }) {
 function textSizes(mode, width, phoneHeight) {
   if (mode === 'stacked') {
     return {
-      heading: width < 400 ? Math.min(24, width * 0.065) : width < 820 ? 26 : 34,
-      line: width < 400 ? 15 : width < 820 ? 15.5 : 17,
+      heading: width < 400 ? Math.min(24, width * 0.065) : width < 600 ? 26 : width < 820 ? 30 : 34,
+      line: width < 400 ? 15 : width < 600 ? 15.5 : 17,
     };
   }
   const screenHeight = (phoneHeight * SCREEN.height) / PHONE.height;
@@ -1639,18 +1641,22 @@ function textSizes(mode, width, phoneHeight) {
     ),
   };
 }
-function stackWords({ width, height, top, bottom }, sizes, wordsLeft, wordsWidth) {
+const stackedHeight = (free, width) => Math.max(150, Math.min(free, clamp(width * 1.1, 660, TALLEST.stacked)));
+function columnFor({ width, top, bottom, onPhone }) {
+  if (onPhone) return width - nameLeft() - MARGIN;
+  const smallestPhone = (stackedHeight(bottom - top - 210, width) * PHONE.width) / PHONE.height;
+  return Math.max(SHORTEST_COLUMN, smallestPhone + PHONE_TO_EDGE - MARGIN);
+}
+function stackWords({ width, height, top, bottom }, sizes, wordsWidth) {
   const needed = measureWords(wordsWidth, sizes);
   const headingRoom = needed.heading + Math.round(sizes.heading * 0.36) + 12;
   const lineRoom = needed.line + 10;
   const free = bottom - top - headingRoom - lineRoom;
-  const phoneHeight = Math.max(150, Math.min(free - 12, clamp(width * 1.1, 660, TALLEST.stacked)));
+  const phoneHeight = stackedHeight(free - 12, width);
   const phoneTop = top + Math.max(headingRoom + 8, (free - phoneHeight) / 2 + headingRoom);
   const heading = byId('stop-heading').style;
   const line = byId('stop-line').style;
-  heading.left = line.left = px(wordsLeft);
   heading.width = line.width = px(wordsWidth);
-  heading.textAlign = line.textAlign = tour.isOnPhone ? 'left' : 'center';
   heading.top = 'auto';
   heading.bottom = px(height - phoneTop + 14);
   line.top = px(phoneTop + phoneHeight + 12);
@@ -1669,7 +1675,9 @@ function placeCamp(layout) {
   layout.campRight = width - inset;
   layout.phoneReach = Math.max(
     0,
-    beside ? (width - 2 * inset) * 0.38 - layout.screenWidth / 2 - 6 : width / 2 - layout.phoneWidth / 2 - 70,
+    beside
+      ? (width - 2 * inset) * 0.38 - layout.screenWidth / 2 - 6
+      : width / 2 - layout.phoneWidth / 2 - PHONE_TO_EDGE,
   );
   layout.stopWidth = (2 * layout.trackReach) / LAST;
   layout.dragDirection = layout.phoneReach >= layout.trackReach * 0.5 ? 1 : -1;
@@ -1733,13 +1741,14 @@ function layOut() {
   const mode = layoutMode();
   const short = height < 560;
   tour.hasRoomForRows = mode === 'beside' && !short;
-  tour.isOnPhone = isUprightPhone(mode, width);
+  tour.isStacked = mode === 'stacked';
+  const onPhone = tour.isStacked && width < 600;
   byId('tour').classList.toggle(
     'has-room',
     tour.hasRoomForRows,
   ); 
-  const headerBottom = sizeHeader({ width, height, narrow, short, onPhone: tour.isOnPhone });
-  const top = headerBottom + (tour.isOnPhone ? 14 : narrow ? 20 : short ? 10 : 18);
+  const headerBottom = sizeHeader({ width, height, narrow, short, onPhone });
+  const top = headerBottom + (onPhone ? 14 : narrow ? 20 : short ? 10 : 18);
   const chaptersShow = placeSlider();
   const lowest = height - byId('slider-box').offsetHeight - (chaptersShow ? 38 : 18) - (narrow ? 0 : short ? 4 : 12);
   const spare = mode === 'beside' ? Math.max(0, lowest - top - 12 - TALLEST.beside) : 0;
@@ -1756,20 +1765,18 @@ function layOut() {
   let wordsWidth = 0;
   let phoneHeight = besideHeight;
   let phoneTop = top + Math.max(6, (bottom - top - phoneHeight) / 2);
-  if (mode === 'stacked') {
-    wordsWidth = narrow ? width - 32 : Math.min(width - 32, 600);
-    let wordsLeft = (width - wordsWidth) / 2;
-    if (tour.isOnPhone) {
-      wordsLeft = byId('site-header').querySelector('h1').getBoundingClientRect().left;
-      wordsWidth = width - wordsLeft - 16;
-    }
-    ({ phoneHeight, phoneTop } = stackWords({ width, height, top, bottom }, sizes, wordsLeft, wordsWidth));
+  if (tour.isStacked) {
+    wordsWidth = columnFor({ width, top, bottom, onPhone });
+    ({ phoneHeight, phoneTop } = stackWords({ width, height, top, bottom }, sizes, wordsWidth));
   }
   const scale = phoneHeight / PHONE.height;
   const centerX = width / 2;
   const phoneWidth = PHONE.width * scale;
+  const wordsLeft = onPhone ? nameLeft() : centerX - phoneWidth / 2;
+  if (tour.isStacked) heading.style.left = line.style.left = px(wordsLeft);
   tour.layout = {
     mode,
+    onPhone,
     width,
     height,
     narrow,
@@ -1777,6 +1784,7 @@ function layOut() {
     scale,
     centerX,
     wordsWidth,
+    wordsReach: width - MARGIN - wordsWidth - wordsLeft,
     phoneWidth,
     phoneHeight,
     phoneTop,
@@ -1816,8 +1824,7 @@ function drawPosition() {
     mover.transform = shift(layout.width / 2 + phoneShift - phoneX(stop));
     mover.opacity = Math.max(0, 1 - (Math.abs(position - stop) / 0.42) ** 2).toFixed(3);
   } else {
-    const room = tour.isOnPhone ? 0 : Math.max(0, (layout.width - layout.wordsWidth) / 2 - 16);
-    words.transform = shift(clamp(phoneShift, -room, room));
+    words.transform = shift(layout.onPhone ? 0 : Math.min(phoneShift, layout.wordsReach));
     mover.transform = '';
     mover.opacity = '';
   }

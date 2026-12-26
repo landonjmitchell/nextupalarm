@@ -2007,7 +2007,6 @@ body.hush-heading #heading-shade {
 #measure-heading,
 #measure-line {
   margin: 0;
-  text-align: center;
   text-wrap: balance;
 }
 #measure-heading {
@@ -2546,7 +2545,6 @@ html:not(.js) #plain-stops {
     grid-template-columns: minmax(0, 620px);
     justify-content: center;
     gap: 24px;
-    text-align: center;
   }
   #plain-stops li:first-child h2 {
     font-size: min(2.75rem, 8vw);
