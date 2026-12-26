@@ -101,9 +101,12 @@ const STOPS = [
     strip: 'tue-1940',
     facing: 3,
     tabBar: 'coral-nu4',
-    dwell: 5000,
+    dwell: 7000,
     heading: 'Pick what’s playing,<br>see <span class="tinted">what’s next</span>.',
-    line: ['Change the playback speed, / or read along with a transcript.'],
+    line: [
+      'Change the playback speed, / or read along with a transcript. // Pick the next episode / from the show or your Queue.',
+      'Change the playback speed, / or read along with a transcript. // Pick the next episode from the show or your Queue.',
+    ],
     spoken: 'Pick what’s playing, see what’s next.',
     phone:
       'On the phone: Now Playing at 7:40 PM, with Liftoff’s episode “171: Apollo 17” playing, its chapters marked along the bar. Below it, the playback controls, buttons for the transcript and the chapters, and the next episode in line.',
