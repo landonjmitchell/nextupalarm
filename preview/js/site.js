@@ -102,7 +102,7 @@ const STOPS = [
     facing: 3,
     tabBar: 'coral-nu4',
     dwell: 5000,
-    heading: 'Pick what’s playing,<br>see what’s next.',
+    heading: 'Pick what’s playing,<br>see <span class="tinted">what’s next</span>.',
     line: ['Change the playback speed, / or read along with a transcript.'],
     spoken: 'Pick what’s playing, see what’s next.',
     phone:
@@ -225,7 +225,7 @@ const STOPS = [
     facing: 8,
     tabBar: 'moss-nu9',
     dwell: 5000,
-    heading: 'Your new daily podcast player<br>is ready to download.',
+    heading: 'Your new <span class="tinted">daily podcast player</span><br>is ready to download.',
     line: ['Free on the App Store. / No account, no subscription. / No ads from Next Up, no data collected.'],
     spoken: 'Your new daily podcast player is ready to download.',
     phone:
