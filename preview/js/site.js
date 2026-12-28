@@ -166,6 +166,11 @@ const STOPS = [
       'Fall asleep to a podcast or sleep sounds. // Start a timer, or play to the end of the episode.',
       'Fall asleep to a podcast / or sleep sounds. // Start a timer, or play / to the end of the episode.',
     ],
+    stackedLine: [
+      'Fall asleep to a podcast or sleep sounds. // Start a timer, or play to the end of the episode.',
+      'Fall asleep to a podcast or sleep sounds. // Start a timer, or play / to the end of the episode.',
+      'Fall asleep to a podcast / or sleep sounds. // Start a timer, or play / to the end of the episode.',
+    ],
     spoken: 'Drift off to a bedtime story, white noise, your favorite podcast, or something boring.',
     phone:
       'On the phone: the Sleep tab at 10:30 PM, under the moon over Mt. Hood. A sleep timer plays each choice in turn: a podcast to the end of its episode, a sound until the 7:15 AM alarm, or a 30-minute timer.',
@@ -1624,6 +1629,7 @@ const FACING_STEP = 402;
 const PHONE_TO_EDGE = 70;
 const MARGIN = 16;
 const SHORTEST_COLUMN = 352;
+const LONGEST_ROW = 18.9;
 const nameLeft = () => byId('site-header').querySelector('h1').getBoundingClientRect().left;
 function layoutMode() {
   const wide = innerWidth >= 1000 && innerHeight >= 560;
@@ -1647,7 +1653,7 @@ function textSizes(mode, width, phoneHeight) {
   if (mode === 'stacked') {
     return {
       heading: width < 400 ? Math.min(24, width * 0.065) : width < 600 ? 26 : width < 820 ? 30 : 34,
-      line: width < 400 ? 15 : width < 600 ? 15.5 : 17,
+      line: width < 600 ? clamp((width - nameLeft() - MARGIN) / LONGEST_ROW, 15, 17) : 17,
     };
   }
   const screenHeight = (phoneHeight * SCREEN.height) / PHONE.height;
@@ -2693,6 +2699,9 @@ function listenForMore() {
   });
 }
 const TURN_TIME = 6000; 
+const TURN_RING = 107; 
+const IN_VIEW = 0.3;
+const MOSTLY_IN_VIEW = 0.6;
 let showsPaused = reduceMotion || motion.paused;
 const refreshers = [];
 function pauseShows(paused) {
@@ -2704,37 +2713,39 @@ function listenForShows(section) {
   const [pause, previous, next] = section.querySelectorAll('.shows-controls button');
   const groups = Math.ceil(shows.length / 3);
   let current = 0;
-  let timer = 0;
   let onScreen = false;
   let held = false;
-  const turnTo = (group) => {
-    current = (group + groups) % groups;
-    shows.forEach((show) => show.classList.toggle('is-showing', Number(show.dataset.group) === current));
+  const show = (group) =>
+    shows.forEach((item) => item.classList.toggle('is-showing', Number(item.dataset.group) === group));
+  const turn = pause
+    .querySelector('.turn-ring circle:last-child')
+    .animate({ strokeDashoffset: [TURN_RING, 0] }, { duration: TURN_TIME, fill: 'both' });
+  const run = () => {
+    if (showsPaused || !onScreen || held || document.hidden) turn.pause();
+    else turn.play();
   };
-  const schedule = () => {
-    clearTimeout(timer);
-    if (showsPaused || !onScreen || held || document.hidden) return;
-    timer = setTimeout(() => {
-      turnTo(current + 1);
-      schedule();
-    }, TURN_TIME);
+  const turnBy = (step) => {
+    current = (current + step + groups) % groups;
+    show(current);
+    turn.currentTime = 0;
+    run();
   };
-  const turnBy = (step) => () => {
-    turnTo(current + step);
-    schedule();
-  };
+  turn.onfinish = () => turnBy(1);
   const hold = (holds) => {
     held = holds;
-    schedule();
+    run();
   };
   const refresh = () => {
     pause.classList.toggle('is-paused', showsPaused);
     pause.setAttribute('aria-label', showsPaused ? 'Play the shows' : 'Pause the shows');
-    schedule();
+    run();
   };
-  pause.addEventListener('click', () => pauseShows(!showsPaused));
-  previous.addEventListener('click', turnBy(-1));
-  next.addEventListener('click', turnBy(1));
+  pause.addEventListener('click', () => {
+    held = false; 
+    pauseShows(!showsPaused);
+  });
+  previous.addEventListener('click', () => turnBy(-1));
+  next.addEventListener('click', () => turnBy(1));
   section.addEventListener('pointerenter', ({ pointerType }) => {
     if (pointerType === 'mouse') hold(true);
   });
@@ -2742,13 +2753,17 @@ function listenForShows(section) {
   section.addEventListener('focusin', () => {
     if (!showsPaused && section.querySelector(':focus-visible')) pauseShows(true);
   });
-  document.addEventListener('visibilitychange', schedule);
+  document.addEventListener('visibilitychange', run);
+  const waits = !reduceMotion && section.getBoundingClientRect().top > innerHeight;
+  if (waits) show(null);
   new IntersectionObserver(
     (entries) => {
-      onScreen = entries.at(-1).isIntersecting;
-      schedule();
+      const { intersectionRatio } = entries.at(-1);
+      if (intersectionRatio >= IN_VIEW) show(current);
+      onScreen = intersectionRatio >= MOSTLY_IN_VIEW;
+      run();
     },
-    { threshold: 0.6 },
+    { threshold: [IN_VIEW, MOSTLY_IN_VIEW] },
   ).observe(section);
   refreshers.push(refresh);
   refresh();

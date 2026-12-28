@@ -385,6 +385,23 @@ footer a {
 .shows-controls .icon {
   --size: 22;
 }
+.shows-controls button {
+  position: relative;
+}
+.turn-ring {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1.7;
+}
+.turn-ring circle + circle {
+  stroke: var(--tint);
+  stroke-dasharray: 107;
+  stroke-dashoffset: 107;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
 .shows-controls .icon-play,
 .shows-controls .is-paused .icon-pause {
   display: none;
