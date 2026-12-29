@@ -2636,6 +2636,7 @@ const GLIDE_TIME = 1200;
 const LEFT_THE_TOP = 0.25;
 const NUDGE = { by: 4, time: 450 };
 const PAST = { section: 8, ending: 100 };
+const ROWS = ['accessibility', 'good-to-know'];
 const NEXT_UP_TINT = 'var(--moss)';
 function nudge(arrow, by) {
   if (reduceMotion) return;
@@ -2657,7 +2658,7 @@ function startSectionSteps() {
     const end = document.documentElement.scrollHeight - innerHeight;
     return sections.reduce((found, section) => {
       const { top, bottom } = section.getBoundingClientRect();
-      if (section.id === 'good-to-know' && bottom + scrollY <= found.at(-1).y + innerHeight) return found;
+      if (ROWS.includes(section.id) && bottom + scrollY <= found.at(-1).y + innerHeight) return found;
       const over = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
       const y = Math.min(end, Math.max(0, Math.round(top + scrollY - over - (section === ending ? 0 : room))));
       const past = section === ending ? PAST.ending : PAST.section;

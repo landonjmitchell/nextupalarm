@@ -11,6 +11,18 @@
   font-display: swap;
 }
 @font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("/preview/fonts/atkinson-400.woff?v=08a5d826") format("woff");
+  font-weight: 400 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("/preview/fonts/atkinson-600.woff?v=e0810c6f") format("woff");
+  font-weight: 600 700;
+  font-display: swap;
+}
+@font-face {
   font-family: "Signature";
   src: url("/preview/fonts/signature.woff?v=cc5658de") format("woff");
   font-display: swap;
@@ -342,6 +354,20 @@ footer a {
   color: var(--text);
   padding: 4px 0;
 }
+.section .facts {
+  row-gap: 24px;
+}
+.facts-note {
+  grid-column: 1/-1;
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.is-hyperlegible {
+  --font-text: "Atkinson Hyperlegible Next", sans-serif;
+  --font-display: var(--font-text);
+  font-family: var(--font-text);
+}
 .show-more {
   display: none;
 }
@@ -550,7 +576,7 @@ html:not(.js) .shows-controls {
 .price-get {
   display: none;
 }
-.day :is(#reviews, #good-to-know) {
+.day :is(#reviews, #accessibility, #good-to-know) {
   --section-space: 3.5rem;
 }
 #good-to-know {
@@ -823,7 +849,7 @@ html:not(.js) .shows-controls {
     margin: 0 -3px;
     font-size: 0.78125rem;
   } 
-  .day :is(#reviews, #good-to-know) {
+  .day :is(#reviews, #accessibility, #good-to-know) {
     --section-space: 3rem;
   }
   .reviews {
