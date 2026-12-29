@@ -2458,12 +2458,11 @@ function startDay() {
     find('.ridge-track').style.height = px(rest + foot - start);
     const row = topOf(intro) + intro.offsetHeight + parseFloat(getComputedStyle(nav).marginTop);
     const hasLinksOnTop = getComputedStyle(nav).position === 'sticky';
-    const atReviews = topOf(find('#reviews'));
     const restsAt = rest + foot - height;
     const places = [intro, ...linked, find('#good-to-know'), ending].map(topOf);
-    const [atIntro, atPodcasts, atAlarms, atSleep, atSky, atAccessibility, atPrice, atFacts, atEnding] = places;
+    const [atIntro, atPodcasts, atAlarms, atSleep, atSky, atPrice, atAccessibility, atFacts, atEnding] = places;
     const { early, atLatest } = LINE_GOES_BEFORE;
-    const lineGoes = Math.max(restsAt - early, Math.min(atPrice, restsAt - atLatest));
+    const lineGoes = Math.max(restsAt - early, Math.min(atAccessibility, restsAt - atLatest));
     const hours = withPaces([
       { y: atIntro - height * 0.35, hour: 4.6 },
       { y: mix(atIntro, atPodcasts, 0.6), hour: 6.2 },
@@ -2473,7 +2472,7 @@ function startDay() {
       { y: mix(atAlarms, atSleep, 0.72), hour: 19.4 },
       { y: atSleep, hour: 20.6 },
       { y: atSky, hour: 24 },
-      { y: mix(atSky, atAccessibility, 0.85), hour: 28.4 },
+      { y: mix(atSky, atPrice, 0.85), hour: 28.4 },
       { y: atFacts, hour: 30 },
       { y: atEnding, hour: 31 },
     ]);
@@ -2482,14 +2481,14 @@ function startDay() {
       sky: { height: skies[0].offsetHeight, pastWindow, melts },
       hours,
       atIntro,
-      atReviews,
       atEnding,
       row,
       hasLinksOnTop,
       coversFrom: hasLinksOnTop ? row : start,
       restsAt,
       lineGoes,
-      setsAt: hasLinksOnTop ? lineGoes : Math.min(lineGoes, atReviews - height / 2),
+      setsAt: hasLinksOnTop ? lineGoes : Math.min(restsAt - atLatest, atFacts - height / 2),
+      linksGo: Math.max(atFacts - height * 0.32, atAccessibility),
       start,
     };
     turn();
@@ -2557,9 +2556,9 @@ function startDay() {
     });
   };
   const moveLinks = () => {
-    const { height, row, atReviews, hasLinksOnTop, coversFrom, setsAt } = sizes;
-    const stays = 1 - smooth(shareBetween(atReviews - height * 0.32, atReviews - height * 0.14, scrollY));
-    const clears = smooth(shareBetween(atReviews - height * 0.12, atReviews + height * 0.1, scrollY));
+    const { height, row, linksGo, hasLinksOnTop, coversFrom, setsAt } = sizes;
+    const stays = 1 - smooth(shareBetween(linksGo, linksGo + height * 0.18, scrollY));
+    const clears = smooth(shareBetween(linksGo + height * 0.2, linksGo + height * 0.42, scrollY));
     nav.style.setProperty('--pinned', hasLinksOnTop ? smooth(shareBetween(row - 110, row, scrollY)).toFixed(3) : 0);
     nav.style.opacity = stays;
     nav.style.visibility = stays > 0.02 ? '' : 'hidden';
@@ -2619,13 +2618,17 @@ function startSectionSteps() {
   const downs = document.querySelectorAll('.section-steps button:last-child');
   const toTop = document.querySelector('.back-to-top.is-in-place');
   const ending = byId('closing');
-  const sections = [byId('tour'), ...document.querySelectorAll('.day .intro, .day .section'), ending];
+  const sections = [
+    byId('tour'),
+    ...document.querySelectorAll('.day .intro, .day .section, .day .section-row'),
+    ending,
+  ];
   const findStops = () => {
     const room = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const end = document.documentElement.scrollHeight - innerHeight;
     return sections.reduce((found, section) => {
       const { top, bottom } = section.getBoundingClientRect();
-      if (section.id === 'good-to-know' && bottom + scrollY <= found.at(-1).y + innerHeight) return found;
+      if (section.classList.contains('section-row') && bottom + scrollY <= found.at(-1).y + innerHeight) return found;
       const over = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
       const y = Math.min(end, Math.max(0, Math.round(top + scrollY - over - (section === ending ? 0 : room))));
       const past = section === ending ? PAST.ending : PAST.section;

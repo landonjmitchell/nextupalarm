@@ -344,9 +344,6 @@ footer a {
   grid-template-columns: repeat(3, 1fr);
   gap: 26px 28px;
 }
-.facts .feature-list {
-  grid-column: 1/-1;
-}
 .feature-list a {
   color: var(--text);
   padding: 4px 0;
@@ -564,10 +561,10 @@ html:not(.js) .shows-controls {
 .price-get {
   display: none;
 }
-.day :is(#reviews, #good-to-know) {
-  --section-space: 3.5rem;
+.section .section-row {
+  padding-top: 3.5rem;
 }
-#good-to-know {
+#accessibility {
   padding-bottom: var(--ridge-room);
 }
 .reviews {
@@ -627,7 +624,7 @@ html:not(.js) .shows-controls {
   .section .section-grid > header {
     align-self: start;
   } 
-  .facts .feature-list.is-thirds,
+  .section-row .feature-list.is-thirds,
   .reviews {
     gap: 26px 48px;
   }
@@ -711,12 +708,12 @@ html:not(.js) .shows-controls {
     font-size: 0.84375rem;
   }
 }
-@media (max-width: 56.25em) {
-  .facts .feature-list li {
+@media (min-width: 47.51em) and (max-width: 56.25em) {
+  .section-row .feature-list li {
     flex-direction: column;
     gap: 9px;
   }
-  .facts .feature-list .icon {
+  .section-row .feature-list .icon {
     margin: 0 0 0 -2px;
   }
 }
@@ -834,8 +831,8 @@ html:not(.js) .shows-controls {
     margin: 0 -3px;
     font-size: 0.78125rem;
   } 
-  .day :is(#reviews, #good-to-know) {
-    --section-space: 3rem;
+  .section .section-row {
+    padding-top: 3rem;
   }
   .reviews {
     grid-template-columns: 1fr;
@@ -879,7 +876,7 @@ html:not(.js) .shows-controls {
 :root {
   --ridge-room: 6rem;
 }
-.day :is(.intro, .section) {
+.day :is(.intro, .section, .section-row) {
   scroll-margin-top: calc(-1 * var(--higher));
 }
 html:has(.day) {
