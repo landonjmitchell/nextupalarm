@@ -22,7 +22,7 @@ const STOPS = [
     line: ['Con despertador, temporizador para dormir / y ruido blanco incluidos, / bajo un cielo que sigue el ritmo de tu día.', 'Con despertador, temporizador para dormir / y ruido blanco incluidos, bajo un cielo / que sigue el ritmo de tu día.', 'Con despertador, temporizador / para dormir y ruido blanco incluidos, / bajo un cielo que sigue el ritmo de tu día.'],
     spoken: 'Conoce Next Up, tu reproductor de podcasts para cada día.',
     phone:
-      'En el teléfono: la pantalla principal de Next Up a las 9:41 a.m., con el monte Hood bajo un cielo de mañana. Psicología al Desnudo suena en Reproduciendo ahora, con los controles, el temporizador para dormir y el volumen, y arriba la alarma de mañana a las 7:15 a.m. con Efemérides.',
+      'En el teléfono: la pantalla principal de Next Up a las 9:41 a.m., con el monte Hood bajo un cielo de mañana. El episodio “María Antonieta y el pollo Mike” de La Ciencia Pop suena en Reproduciendo ahora, con sus capítulos marcados en la barra, los controles, el temporizador para dormir y el volumen, y arriba la alarma de mañana a las 7:15 a.m. con Efemérides.',
     screen: { picture: 's1-opening-view' },
   },
   {
@@ -243,8 +243,7 @@ const CHAPTERS = [
   { name: 'Despierta', stops: [7], tint: 'var(--peach)' },
   { name: 'Descargar', stops: [8], tint: 'var(--moss)' },
 ];
-const chapterIndex = (stop) => CHAPTERS.findIndex((chapter) => chapter.stops.includes(stop));
-const chapterOf = (stop) => CHAPTERS[chapterIndex(stop)];
+const chapterOf = (stop) => CHAPTERS.find(({ stops }) => stops.includes(stop));
 function timeOf(stop) {
   const { minute } = STOPS[stop];
   const day = minute >= MIDNIGHT ? 'mié' : 'mar';
@@ -277,7 +276,7 @@ const tour = {
   hasRoomForRows: true,
   isStacked: false,
 };
-const MEDIA_VERSION = '?v=45872e2c';
+const MEDIA_VERSION = '?v=e07d9ab1';
 const pictureURL = (name) => `tour/screens/${name}.webp${MEDIA_VERSION}`;
 const interfaceURL = (name) => `tour/ui/${name}.webp${MEDIA_VERSION}`;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -619,7 +618,7 @@ function fitHeading() {
   const fullSize = Number(heading.dataset.size) || 0;
   if (!fullSize) return;
   const stop = wordsStop();
-  const size = headingSizeFor(stop, heading.offsetWidth, fullSize);
+  const size = headingSizeFor(stop, Math.floor(heading.getBoundingClientRect().width), fullSize);
   heading.style.fontSize = px(size);
   if (tour.isStacked) return;
   const line = byId('stop-line');
@@ -1129,20 +1128,17 @@ const STRETCHES = CHAPTERS.map(({ stops, tint }, i) => {
   const end = i < CHAPTERS.length - 1 ? between(stops.at(-1), CHAPTERS[i + 1].stops[0]) : 1;
   return { start, end, tint };
 });
-const GAP = 3; 
-const LABEL_GAP = 10; 
+const GAP = 1; 
 let slider = null;
 function segmentHTML({ start, end, tint }) {
   const before = start ? GAP : 0;
   const after = end < 1 ? GAP : 0;
   return `<i class="segment" style="left: calc(${percent(start)} + ${before}px); width: calc(${percent(end - start)} - ${before + after}px); --tint: ${tint}"><i></i></i>`;
 }
-const dotHTML = (stop) =>
-  `<b class="stop-dot" aria-hidden="true" style="left: ${percent(stop / LAST)}; --tint: ${chapterOf(stop).tint}"><svg viewBox="-7 -7 14 14"><circle class="dot" r="4.4"/></svg></b>`;
 function drawSlider() {
   byId('slider-box').innerHTML = `
     <div id="slider" role="slider" tabindex="0" aria-label="A lo largo del día" aria-valuemin="1" aria-valuemax="${STOPS.length}">
-      ${STRETCHES.map(segmentHTML).join('')}${STOPS.map((_, stop) => dotHTML(stop)).join('')}
+      ${STRETCHES.map(segmentHTML).join('')}
       <span id="slider-knob"><svg viewBox="-18 -18 36 36" aria-hidden="true">
         <circle class="focus-ring" r="14.5"/><circle class="halo" r="10.5"/><g class="round"><circle id="round-circle" r="10.5"/></g><circle id="slider-dot" r="6.2"/>
       </svg></span>
@@ -1197,52 +1193,14 @@ function moveKnob() {
     const { start, end } = STRETCHES[i];
     segment.firstChild.style.width = `${clamp((share - start) / (end - start), 0, 1) * 100}%`;
   });
-  slider.querySelectorAll('.stop-dot').forEach((dot, stop) => {
-    dot.classList.toggle('is-past', stop <= tour.position + 0.02);
-  });
   byId('slider-dot').style.fill = chapterOf(Math.round(tour.position)).tint;
 }
-function drawChapters() {
-  const box = byId('chapters');
-  box.innerHTML = CHAPTERS.map(({ name, stops }, i) => {
-    const { start, end } = STRETCHES[i];
-    return `<button type="button" data-stop="${stops[0]}" style="left: ${percent(start)}; width: ${percent(end - start)}"><span class="label">${name}</span></button>`;
-  }).join('');
-  box.addEventListener('click', ({ target }) => {
-    const button = target.closest('button');
-    if (button) goTo(Number(button.dataset.stop));
-  });
-}
-function markChapters() {
-  const current = chapterIndex(tour.current);
-  byId('chapters')
-    .querySelectorAll('button')
-    .forEach((button, i) => {
-      button.classList.toggle('is-on', i === current);
-      if (i === current) button.setAttribute('aria-current', 'step');
-      else button.removeAttribute('aria-current');
-    });
-}
 function markStop() {
-  markChapters();
   if (!slider) return;
   const { current } = tour;
+  byId('chapter-now').querySelector('span').textContent = chapterOf(current).name;
   slider.setAttribute('aria-valuenow', current + 1);
   slider.setAttribute('aria-valuetext', `Parada ${current + 1}: ${STOPS[current].name}, ${timeOf(current)}`);
-}
-function placeSlider() {
-  const stage = byId('stage').getBoundingClientRect();
-  const box = byId('chapters');
-  const { left, top, width } = slider.getBoundingClientRect();
-  Object.assign(box.style, {
-    left: px(left - stage.left),
-    top: px(top - stage.top - 17),
-    width: px(width),
-  });
-  box.hidden = false;
-  const labels = [...box.querySelectorAll('.label')].map((label) => label.getBoundingClientRect());
-  box.hidden = labels.some((label, i) => i > 0 && label.left < labels[i - 1].right + LABEL_GAP);
-  return !box.hidden;
 }
 const STAR_TIME = 850;
 const STAR_TRAVEL = 1.6;
@@ -1621,7 +1579,7 @@ const STOP_STEP = { roomy: 500, short: 402 };
 const CAMP_SHARE = 0.44;
 const PHONE_TO_EDGE = 56;
 const MARGIN = 16;
-const SHORTEST_COLUMN = 352;
+const SHORTEST_COLUMN = 348;
 const LONGEST_ROW = 18.9;
 const nameLeft = () => byId('site-header').querySelector('h1').getBoundingClientRect().left;
 function layoutMode() {
@@ -1765,11 +1723,12 @@ function layOut() {
   ); 
   const headerBottom = sizeHeader({ width, height, narrow, short, onPhone });
   const top = headerBottom + (onPhone ? 14 : narrow ? 20 : short ? 10 : 18);
-  const chaptersShow = placeSlider();
-  const lowest = height - byId('slider-box').offsetHeight - (chaptersShow ? 38 : 18) - (narrow ? 0 : short ? 4 : 12);
+  const stageStyle = byId('stage').style;
+  stageStyle.setProperty('--player-lift', '0px');
+  const lowest = byId('player').offsetTop - (narrow || short ? 6 : 12);
   const spare = mode === 'beside' ? Math.max(0, lowest - top - 12 - TALLEST.beside) : 0;
   const bottom = lowest - spare / 3;
-  byId('stage').style.setProperty('--slider-lift', px(spare / 3));
+  stageStyle.setProperty('--player-lift', px(spare / 3));
   const besideHeight = Math.min(bottom - top - 12, TALLEST.beside);
   const sizes = textSizes(mode, width, besideHeight);
   const heading = byId('stop-heading');
@@ -1812,13 +1771,11 @@ function layOut() {
     phoneShift: 0,
   };
   placeCamp(tour.layout);
-  placeSlider();
   placePhone(tour.layout);
   drawTabBar();
   placeWords();
   placeShades();
   drawPosition();
-  placePlay();
 }
 const SETTLED = 0.004; 
 function drawPosition() {
@@ -1866,9 +1823,9 @@ function showStop() {
   loadStripsNear(current);
   loadButtonsNear(current);
   byId('previous-stop').disabled = current === 0;
-  const next = byId('next-stop');
-  next.classList.toggle('is-again', current === LAST);
-  next.setAttribute('aria-label', current === LAST ? 'Empezar de nuevo desde la primera parada' : 'Parada siguiente');
+  byId('next-stop').classList.toggle('is-again', current === LAST);
+  ['start-over', 'step-back'].forEach((id) => byId(id).setAttribute('aria-disabled', current === 0));
+  byId('step-on').setAttribute('aria-disabled', current === LAST);
   byId('announcer').textContent = `Parada ${current + 1} de ${STOPS.length}, ${timeOf(current)}: ${stop.spoken}`;
   byId('stop-heading-spoken').textContent = stop.spoken;
   byId('screen-description').textContent = stop.phone;
@@ -2113,11 +2070,9 @@ function lean() {
   };
   requestAnimationFrame(step);
 }
-const RING_LENGTH = 113.1; 
 const LABELS = { play: 'Reproducir el día', pause: 'Pausar el día', again: 'Reproducir el día otra vez' };
 let playing = false;
 let nextTimer = 0;
-let ring = null;
 let leg = null;
 let ticker = 0;
 const restTime = (stop) => STOPS[stop].dwell * SLOWER;
@@ -2156,18 +2111,6 @@ function showState(state) {
   button.dataset.state = state;
   button.setAttribute('aria-label', `${LABELS[state]}, ${playLength()}`);
 }
-function fillRing(duration) {
-  ring?.cancel();
-  ring = byId('play-ring').animate([{ strokeDashoffset: RING_LENGTH }, { strokeDashoffset: 0 }], {
-    duration,
-    easing: 'linear',
-    fill: 'forwards',
-  });
-}
-function emptyRing() {
-  ring?.cancel();
-  ring = null;
-}
 function playNext() {
   if (!playing) return;
   const stop = stopHere();
@@ -2175,12 +2118,10 @@ function playNext() {
     playing = false;
     endLeg();
     showTimes();
-    emptyRing();
     showState('again');
     return;
   }
   startLeg(playedAt(stop), playedAt(stop) + travelTime(1));
-  fillRing(travelTime(1) + restTime(stop + 1));
   goTo(stop + 1);
 }
 function restAt(stop) {
@@ -2198,7 +2139,6 @@ function startPlaying() {
     return;
   }
   startLeg(0, 0);
-  fillRing(travelTime(LAST) + restTime(0));
   goTo(0);
 }
 function stopPlaying() {
@@ -2206,27 +2146,42 @@ function stopPlaying() {
   playing = false;
   clearTimeout(nextTimer);
   endLeg();
-  emptyRing();
   showState('play');
 }
 const togglePlaying = () => (playing ? stopPlaying() : startPlaying());
+function skipTo(stop) {
+  clearTimeout(nextTimer);
+  endLeg();
+  goTo(stop);
+}
+function listenForSkips() {
+  const places = { 'start-over': () => 0, 'step-back': () => placeAhead() - 1, 'step-on': () => placeAhead() + 1 };
+  Object.entries(places).forEach(([id, place]) =>
+    byId(id).addEventListener('click', ({ currentTarget }) => {
+      if (currentTarget.getAttribute('aria-disabled') !== 'true') skipTo(place());
+    }),
+  );
+}
 function listenForPlay() {
   byId('play').addEventListener('click', () => {
     if (!playing && motion.paused) pauseMotion(false);
     togglePlaying();
   });
-  const stopUnlessPlay = ({ target }) => {
-    if (!target.closest('#play')) stopPlaying();
+  listenForSkips();
+  showState('play');
+  const stopUnlessControl = ({ target }) => {
+    if (!target.closest('#controls')) stopPlaying();
   };
   const stage = byId('stage');
-  stage.addEventListener('pointerdown', stopUnlessPlay, { capture: true, passive: true });
-  stage.addEventListener('touchstart', stopUnlessPlay, { capture: true, passive: true });
+  stage.addEventListener('pointerdown', stopUnlessControl, { capture: true, passive: true });
+  stage.addEventListener('touchstart', stopUnlessControl, { capture: true, passive: true });
   stage.addEventListener('wheel', stopPlaying, { capture: true, passive: true });
   addEventListener(
     'keydown',
     (event) => {
-      const { target, key } = event;
-      if (!target.closest?.('#tour') || target.id === 'play') return;
+      const { target, key, shiftKey } = event;
+      if (!target.closest?.('#tour')) return;
+      if (target.closest('#controls') && (shiftKey || [' ', 'Enter', 'Tab'].includes(key))) return;
       if (key === ' ' && !target.closest('button, a')) {
         event.preventDefault();
         togglePlaying();
@@ -2236,22 +2191,6 @@ function listenForPlay() {
     },
     true,
   );
-}
-function placePlay() {
-  const stage = byId('stage').getBoundingClientRect();
-  const slider = byId('slider-box').getBoundingClientRect();
-  const gap = stage.width > 820 ? 20 : 16;
-  const start = slider.left - stage.left;
-  const top = slider.top - stage.top;
-  const button = byId('play');
-  const pause = byId('pause-motion');
-  const buttonTop = px(top + (slider.height - button.offsetHeight) / 2);
-  Object.assign(button.style, { left: px(start - gap - button.offsetWidth), top: buttonTop });
-  Object.assign(pause.style, { left: px(start + slider.width + gap), top: buttonTop });
-  showState(button.dataset.state);
-  Object.assign(byId('time-played').style, { left: px(start), top: px(top + 36) });
-  Object.assign(byId('time-left').style, { right: px(stage.width - start - slider.width), top: px(top + 36) });
-  showTimes();
 }
 function restOrResume() {
   if (isResting()) {
@@ -2864,7 +2803,7 @@ function listenForSizes() {
     });
   };
   const observer = new ResizeObserver(layOutSoon);
-  ['site-header', 'chapters', 'slider-box', 'stage'].forEach((id) => observer.observe(byId(id)));
+  ['site-header', 'player', 'stage'].forEach((id) => observer.observe(byId(id)));
   document.fonts.ready.then(layOutSoon);
   byId('site-header').querySelector('img').addEventListener('load', layOutSoon);
 }
@@ -2874,7 +2813,6 @@ function startTour() {
   listenForSizes();
   listenForPlay();
   listenForPause();
-  drawChapters();
   drawSlider();
   layOut();
   showStop();
