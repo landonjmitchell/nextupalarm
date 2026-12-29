@@ -22,8 +22,8 @@ const STOPS = [
     line: ['Con despertador, temporizador para dormir / y ruido blanco incluidos, / bajo un cielo que sigue el ritmo de tu día.', 'Con despertador, temporizador para dormir / y ruido blanco incluidos, bajo un cielo / que sigue el ritmo de tu día.', 'Con despertador, temporizador / para dormir y ruido blanco incluidos, / bajo un cielo que sigue el ritmo de tu día.'],
     spoken: 'Conoce Next Up, tu reproductor de podcasts para cada día.',
     phone:
-      'En el teléfono: la pantalla principal de Next Up a las 9:41 a.m., bajo un cielo de mañana sobre el monte Hood y el lago. Psicología al Desnudo suena en Reproduciendo ahora, con los controles, el temporizador para dormir y el volumen, y arriba la alarma de mañana a las 7:15 a.m. con Efemérides.',
-    screen: { picture: 's1-now-playing.ui' },
+      'En el teléfono: la pantalla principal de Next Up a las 9:41 a.m., con el monte Hood bajo un cielo de mañana. Psicología al Desnudo suena en Reproduciendo ahora, con los controles, el temporizador para dormir y el volumen, y arriba la alarma de mañana a las 7:15 a.m. con Efemérides.',
+    screen: { picture: 's1-opening-view' },
   },
   {
     name: 'Buscar',
@@ -276,7 +276,7 @@ const tour = {
   hasRoomForRows: true,
   isStacked: false,
 };
-const MEDIA_VERSION = '?v=446b477a';
+const MEDIA_VERSION = '?v=45872e2c';
 const pictureURL = (name) => `tour/screens/${name}.webp${MEDIA_VERSION}`;
 const interfaceURL = (name) => `tour/ui/${name}.webp${MEDIA_VERSION}`;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
