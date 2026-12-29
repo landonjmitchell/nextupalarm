@@ -841,6 +841,7 @@ function keepClock(change) {
   const from = playedNow();
   change();
   if (leg) Object.assign(leg, { from, startedAt: performance.now() });
+  showProgress();
 }
 function reach(stop) {
   cancelAnimationFrame(clockFrame);
@@ -859,14 +860,12 @@ function keepPlace() {
 }
 const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 function showProgress() {
-  const played = playedNow();
-  fillBar(played / dayLength());
+  const share = playedNow() / dayLength();
+  fillBar(share);
   const length = Math.round(dayLength() / 1000);
-  const seconds = Math.min(length, Math.round(played / 1000));
-  const times = {
-    'time-played': clock(seconds),
-    'time-left': `${seconds < length ? '−' : ''}${clock(length - seconds)}`,
-  };
+  const played = Math.floor(share * length + 0.001);
+  const left = Math.ceil(((1 - share) * length) / pace.speed - 0.001);
+  const times = { 'time-played': clock(played), 'time-left': `${left ? '−' : ''}${clock(left)}` };
   Object.entries(times).forEach(([id, time]) => {
     if (byId(id).textContent !== time) byId(id).textContent = time;
   });
