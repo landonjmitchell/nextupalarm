@@ -1654,19 +1654,22 @@ html:not(.js) .ways-back .section-steps {
 }
 #player {
   --side: 24px;
+  --over-bar: -7px;
+  --under-bar: -4px;
+  --under-times: 8px;
   position: absolute;
   bottom: calc(max(2px, env(safe-area-inset-bottom)) + var(--player-lift, 0px));
   left: 50%;
   z-index: 7;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  width: min(620px, 100% - 2 * var(--side));
+  width: min(760px, 100% - 2 * var(--side));
   transform: translateX(-50%);
 }
 #player > * {
   grid-column: 1 / -1;
 }
-#player :is(#slider, button) {
+#player :is(#slider, button, select) {
   scroll-margin-bottom: -144px;
 }
 #chapter-now {
@@ -1983,11 +1986,11 @@ body.hush-heading #heading-shade {
   transition: none;
 }
 #stop-heading .turning {
-  transition: opacity 0.6s ease-in-out;
+  transition: opacity calc(0.6s / var(--speed, 1)) ease-in-out;
 }
 @media (prefers-reduced-motion: reduce) {
   #stop-heading .turning {
-    transition: opacity 0.6s ease-in-out !important;
+    transition: opacity calc(0.6s / var(--speed, 1)) ease-in-out !important;
   }
 }
 #stop-heading .joins,
@@ -2000,14 +2003,6 @@ body.hush-heading #heading-shade {
 #stop-heading.is-arriving .turning:not(:first-child) {
   animation: join 0.6s ease-in-out 0.4s backwards;
 }
-#stop-heading.is-arriving .turning:first-child .tinted {
-  animation: tint 0.6s ease-in-out 0.4s backwards;
-}
-@keyframes tint {
-  from {
-    color: inherit;
-  }
-}
 @keyframes join {
   from {
     opacity: 0;
@@ -2015,9 +2010,6 @@ body.hush-heading #heading-shade {
 }
 #stop-heading .tinted {
   color: var(--tint);
-  transition:
-    opacity 0.6s ease-in-out,
-    color 0.6s;
 }
 #tour.has-room :is(#stop-line, #measure-line) {
   font-weight: 600;
@@ -2198,7 +2190,7 @@ body.hush-wash .arrow::before {
 }
 .play-time {
   z-index: 1;
-  margin-top: -8px; 
+  margin-top: var(--under-bar); 
   color: rgba(255, 255, 255, 0.72);
   font: 500 12px/1 var(--font-display);
   font-variant-numeric: tabular-nums;
@@ -2218,11 +2210,13 @@ body.hush-wash .arrow::before {
   --icon: 28px;
   display: flex;
   justify-content: space-between;
-  margin: -4px calc((var(--icon) - var(--button)) / 2) 0;
+  margin-top: var(--under-times);
   pointer-events: none; 
 }
-#controls button {
+#controls :is(button, .speed) {
   pointer-events: auto;
+}
+#controls button {
   position: relative;
   display: grid;
   place-items: center;
@@ -2244,6 +2238,9 @@ body.hush-wash .arrow::before {
   transform: scale(0.94);
 }
 @media (hover: hover) {
+  #controls .speed:hover::before {
+    background: rgba(255, 255, 255, 0.22);
+  }
   #controls button:hover {
     background-color: rgba(255, 255, 255, 0.1);
   }
@@ -2252,10 +2249,51 @@ body.hush-wash .arrow::before {
   outline: 2px solid #fff;
   outline-offset: 0;
 }
+#controls .speed {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: var(--button);
+}
+#controls .speed::before {
+  content: "";
+  position: absolute;
+  inset: 7px 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.13);
+  transition: background-color 0.2s;
+}
+#speed {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  color: #fff;
+  font: 600 16px/1 var(--font-display); 
+  text-align: center;
+  text-align-last: center;
+  cursor: pointer;
+}
+#speed option {
+  background: #1c1e21;
+  color: #fff;
+}
+#controls .speed:has(:focus-visible)::before {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
 #controls [aria-disabled="true"],
 #controls [aria-disabled="true"]:hover {
   background: none;
-  color: rgba(255, 255, 255, 0.34);
+  color: #606265; 
   cursor: default;
   transform: none;
 }
@@ -2267,6 +2305,10 @@ body.hush-wash .arrow::before {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+#controls .arrowhead {
+  fill: currentColor;
+  stroke-width: 1;
 }
 #play svg {
   width: calc(var(--icon) + 4px);
@@ -2307,7 +2349,6 @@ body.hush-wash .arrow::before {
   }
   #controls {
     --icon: 32px;
-    margin-top: 4px;
   }
   #pause-motion span {
     bottom: auto;
@@ -2317,7 +2358,7 @@ body.hush-wash .arrow::before {
   }
 }
 #slider-box {
-  margin-top: -9px;
+  margin-top: var(--over-bar);
 }
 #slider {
   position: relative;
@@ -2326,89 +2367,53 @@ body.hush-wash .arrow::before {
   cursor: pointer;
   outline: none;
 }
-#slider .segment {
+#slider .bar {
   position: absolute;
-  top: 18px;
-  height: 8px;
-  background: color-mix(in srgb, var(--tint) 20%, rgba(255, 255, 255, 0.06));
+  inset: 18px 0;
+  border-radius: 4px;
   overflow: hidden;
+  transition: inset 0.2s;
 }
-#slider .segment:first-child {
-  border-radius: 4px 0 0 4px;
+#slider.is-held .bar {
+  inset: 16px 0;
 }
-#slider .segment:nth-last-child(2) {
-  border-radius: 0 4px 4px 0;
+@media (hover: hover) {
+  #slider:hover .bar {
+    inset: 16px 0;
+  }
 }
-#slider .segment i {
+#slider .bar i {
   position: absolute;
-  left: 0;
   top: 0;
   bottom: 0;
-  width: 0;
+  background: color-mix(in srgb, var(--tint) 24%, rgba(255, 255, 255, 0.08));
+}
+#slider #bar-played i {
   background: var(--tint);
 }
-#slider-knob {
-  position: absolute;
-  top: 2px;
-  width: 40px;
-  height: 40px;
-  margin-left: -20px;
-  pointer-events: none;
-}
-#slider-knob svg {
-  width: 40px;
-  height: 40px;
-  display: block;
-  overflow: visible;
-}
-#slider-knob .halo {
-  fill: #15181c;
-  stroke: #fff;
-  stroke-width: 2;
-  transition: stroke-opacity 0.4s;
-}
-#slider-knob .round {
-  opacity: 0;
-  transition: opacity 0.4s;
-}
-#round-circle {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 2;
-  transform: rotate(-90deg);
-  stroke-dasharray: 66;
-  stroke-dashoffset: 66;
-}
-#slider-knob.is-on-round .round {
-  opacity: 1;
-}
-#slider-knob.is-on-round .halo {
-  stroke-opacity: 0.32;
-}
-#slider-dot {
-  transition: fill 0.4s;
-}
-#slider-knob .focus-ring {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 2;
-  opacity: 0;
-}
-#slider:focus-visible .focus-ring {
-  opacity: 1;
+#slider:focus-visible .bar:first-child {
+  outline: 2px solid #fff;
+  outline-offset: 5px;
 }
 @media (max-width: 599px) and (max-height: 699px) {
   .play-time {
     display: none;
   }
   #controls {
-    margin-top: -10px;
+    margin-top: -8px;
+  }
+}
+@media (min-width: 821px) and (min-height: 860px) {
+  #player {
+    --over-bar: -5px;
+    --under-bar: -2px;
+    --under-times: 14px;
   }
 }
 @media (orientation: landscape) and (max-height: 559px) and (min-width: 560px) {
   #player {
     grid-template-columns: 1fr auto;
-    column-gap: 20px;
+    column-gap: 24px;
     width: min(860px, 100% - 2 * var(--side));
     bottom: max(4px, env(safe-area-inset-bottom));
   }

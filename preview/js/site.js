@@ -17,7 +17,7 @@ const STOPS = [
     strip: 'tue-0941',
     facing: 0,
     tabBar: 'moss-nu',
-    dwell: 4500,
+    dwell: 3000,
     heading: 'Meet Next Up,<br><span class="tinted">a daily podcast player.</span>',
     line: ['With a built-in alarm clock, / sleep timer, and white noise machine, / under a sky that follows your day.'],
     spoken: 'Meet Next Up, a daily podcast player.',
@@ -116,17 +116,17 @@ const STOPS = [
     facing: 3,
     tabBar: 'coral-nu4',
     dwell: 7000,
-    heading: 'Pick what’s playing,<br>see <span class="tinted">what’s next</span>.',
+    heading: 'See what’s playing,<br>pick <span class="tinted">what’s next</span>.',
     line: [
-      'Change the playback speed, / or read along with a transcript. // Pick the next episode / from the show or your Queue.',
-      'Change the playback speed, / or read along with a transcript. // Pick the next episode from the show or your Queue.',
-      'Change the playback speed, / or read along / with a transcript. // Pick the next episode / from the show or your Queue.',
+      'Read along with the transcript / and change the playback speed. // Choose the next episode / from the show or your Queue.',
+      'Read along with the transcript / and change the playback speed. // Choose the next episode from the show or your Queue.',
+      'Read along / with the transcript / and change / the playback speed. // Choose the next episode / from the show or your Queue.',
     ],
     stackedLine: [
-      'Change the speed, or read a transcript. // Pick the next episode / from the show or your Queue.',
-      'Change the speed, / or read a transcript. // Pick the next episode / from the show or your Queue.',
+      'Read the transcript and change the speed. // Choose the next episode / from the show or your Queue.',
+      'Read the transcript / and change the speed. // Choose the next episode / from the show or your Queue.',
     ],
-    spoken: 'Pick what’s playing, see what’s next.',
+    spoken: 'See what’s playing, pick what’s next.',
     phone:
       'On the phone: Now Playing at 7:40 PM, with Liftoff’s episode “171: Apollo 17” playing, its chapters marked along the bar. Below it, the playback controls, buttons for the transcript and the chapters, and the next episode in line.',
     screen: { picture: 's4-now-playing.ui' },
@@ -313,6 +313,7 @@ const pictureURL = (name) => `tour/screens/${name}.webp${MEDIA_VERSION}`;
 const interfaceURL = (name) => `tour/ui/${name}.webp${MEDIA_VERSION}`;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SLOWER = reduceMotion ? 1.5 : 1;
+const pace = { speed: 1 };
 const STORAGE_KEY = 'swipe.still';
 function savedChoice() {
   try {
@@ -494,7 +495,8 @@ function blendCamp() {
 }
 function startSunrise() {
   const { visit } = tour;
-  const startedAt = performance.now() + 80;
+  let elapsed = -80;
+  let lastFrame = performance.now();
   const showSun = () => {
     sunrise = [SUNRISE.at(-1), '', 0];
     drawPosition();
@@ -506,7 +508,9 @@ function startSunrise() {
   sunrise = [SUNRISE[0], '', 0];
   const step = () => {
     if (visit !== tour.visit || tour.arrivedAt !== WAKE_UP) return;
-    const elapsed = performance.now() - startedAt;
+    const now = performance.now();
+    elapsed += (now - lastFrame) * pace.speed;
+    lastFrame = now;
     if (elapsed >= SUNRISE_LENGTH || isResting()) {
       showSun();
       return;
@@ -803,41 +807,69 @@ function showEnding(stop, ending) {
     heading.animate({ translate: [`0 ${moved}px`, '0 0'] }, { duration: 600, easing: 'ease-in-out' });
   }
 }
-const CIRCLE_LENGTH = 66; 
-const CIRCLE_FADE = 300; 
-let circleFills = [];
-const knob = () => byId('slider-knob');
-const isRoundOn = () => knob().classList.contains('is-on-round');
-function fillCircle(seenAt, length = seenAt, options = {}) {
-  const full = { strokeDashoffset: 0, opacity: 1 };
-  const start = { strokeDashoffset: CIRCLE_LENGTH, opacity: 1 };
-  const frames =
-    length > seenAt
-      ? [
-          start,
-          { ...full, offset: seenAt / length },
-          { ...full, offset: 1 - CIRCLE_FADE / length },
-          { ...full, opacity: 0 },
-        ]
-      : [start, full];
-  return byId('round-circle').animate(frames, { duration: length, fill: 'forwards', ...options });
+const leavesAt = (stop) =>
+  STOPS.slice(0, stop + 1).reduce((sum, { dwell }) => sum + dwell * SLOWER, stop * travelTime(1));
+const arrivesAt = (stop) => leavesAt(stop) - STOPS[stop].dwell * SLOWER;
+const dayLength = () => leavesAt(LAST);
+const startsAt = (stop) => (stop ? arrivesAt(stop) - travelTime(1) / 2 : 0);
+let place = { stop: 0, time: 0, sought: false };
+let leg = null;
+let clockFrame = 0;
+function playedNow() {
+  if (leg) return Math.min(leg.to, leg.from + (performance.now() - leg.startedAt) * pace.speed);
+  if (tour.sliderHeld || (place.sought && tour.headedFor === place.stop)) return place.time;
+  const at = (stop) => (stop === place.stop ? place.time : arrivesAt(stop));
+  const stop = Math.floor(tour.position);
+  return mix(at(stop), at(Math.min(stop + 1, LAST)), tour.position - stop);
 }
-function startRound({ seenAt, backAt, every }) {
-  circleFills.forEach((animation) => animation.cancel());
-  const [seen, back, round] = [seenAt, backAt, every].map((time) => time * SLOWER);
-  circleFills = every
-    ? [
-        fillCircle(seen, back),
-        fillCircle(round - (back - seen), round, { delay: back, fill: 'none', iterations: Infinity }),
-      ]
-    : [fillCircle(seen)];
-  knob().classList.add('is-on-round');
+function runTo(to) {
+  leg = { from: playedNow(), to, startedAt: performance.now() };
+  cancelAnimationFrame(clockFrame);
+  const run = () => {
+    showProgress();
+    clockFrame = requestAnimationFrame(run);
+  };
+  run();
 }
-const holdRound = () => circleFills.forEach((animation) => animation.pause());
-const releaseRound = () => circleFills.forEach((animation) => animation.play());
-function endRound() {
-  holdRound();
-  knob()?.classList.remove('is-on-round');
+function holdClock() {
+  if (!leg) return;
+  cancelAnimationFrame(clockFrame);
+  place.time = playedNow();
+  leg = null;
+}
+function keepClock(change) {
+  const from = playedNow();
+  change();
+  if (leg) Object.assign(leg, { from, startedAt: performance.now() });
+}
+function reach(stop) {
+  cancelAnimationFrame(clockFrame);
+  leg = null;
+  place = { stop, time: place.stop === stop ? place.time : arrivesAt(stop), sought: false };
+}
+function seek(time) {
+  place = { stop: STOPS.findLastIndex((_, stop) => startsAt(stop) <= time), time, sought: true };
+  showProgress();
+  return place.stop;
+}
+function keepPlace() {
+  place.time = clamp(place.time, arrivesAt(place.stop), leavesAt(place.stop));
+  showProgress();
+  return place.stop;
+}
+const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+function showProgress() {
+  const played = playedNow();
+  fillBar(played / dayLength());
+  const length = Math.round(dayLength() / 1000);
+  const seconds = Math.min(length, Math.round(played / 1000));
+  const times = {
+    'time-played': clock(seconds),
+    'time-left': `${seconds < length ? '−' : ''}${clock(length - seconds)}`,
+  };
+  Object.entries(times).forEach(([id, time]) => {
+    if (byId(id).textContent !== time) byId(id).textContent = time;
+  });
 }
 const FADE = 450; 
 const ENDING_GAP = 600; 
@@ -919,6 +951,7 @@ function playRecording(name) {
     { once: true },
   );
   const type = video.canPlayType('video/mp4; codecs="avc1.42E01E"') ? 'mp4' : 'webm';
+  video.defaultPlaybackRate = pace.speed;
   video.src = `tour/rec/${name}.${type}${MEDIA_VERSION}`;
   screen.appendChild(video);
   if (!isResting()) resumeRecording();
@@ -967,6 +1000,17 @@ function stepAt({ opening, turns, turnsFrom, turnsEvery }, number) {
   const [at, change] = turns[turn % turns.length];
   return [turnsFrom + Math.floor(turn / turns.length) * turnsEvery + at, change];
 }
+const alongVisit = ({ startedAt, heldFor, heldAt, along }) =>
+  along + ((heldAt ?? performance.now()) - startedAt - heldFor) * pace.speed;
+function changePace(change) {
+  if (visit) {
+    const { heldAt } = visit;
+    Object.assign(visit, { along: alongVisit(visit), startedAt: heldAt ?? performance.now(), heldFor: 0 });
+  }
+  change();
+  scheduleStep();
+  if (recording) recording.playbackRate = pace.speed;
+}
 function scheduleStep() {
   const now = visit;
   if (!now) return;
@@ -975,7 +1019,6 @@ function scheduleStep() {
   const step = stepAt(now, now.stepNumber);
   if (!step) return;
   const [at, change] = step;
-  const elapsed = performance.now() - now.startedAt - now.heldFor;
   now.timer = setTimeout(
     () => {
       if (visit !== now) return;
@@ -983,17 +1026,8 @@ function scheduleStep() {
       apply(change);
       scheduleStep();
     },
-    Math.max(0, at - elapsed),
+    Math.max(0, at - alongVisit(now)) / pace.speed,
   );
-}
-function showRound(stop) {
-  const { screen: script, dwell } = STOPS[stop];
-  const { opening = [], turnsFrom, turnsEvery } = script;
-  const turns = turnsOf(script);
-  const changes = stop === LOOK_AROUND ? !reduceMotion : opening.length || turns.length;
-  if (!changes) return;
-  const [lastTurn] = turns.at(-1) ?? [0];
-  startRound({ seenAt: dwell, backAt: turnsFrom + lastTurn + ENDING_GAP, every: turnsEvery });
 }
 function turnsOf({ turns = [], turnsEvery }) {
   const kept = turns.filter(hasRoomFor);
@@ -1006,6 +1040,7 @@ function openScreen(stop) {
   const turns = turnsOf(script);
   visit = {
     stop,
+    along: 0,
     startedAt: performance.now(),
     heldFor: 0,
     heldAt: null,
@@ -1032,12 +1067,10 @@ function openScreen(stop) {
     return;
   }
   scheduleStep();
-  showRound(stop);
 }
 function closeScreen() {
   if (visit) clearTimeout(visit.timer);
   visit = null;
-  endRound();
   recording = null;
   pictureShown = null;
   screen.querySelectorAll('video').forEach((video) => video.remove());
@@ -1049,7 +1082,6 @@ function holdScreen() {
   if (!visit || visit.heldAt !== null) return;
   visit.heldAt = performance.now();
   clearTimeout(visit.timer);
-  holdRound();
   recording?.pause();
 }
 function releaseScreen() {
@@ -1063,8 +1095,6 @@ function releaseScreen() {
   visit.heldFor += performance.now() - visit.heldAt;
   visit.heldAt = null;
   scheduleStep();
-  if (isRoundOn() && visit.stop !== LOOK_AROUND) releaseRound();
-  else showRound(visit.stop);
   if (recording && !recording.ended) resumeRecording();
 }
 const GLIMPSES = STOPS.map(({ screen }, stop) => {
@@ -1154,48 +1184,46 @@ function takeBack() {
   barTimer = setTimeout(() => byId('tab-bar').classList.remove('is-live'), 320);
 }
 const percent = (share) => `${(share * 100).toFixed(3)}%`;
-const STRETCHES = CHAPTERS.map(({ stops, tint }, i) => {
-  const between = (a, b) => (a / LAST + b / LAST) / 2;
-  const start = i ? between(CHAPTERS[i - 1].stops.at(-1), stops[0]) : 0;
-  const end = i < CHAPTERS.length - 1 ? between(stops.at(-1), CHAPTERS[i + 1].stops[0]) : 1;
-  return { start, end, tint };
-});
 const GAP = 1; 
 let slider = null;
-function segmentHTML({ start, end, tint }) {
-  const before = start ? GAP : 0;
-  const after = end < 1 ? GAP : 0;
-  return `<i class="segment" style="left: calc(${percent(start)} + ${before}px); width: calc(${percent(end - start)} - ${before + after}px); --tint: ${tint}"><i></i></i>`;
+function chaptersHTML() {
+  const start = (chapter) => (chapter < CHAPTERS.length ? startsAt(CHAPTERS[chapter].stops[0]) / dayLength() : 1);
+  return CHAPTERS.map(({ tint }, i) => {
+    const before = i ? GAP : 0;
+    const after = i < CHAPTERS.length - 1 ? GAP : 0;
+    return `<i style="left: calc(${percent(start(i))} + ${before}px); width: calc(${percent(start(i + 1) - start(i))} - ${before + after}px); --tint: ${tint}"></i>`;
+  }).join('');
 }
 function drawSlider() {
   byId('slider-box').innerHTML = `
     <div id="slider" role="slider" tabindex="0" aria-label="Through the day" aria-valuemin="1" aria-valuemax="${STOPS.length}">
-      ${STRETCHES.map(segmentHTML).join('')}
-      <span id="slider-knob"><svg viewBox="-18 -18 36 36" aria-hidden="true">
-        <circle class="focus-ring" r="14.5"/><circle class="halo" r="10.5"/><g class="round"><circle id="round-circle" r="10.5"/></g><circle id="slider-dot" r="6.2"/>
-      </svg></span>
+      <div class="bar">${chaptersHTML()}</div>
+      <div class="bar" id="bar-played">${chaptersHTML()}</div>
     </div>`;
   slider = byId('slider');
-  moveKnob();
   markStop();
-  const positionUnder = ({ clientX }) => {
+  const follow = ({ clientX }) => {
     const { left, width } = slider.getBoundingClientRect();
-    return clamp(((clientX - left) / width) * LAST, 0, LAST);
+    const stop = seek(clamp((clientX - left) / width, 0, 1) * dayLength());
+    if (tour.headedFor !== stop) landOn(stop);
   };
   const release = () => {
     if (!tour.sliderHeld) return;
     tour.sliderHeld = false;
-    landOn(Math.round(tour.position));
+    slider.classList.remove('is-held');
+    const stop = keepPlace();
+    if (tour.arrivedAt === stop) restAt(stop);
   };
   slider.addEventListener('pointerdown', (event) => {
     tour.sliderHeld = true;
+    slider.classList.add('is-held');
     slider.setPointerCapture(event.pointerId);
-    stopGliding();
-    setPosition(positionUnder(event));
+    holdPlay();
+    follow(event);
     event.preventDefault();
   });
   slider.addEventListener('pointermove', (event) => {
-    if (tour.sliderHeld) setPosition(positionUnder(event));
+    if (tour.sliderHeld) follow(event);
   });
   slider.addEventListener('pointerup', release);
   slider.addEventListener('pointercancel', release);
@@ -1217,15 +1245,8 @@ function drawSlider() {
     goTo(stop);
   });
 }
-function moveKnob() {
-  if (!slider) return;
-  const share = tour.position / LAST;
-  byId('slider-knob').style.left = percent(share);
-  slider.querySelectorAll('.segment').forEach((segment, i) => {
-    const { start, end } = STRETCHES[i];
-    segment.firstChild.style.width = `${clamp((share - start) / (end - start), 0, 1) * 100}%`;
-  });
-  byId('slider-dot').style.fill = chapterOf(Math.round(tour.position)).tint;
+function fillBar(share) {
+  if (slider) byId('bar-played').style.clipPath = `inset(0 ${percent(1 - share)} 0 0 round 0 4px 4px 0)`;
 }
 function markStop() {
   if (!slider) return;
@@ -1291,12 +1312,12 @@ function openLookAround() {
     if (isHere()) glimpse.classList.add('is-live');
   });
   clearTimeout(buttonsTimer);
-  buttonsTimer = setTimeout(() => buttons.classList.add('is-quiet'), BUTTONS_FADE);
+  buttonsTimer = setTimeout(() => buttons.classList.add('is-quiet'), BUTTONS_FADE / pace.speed);
   hushWords();
   openSky();
   setTimeout(() => {
     if (isHere()) startRipples();
-  }, RIPPLES_START);
+  }, RIPPLES_START / pace.speed);
 }
 function closeLookAround() {
   clearTimeout(buttonsTimer);
@@ -1306,7 +1327,7 @@ function closeLookAround() {
 const after = (delay, action) =>
   setTimeout(() => {
     if (isHere() && !isResting()) action();
-  }, delay);
+  }, delay / pace.speed);
 function hushWords() {
   wordTimers.forEach(clearTimeout);
   if (reduceMotion) return;
@@ -1611,7 +1632,7 @@ const STOP_STEP = { roomy: 500, short: 402 };
 const CAMP_SHARE = 0.44;
 const PHONE_TO_EDGE = 56;
 const MARGIN = 16;
-const SHORTEST_COLUMN = 348;
+const SHORTEST_COLUMN = 340;
 const LONGEST_ROW = 18.9;
 const nameLeft = () => byId('site-header').querySelector('h1').getBoundingClientRect().left;
 function layoutMode() {
@@ -1838,10 +1859,9 @@ function render() {
     showStop();
     showWords(nearest, true);
   }
-  moveKnob();
-  showTimes();
   if (tour.arrivedAt !== null && (!settled || tour.arrivedAt !== nearest)) leave();
   if (settled && tour.arrivedAt === null) arrive(nearest);
+  showProgress();
   drawGlimpses();
   drawTabBar();
 }
@@ -1856,7 +1876,7 @@ function showStop() {
   loadButtonsNear(current);
   byId('previous-stop').disabled = current === 0;
   byId('next-stop').classList.toggle('is-again', current === LAST);
-  ['start-over', 'step-back'].forEach((id) => byId(id).setAttribute('aria-disabled', current === 0));
+  byId('step-back').setAttribute('aria-disabled', current === 0);
   byId('step-on').setAttribute('aria-disabled', current === LAST);
   byId('announcer').textContent = `Stop ${current + 1} of ${STOPS.length}, ${timeOf(current)}: ${stop.spoken}`;
   byId('stop-heading-spoken').textContent = stop.spoken;
@@ -1868,6 +1888,7 @@ function arrive(stop) {
   tour.lastSettled = stop;
   tour.visit++;
   openScreen(stop);
+  reach(stop);
   restAt(stop);
   if (stop === WAKE_UP) startSunrise();
   if (stop === LOOK_AROUND) openLookAround();
@@ -1892,9 +1913,10 @@ const AFTER_DRAG = {
   time: (distance) => (distance < 0.6 ? 320 + 520 * distance : Math.min(1500, 560 + 330 * distance ** 0.8)),
   start: 0.6,
 };
-const FROM_REST = { time: (distance) => Math.min(2200, 800 + 450 * distance ** 0.8), start: 2.4 };
+const fromRest = (distance) => Math.min(2200, 800 + 450 * distance ** 0.8);
+const FROM_REST = { time: (distance) => fromRest(distance) / pace.speed, start: 2.4 };
 const easeGlide = (t, start) => 1 - (1 - t) ** 3 * (1 + start * t);
-const travelTime = (stops) => (reduceMotion ? 0 : FROM_REST.time(stops));
+const travelTime = (stops) => (reduceMotion ? 0 : fromRest(stops));
 function glideTo(position, { time, start }) {
   stopGliding();
   if (reduceMotion) {
@@ -2105,36 +2127,8 @@ function lean() {
 const LABELS = { play: 'Play the day', pause: 'Pause the day', again: 'Play the day again' };
 let playing = false;
 let nextTimer = 0;
-let leg = null;
-let ticker = 0;
-const restTime = (stop) => STOPS[stop].dwell * SLOWER;
-const stopHere = () => Math.round(tour.position);
-function playedAt(position) {
-  const over = (stop) => STOPS.slice(1, stop + 1).reduce((sum, _, i) => sum + travelTime(1) + restTime(i + 1), 0);
-  const stop = Math.floor(position);
-  return mix(over(stop), over(Math.min(stop + 1, LAST)), position - stop);
-}
-const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-function showTimes() {
-  const length = Math.round(playedAt(LAST) / 1000);
-  const played = leg
-    ? Math.min(leg.to, leg.from + performance.now() - leg.startedAt)
-    : playedAt(clamp(tour.position, 0, LAST));
-  const seconds = Math.min(length, Math.round(played / 1000));
-  byId('time-played').textContent = clock(seconds);
-  byId('time-left').textContent = `${seconds < length ? '−' : ''}${clock(length - seconds)}`;
-}
-function startLeg(from, to) {
-  leg = { from, to, startedAt: performance.now() };
-  clearInterval(ticker);
-  ticker = setInterval(showTimes, 250);
-}
-function endLeg() {
-  clearInterval(ticker);
-  leg = null;
-}
 function playLength() {
-  const seconds = Math.round(playedAt(LAST) / 1000);
+  const seconds = Math.round(dayLength() / 1000 / pace.speed);
   if (seconds < 90) return `${seconds} s`;
   return `${Math.floor(seconds / 60)} min${seconds % 60 ? ` ${seconds % 60} s` : ''}`;
 }
@@ -2144,55 +2138,61 @@ function showState(state) {
   button.setAttribute('aria-label', `${LABELS[state]}, ${playLength()}`);
 }
 function playNext() {
-  if (!playing) return;
-  const stop = stopHere();
-  if (stop >= LAST) {
+  const stop = tour.arrivedAt;
+  holdClock();
+  if (stop === LAST) {
     playing = false;
-    endLeg();
-    showTimes();
     showState('again');
     return;
   }
-  startLeg(playedAt(stop), playedAt(stop) + travelTime(1));
+  runTo(leavesAt(stop) + travelTime(1));
   goTo(stop + 1);
 }
 function restAt(stop) {
-  if (!playing) return;
+  if (!playing || tour.sliderHeld) return;
+  const until = leavesAt(stop);
   clearTimeout(nextTimer);
-  startLeg(stop ? playedAt(stop) - restTime(stop) : 0, playedAt(stop));
-  nextTimer = setTimeout(playNext, restTime(stop));
+  nextTimer = setTimeout(playNext, (until - playedNow()) / pace.speed);
+  runTo(until);
 }
 function startPlaying() {
   playing = true;
   showState('pause');
   tour.moved = true;
-  if (stopHere() < LAST) {
-    playNext();
-    return;
-  }
-  startLeg(0, 0);
-  goTo(0);
+  if (tour.current === LAST) goTo(seek(0));
+  else if (tour.arrivedAt !== null) restAt(tour.arrivedAt);
+}
+function holdPlay() {
+  clearTimeout(nextTimer);
+  holdClock();
 }
 function stopPlaying() {
   if (!playing) return;
   playing = false;
-  clearTimeout(nextTimer);
-  endLeg();
+  holdPlay();
   showState('play');
 }
 const togglePlaying = () => (playing ? stopPlaying() : startPlaying());
-function skipTo(stop) {
-  clearTimeout(nextTimer);
-  endLeg();
-  goTo(stop);
-}
 function listenForSkips() {
-  const places = { 'start-over': () => 0, 'step-back': () => placeAhead() - 1, 'step-on': () => placeAhead() + 1 };
-  Object.entries(places).forEach(([id, place]) =>
+  Object.entries({ 'step-back': -1, 'step-on': 1 }).forEach(([id, steps]) =>
     byId(id).addEventListener('click', ({ currentTarget }) => {
-      if (currentTarget.getAttribute('aria-disabled') !== 'true') skipTo(place());
+      if (currentTarget.getAttribute('aria-disabled') === 'true') return;
+      holdPlay();
+      goTo(placeAhead() + steps);
     }),
   );
+}
+function listenForSpeed() {
+  byId('speed').addEventListener('change', ({ target }) => {
+    keepClock(() =>
+      changePace(() => {
+        pace.speed = Number(target.value);
+      }),
+    );
+    byId('tour').style.setProperty('--speed', pace.speed);
+    showState(byId('play').dataset.state);
+    if (tour.arrivedAt !== null) restAt(tour.arrivedAt);
+  });
 }
 function listenForPlay() {
   byId('play').addEventListener('click', () => {
@@ -2200,9 +2200,10 @@ function listenForPlay() {
     togglePlaying();
   });
   listenForSkips();
+  listenForSpeed();
   showState('play');
   const stopUnlessControl = ({ target }) => {
-    if (!target.closest('#controls')) stopPlaying();
+    if (!target.closest('#player')) stopPlaying();
   };
   const stage = byId('stage');
   stage.addEventListener('pointerdown', stopUnlessControl, { capture: true, passive: true });
@@ -2213,6 +2214,7 @@ function listenForPlay() {
     (event) => {
       const { target, key, shiftKey } = event;
       if (!target.closest?.('#tour')) return;
+      if (target.id === 'speed') return;
       if (target.closest('#controls') && (shiftKey || [' ', 'Enter', 'Tab'].includes(key))) return;
       if (key === ' ' && !target.closest('button, a')) {
         event.preventDefault();

@@ -13,7 +13,7 @@
 <link rel="icon" href="/preview/icon-192.png" sizes="192x192" type="image/png" />
 <link rel="apple-touch-icon" href="/preview/apple-touch-icon.png" />
 <link rel="preload" as="font" type="font/woff" href="/preview/fonts/national-park-400.woff?v=6a48c406" crossorigin />
-<link rel="stylesheet" href="/preview/css/site.css?v=cfeac9d1" />
+<link rel="stylesheet" href="/preview/css/site.css?v=3472e041" />
     <link rel="canonical" href="https://nextup.fm/es/" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Next&nbsp;Up:&nbsp;Daily Podcast Player" />
@@ -79,7 +79,7 @@
         true,
       );
     </script>
-    <script src="/preview/es/js/site.js?v=6fafeae5" defer></script>
+    <script src="/preview/es/js/site.js?v=9cad11dc" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#features">Saltar el recorrido</a>
@@ -170,15 +170,19 @@
             <span id="time-played" class="play-time" aria-hidden="true"></span>
             <span id="time-left" class="play-time" aria-hidden="true"></span>
             <div id="controls">
-              <button id="start-over" type="button" aria-label="Empezar de nuevo desde la primera parada" aria-disabled="true">
-                <svg viewBox="0 0 28 28" aria-hidden="true">
-                  <path d="M12.6 5.2H14A9.8 9.8 0 1 1 5.5 10.1" />
-                  <path d="M16 1.4l-3.8 3.8L16 9" />
-                </svg>
-              </button>
+              <span class="speed">
+                <select id="speed" aria-label="Velocidad" autocomplete="off">
+                  <option value="0.8">0.8×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.2">1.2×</option>
+                  <option value="1.5">1.5×</option>
+                  <option value="2">2×</option>
+                </select>
+              </span>
               <button id="step-back" type="button" aria-label="Parada anterior" aria-disabled="true">
                 <svg viewBox="0 0 28 28" aria-hidden="true">
-                  <path d="M4.5 5.5v17M23 6.5v15a1 1 0 0 1-1.5.8L9.6 14.8a1 1 0 0 1 0-1.6L21.5 5.7a1 1 0 0 1 1.5.8z" />
+                  <path d="M14 5A10.8 10.8 0 1 1 7.8 7" />
+                  <path class="arrowhead" d="M9.8 5l6.8-3.9v7.8z" />
                 </svg>
               </button>
               <button id="play" type="button" data-state="play" aria-label="Reproducir el día">
@@ -192,7 +196,8 @@
               </button>
               <button id="step-on" type="button" aria-label="Parada siguiente">
                 <svg viewBox="0 0 28 28" aria-hidden="true">
-                  <path d="M23.5 5.5v17M5 6.5v15a1 1 0 0 0 1.5.8l11.9-7.5a1 1 0 0 0 0-1.6L6.5 5.7a1 1 0 0 0-1.5.8z" />
+                  <path d="M14 5A10.8 10.8 0 1 0 20.2 7" />
+                  <path class="arrowhead" d="M18.2 5l-6.8-3.9v7.8z" />
                 </svg>
               </button>
               <button id="pause-motion" type="button" aria-pressed="false" aria-label="Pausar el movimiento">
@@ -235,8 +240,8 @@
 <li>
   <img src="/preview/es/img/plain/stop-4.webp?v=ca3dcf3b" alt="En el teléfono: Reproduciendo ahora a las 7:40 p.m., con el episodio “María Antonieta y el pollo Mike” de La Ciencia Pop y sus capítulos marcados en la barra." width="466" height="974" loading="lazy" decoding="async" />
   <div>
-    <h2>Elige qué escuchar, mira qué sigue.</h2>
-    <p>Cambia la velocidad o lee la transcripción mientras escuchas. Elige el siguiente episodio del programa o de&nbsp;tu&nbsp;Cola.</p>
+    <h2>Mira qué suena, elige qué sigue.</h2>
+    <p>Lee la transcripción mientras escuchas y cambia la velocidad. Escoge el siguiente episodio del programa o de&nbsp;tu&nbsp;Cola.</p>
   </div>
 </li>
 <li>
