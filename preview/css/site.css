@@ -580,6 +580,12 @@ html:not(.js) .shows-controls {
   color: var(--text-secondary);
   line-height: 1.5;
 }
+.reviews blockquote small {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-tertiary);
+  font-size: 0.90625rem;
+}
 .reviews figcaption {
   color: var(--text-tertiary);
   font-size: 0.90625rem;
@@ -720,6 +726,9 @@ html:not(.js) .shows-controls {
   }
   .intro h2 {
     font-size: min(2.375rem, 9.2vw);
+  }
+  .intro h2:lang(es) {
+    font-size: min(2.125rem, 8.4vw);
   }
   .eyebrow {
     margin-bottom: 12px;

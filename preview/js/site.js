@@ -2,7 +2,14 @@
 'use strict';
 const MIDNIGHT = 24 * 60;
 const searchRow = (top) => ({ left: 10, top, width: 583, height: 74 });
-const libraryRow = (top) => ({ left: 12, top, width: 579, height: 70 });
+const libraryRow = (row) => {
+  const [top, height] = LIBRARY[row];
+  return { left: 12, top, width: 579, height };
+};
+const LIBRARY =
+  document.documentElement.lang === 'es'
+    ? { queue: [198, 70], latest: [270, 88], downloaded: [361, 69], favorites: [433, 70] }
+    : { queue: [198, 70], latest: [271, 70], downloaded: [343, 70], favorites: [415, 70] };
 const STOPS = [
   {
     name: 'Meet Next Up',
@@ -80,18 +87,24 @@ const STOPS = [
           0,
           {
             ending: 'Line up what plays next<br>in your <span class="tinted">Queue</span>.',
-            highlight: libraryRow(198),
+            highlight: libraryRow('queue'),
           },
         ],
         [
           2500,
-          { ending: 'See <span class="tinted">what’s new</span><br>from every show.', highlight: libraryRow(271) },
+          { ending: 'See <span class="tinted">what’s new</span><br>from every show.', highlight: libraryRow('latest') },
         ],
         [
           5000,
-          { ending: '<span class="tinted">Download</span> episodes<br>to play offline.', highlight: libraryRow(343) },
+          {
+            ending: '<span class="tinted">Download</span> episodes<br>to play offline.',
+            highlight: libraryRow('downloaded'),
+          },
         ],
-        [7500, { ending: 'Save your<br><span class="tinted">favorite</span> episodes.', highlight: libraryRow(415) }],
+        [
+          7500,
+          { ending: 'Save your<br><span class="tinted">favorite</span> episodes.', highlight: libraryRow('favorites') },
+        ],
         [10000, { ending: '<span class="tinted">Subscribe</span> to<br>the shows you love.', highlight: null }],
       ],
     },
@@ -554,7 +567,7 @@ function rowsOf(stop, width, size) {
   const fitting = versions.filter((version) => rowsIn(version).every(fits));
   if (!tour.hasRoomForRows) fitting.sort((one, other) => rowsIn(one).length - rowsIn(other).length);
   const [written] = fitting;
-  if (!written) return [versions[0].replaceAll(/ \/\/? /g, ' ')];
+  if (!written) return [(stackedLine || line)[0].replaceAll(/ \/\/? /g, ' ')];
   return written.split(' // ').map((sentence) => sentence.replaceAll(' / ', '\n'));
 }
 function writeLine(line, stop, width, size) {
@@ -2608,6 +2621,7 @@ function startDay() {
 const GLIDE_TIME = 1200;
 const LEFT_THE_TOP = 0.25;
 const NUDGE = { by: 4, time: 450 };
+const PAST = { section: 8, ending: 100 };
 const NEXT_UP_TINT = 'var(--moss)';
 function nudge(arrow, by) {
   if (reduceMotion) return;
@@ -2632,15 +2646,16 @@ function startSectionSteps() {
       if (section.id === 'good-to-know' && bottom + scrollY <= found.at(-1).y + innerHeight) return found;
       const over = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
       const y = Math.min(end, Math.max(0, Math.round(top + scrollY - over - (section === ending ? 0 : room))));
-      return [...found, { y, tint: section.style.getPropertyValue('--tint') || NEXT_UP_TINT }];
+      const past = section === ending ? PAST.ending : PAST.section;
+      return [...found, { y, past, tint: section.style.getPropertyValue('--tint') || NEXT_UP_TINT }];
     }, []);
   };
   let stops = [];
   let headedFor = null;
   let glideTimer = 0;
   const place = () => headedFor ?? scrollY;
-  const stopAbove = () => stops.findLast(({ y }) => y < place() - 8);
-  const stopBelow = () => stops.find(({ y }) => y > place() + 8);
+  const stopAbove = () => stops.findLast(({ y, past }) => y < place() - past);
+  const stopBelow = () => stops.find(({ y }) => y > place() + PAST.section);
   const paint = () => {
     toTop.classList.toggle('is-shown', scrollY > innerHeight * LEFT_THE_TOP);
     [
