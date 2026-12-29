@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7LjSGwJvRP2cEfRqW6EnSfzw5rW+a1S57zQBOggHvuE='; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex">
+<title>Next Up: Daily Podcast Player</title>
+<meta name="description" content="Tu reproductor de podcasts para cada día, con despertador, temporizador para dormir y ruido blanco incluidos, bajo un cielo que sigue el ritmo de tu día. Gratis en el App Store para iPhone." />
+<meta name="theme-color" content="#0d0f12" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="/preview/title-over-bar/favicon.png" sizes="32x32" type="image/png" />
+<link rel="icon" href="/preview/title-over-bar/icon-192.png" sizes="192x192" type="image/png" />
+<link rel="apple-touch-icon" href="/preview/title-over-bar/apple-touch-icon.png" />
+<link rel="preload" as="font" type="font/woff" href="/preview/title-over-bar/fonts/national-park-400.woff?v=6a48c406" crossorigin />
+<link rel="stylesheet" href="/preview/title-over-bar/css/site.css?v=9ca60500" />
+    <link rel="canonical" href="https://nextup.fm/es/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Next&nbsp;Up:&nbsp;Daily Podcast Player" />
+<meta property="og:description" content="Tu reproductor de podcasts para cada día, con despertador, temporizador para dormir y ruido blanco incluidos, bajo un cielo que sigue el ritmo de tu día. Gratis en el App Store para iPhone." />
+<meta property="og:url" content="https://nextup.fm/preview/title-over-bar/es/" />
+<meta property="og:image" content="https://nextup.fm/preview/title-over-bar/es/og.jpg?v=52754a6c" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="La pantalla principal de Next Up en un iPhone, frente al monte Hood y el lago de la app por la mañana." />
+<meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" hreflang="en" href="https://nextup.fm/" />
+    <link rel="alternate" hreflang="es" href="https://nextup.fm/es/" />
+    <link rel="alternate" hreflang="x-default" href="https://nextup.fm/" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff"
+      href="/preview/title-over-bar/fonts/national-park-600.woff?v=a3eb76b8"
+      media="(min-width: 1000px) and (min-height: 560px)"
+      crossorigin
+    />
+    <link rel="preload" as="image" href="/preview/title-over-bar/img/camp/first-soft.webp?v=ed99b58f" fetchpriority="high" />
+    <link rel="preload" as="image" href="/preview/title-over-bar/tour/strips/tue-0941.webp?v=f8af0ecc" fetchpriority="high" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Next Up",
+        "alternateName": "Next Up: Daily Podcast Player",
+        "url": "https://nextup.fm/"
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "MobileApplication",
+        "name": "Next Up: Daily Podcast Player",
+        "operatingSystem": "iOS 26.1 or later",
+        "applicationCategory": "MultimediaApplication",
+        "description": "Tu reproductor de podcasts para cada día, con despertador, temporizador para dormir y ruido blanco incluidos, bajo un cielo que sigue el ritmo de tu día. Gratis en el App Store para iPhone.",
+        "url": "https://nextup.fm/es/",
+        "installUrl": "https://apps.apple.com/app/id1472608295",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Landon J. Mitchell"
+        }
+      }
+    </script>
+    <script>
+      document.documentElement.classList.add("js");
+      addEventListener(
+        "error",
+        ({ target, filename }) => {
+          const { classList } = document.documentElement;
+          const isTour = [target?.src, filename].some((address) => address?.includes("js/site.js"));
+          if (isTour && !classList.contains("tour-ready")) classList.remove("js");
+        },
+        true,
+      );
+    </script>
+    <script src="/preview/title-over-bar/es/js/site.js?v=cc1bcc88" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#features">Saltar el recorrido</a>
+    <main>
+      <section id="tour" aria-label="Un día con Next Up" aria-roledescription="carrusel">
+        <div id="stage">
+          <div id="camp" aria-hidden="true">
+            <svg class="wash-part" id="wash">
+              <defs>
+                <linearGradient id="wash-top-fade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0">
+                  <stop offset="0" />
+                  <stop offset="1" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="wash-foot-fade" gradientUnits="userSpaceOnUse" x1="0" x2="0">
+                  <stop offset="0" />
+                  <stop offset="1" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <path class="wash-fill" fill-rule="evenodd" />
+              <path class="wash-top" fill="url(#wash-top-fade)" fill-rule="evenodd" />
+              <path class="wash-foot" fill="url(#wash-foot-fade)" fill-rule="evenodd" />
+            </svg>
+            <div class="wash-part" id="wash-left"></div>
+            <div class="wash-part" id="wash-right"></div>
+            <div class="shooting-star" id="shooting-star"></div>
+            <div id="camp-strips"></div>
+          </div>
+          <div id="phone">
+            <div id="phone-body" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div id="tab-bar" aria-hidden="true"></div>
+            <div id="glimpse" aria-hidden="true"></div>
+            <div id="screen" aria-hidden="true"><img alt="" /><img alt="" /><i class="row-highlight"></i></div>
+            <div id="island" aria-hidden="true"></div>
+            <div id="look-around" aria-hidden="true"><img alt="" /></div>
+          </div>
+          <a id="download" href="https://apps.apple.com/app/id1472608295" aria-label="Descarga Next Up en el App Store">
+            <img class="app-icon" src="/preview/title-over-bar/tour/ui/icon.webp" alt="" />
+            <img class="app-store-badge" src="/preview/title-over-bar/img/app-store-badge.svg?v=2f2fe1cb" alt="" />
+          </a>
+          <canvas id="ripples" aria-hidden="true"></canvas>
+          <div id="stop-words">
+            <div id="words-mover">
+              <div class="shade" id="heading-shade" aria-hidden="true"></div>
+              <div class="shade" id="line-shade" aria-hidden="true"></div>
+              <h2 class="visually-hidden" id="stop-heading-spoken"></h2>
+              <h2 id="stop-heading" aria-hidden="true"></h2>
+              <p id="stop-line"></p>
+              <p class="visually-hidden" id="screen-description"></p>
+            </div>
+          </div>
+          <div id="measure" aria-hidden="true">
+            <h2 id="measure-heading"></h2>
+            <p id="measure-line"></p>
+          </div>
+          <div id="drag-area" aria-hidden="true"></div>
+          <button type="button" class="arrow" id="previous-stop" tabindex="-1" aria-hidden="true">
+            <svg viewBox="0 0 22 44" aria-hidden="true">
+              <path d="M16 4L5 22l11 18" />
+            </svg>
+          </button>
+          <button type="button" class="arrow" id="next-stop" tabindex="-1" aria-hidden="true">
+            <svg class="forward" viewBox="0 0 22 44" aria-hidden="true">
+              <path d="M6 4l11 18L6 40" />
+            </svg>
+            <svg class="restart" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" />
+              <path d="M4 3.5v4.2h4.2" />
+            </svg>
+            <span class="restart">De nuevo</span>
+          </button>
+          <div id="player">
+            <header id="site-header">
+              <img src="/preview/title-over-bar/tour/ui/icon.webp" alt="" width="52" height="52" />
+              <h1>Next Up <span>Daily Podcast Player</span></h1>
+              <a class="get-link to-price" href="#price">Descargar</a>
+              <a
+                class="get-link to-store"
+                href="https://apps.apple.com/app/id1472608295"
+                aria-label="Descargar Next Up gratis en el App Store">
+                Descargar
+              </a>
+            </header>
+            <p id="chapter-now" aria-hidden="true"><svg class="icon icon-chapters" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6H20M8.5 12H20M8.5 18H20"/><path d="M4.3 6h.1M4.3 12h.1M4.3 18h.1" stroke-width="2.6"/></svg><span></span></p>
+            <div id="slider-box"></div>
+            <span id="time-played" class="play-time" aria-hidden="true"></span>
+            <span id="time-left" class="play-time" aria-hidden="true"></span>
+            <div id="controls">
+              <span class="speed">
+                <select id="speed" aria-label="Velocidad" autocomplete="off">
+                  <option value="0.8">0.8×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.2">1.2×</option>
+                  <option value="1.5">1.5×</option>
+                  <option value="2">2×</option>
+                </select>
+              </span>
+              <button id="step-back" type="button" aria-label="Parada anterior" aria-disabled="true">
+                <svg viewBox="0 0 28 28" aria-hidden="true">
+                  <path d="M14 5A10.8 10.8 0 1 1 7.8 7" />
+                  <path class="arrowhead" d="M9.8 5l6.8-3.9v7.8z" />
+                  <path d="M16.1 11.5l-4.3 4.3 4.3 4.3" />
+                </svg>
+              </button>
+              <button id="play" type="button" data-state="play" aria-label="Reproducir el día">
+                <svg class="play-icon" viewBox="0 0 28 28" aria-hidden="true">
+                  <path d="M8 4.6v18.8c0 1.1 1.2 1.8 2.1 1.2l14.4-9.4c.8-.6.8-1.8 0-2.4L10.1 3.4C9.2 2.8 8 3.5 8 4.6z" />
+                </svg>
+                <svg class="pause-icon" viewBox="0 0 28 28" aria-hidden="true">
+                  <rect x="5" y="3" width="7" height="22" rx="1.5" />
+                  <rect x="16" y="3" width="7" height="22" rx="1.5" />
+                </svg>
+              </button>
+              <button id="step-on" type="button" aria-label="Parada siguiente">
+                <svg viewBox="0 0 28 28" aria-hidden="true">
+                  <path d="M14 5A10.8 10.8 0 1 0 20.2 7" />
+                  <path class="arrowhead" d="M18.2 5l-6.8-3.9v7.8z" />
+                  <path d="M11.9 11.5l4.3 4.3-4.3 4.3" />
+                </svg>
+              </button>
+              <button id="pause-motion" type="button" aria-pressed="false" aria-label="Pausar el movimiento">
+                <svg viewBox="0 0 28 28" aria-hidden="true">
+                  <path d="M4 10.8c3.3-3.3 6.7-3.3 10 0s6.7 3.3 10 0M4 17.6c3.3-3.3 6.7-3.3 10 0s6.7 3.3 10 0M6 23L22 5.5" />
+                </svg>
+                <span aria-hidden="true">Pausar el movimiento</span>
+              </button>
+            </div>
+          </div>
+          <p class="visually-hidden" id="announcer" aria-live="polite"></p>
+        </div>
+        <div id="plain-stops" class="container">
+          <ol>
+            <li>
+  <img src="/preview/title-over-bar/es/img/plain/stop-1.webp?v=91de53fd" alt="En el teléfono: la pantalla principal de Next Up a las 9:41 a.m., con el monte Hood bajo un cielo de mañana." width="1240" height="974" loading="lazy" decoding="async" />
+  <div>
+    <h2>Conoce Next&nbsp;Up, tu reproductor de podcasts para cada día.</h2>
+    <p>Con despertador, temporizador para dormir y ruido blanco incluidos, bajo un cielo que sigue el ritmo de&nbsp;tu&nbsp;día.</p>
+    <p class="app-store">
+  <a href="https://apps.apple.com/app/id1472608295"><img src="/preview/title-over-bar/img/app-store-badge.svg?v=2f2fe1cb" alt="Descárgalo en el App Store" width="162" height="54" loading="lazy" decoding="async"
+  /></a>
+</p>
+  </div>
+</li>
+<li>
+  <img src="/preview/title-over-bar/es/img/plain/stop-2.webp?v=a4665ae3" alt="En el teléfono: Buscar, con búsquedas recientes de ciencia, cuentos, deportes, misterios, comedia, afirmaciones, clases de inglés e historias de fogata." width="466" height="974" loading="lazy" decoding="async" />
+  <div>
+    <h2>Encuentra tu dosis diaria de cuentos, deportes, misterios, comedia o ciencia.</h2>
+    <p>Busca programas, episodios y temas, o importa tus programas desde Apple Podcasts y otras apps de&nbsp;podcasts.</p>
+  </div>
+</li>
+<li>
+  <img src="/preview/title-over-bar/es/img/plain/stop-3.webp?v=5126a1ac" alt="En el teléfono: la pestaña Podcasts, con filas para la Cola, los episodios nuevos, las descargas y los favoritos, y una cuadrícula de portadas." width="466" height="974" loading="lazy" decoding="async" />
+  <div>
+    <h2>Suscríbete a&nbsp;los programas que te encantan. Organiza lo que sigue en tu Cola. Mira lo nuevo de cada programa. Descarga episodios para escucharlos sin conexión. Guarda tus episodios favoritos.</h2>
+    <p>Recibe los episodios nuevos en cuanto salen, descárgalos y guarda tus favoritos.</p>
+  </div>
+</li>
+<li>
+  <img src="/preview/title-over-bar/es/img/plain/stop-4.webp?v=ca3dcf3b" alt="En el teléfono: Reproduciendo ahora a las 7:40 p.m., con el episodio “María Antonieta y el pollo Mike” de La Ciencia Pop y sus capítulos marcados en la barra." width="466" height="974" loading="lazy" decoding="async" />
+  <div>
+    <h2>Mira qué suena, elige qué sigue.</h2>
+    <p>Lee la transcripción mientras escuchas y cambia la velocidad. Escoge el siguiente episodio del programa o de&nbsp;tu&nbsp;Cola.</p>
+  </div>
+</li>
+<li>
+  <img src="/preview/title-over-bar/es/img/plain/stop-5.webp?v=09871fca" alt="En el teléfono: Editar alarma, a las 7:15 a.m. entre semana, con el episodio más reciente de Efemérides y Madrugador como sonido de la alarma." width="466" height="974" loading="lazy" decoding="async" />
+  <div>
+    <h2>Programa una alarma que reproduzca un podcast, que suene con un sonido de alarma, o que suene primero y luego, con un toque, reproduzca un podcast.</h2>
+    <p>Elige un programa, una hora y los ajustes de la alarma. Los episodios nuevos se descargan mientras&nbsp;duermes.</p>
+  </div>
+</li>
+<li>
+  <img src="/preview/title-over-bar/es/img/plain/stop-6.webp?v=3419d9ba" alt="En el teléfono: la pestaña Dormir a las 10:30 p.m., bajo la luna sobre el monte Hood." width="466" height="974" loading="lazy" decoding="async" />
+  <div>
+    <h2>Que te arrulle un cuento, el ruido blanco, tu podcast favorito o algo aburrido.</h2>
+    <p>Escucha un podcast o sonidos para dormir. Pon un temporizador o escucha hasta el final del&nbsp;episodio.</p>
+  </div>
+</li>
+<li>
+  <img src="/preview/title-over-bar/es/img/plain/stop-7.webp?v=41b065ca" alt="En el teléfono: Mira alrededor a la 1:15 a.m., estrellas sobre el monte Hood y el lago." width="466" height="974" loading="lazy" decoding="async" />
+  <div>
+    <h2>Mira el cielo de noche desde donde estás.</h2>
+    <p>El sol, la luna y las estrellas se mueven tal como los ves desde tu ventana. Activa Constelaciones para ver sus&nbsp;figuras.</p>
+  </div>
+</li>
+<li>
+  <img src="/preview/title-over-bar/es/img/plain/stop-8.webp?v=e6c317c5" alt="En el teléfono: el cielo se aclara hasta el amanecer sobre el monte Hood, y la alarma de las 7:15 a.m. reproduce Efemérides." width="466" height="974" loading="lazy" decoding="async" />
+  <div>
+    <h2>Despierta con tu podcast de la mañana, un sonido de alarma clásico, o un sonido y luego tu podcast.</h2>
+    <p>Elige un podcast o un sonido de alarma. O deja que suene primero la alarma y luego pon tu podcast con&nbsp;un&nbsp;toque.</p>
+  </div>
+</li>
+<li>
+  <img src="/preview/title-over-bar/es/img/plain/stop-9.webp?v=701df27e" alt="En el teléfono: el ícono de Next Up y la insignia de Apple “Descárgalo en el App Store”, sobre la pantalla principal a las 7:40 a.m., con el sol recién salido junto al monte Hood." width="466" height="974" loading="lazy" decoding="async" />
+  <div>
+    <h2>Descarga tu nuevo reproductor de podcasts para cada día.</h2>
+    <p>Gratis en el App Store. Sin cuenta ni suscripción. Sin anuncios de Next Up ni recopilación&nbsp;de&nbsp;datos.</p>
+  </div>
+</li>
+          </ol>
+        </div>
+        <div class="plain-steps"><div><span style="--goes-to: var(--moss)"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg></span><a href="#features" style="--goes-to: var(--moss)" aria-label="Sección siguiente"><svg class="icon icon-section-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 10.1 12 14.2l4.1-4.1" /></svg></a></div></div>
+      </section>
+      <a class="back-to-top is-in-place" href="#tour"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg><span><span class="visually-hidden">Volver </span>Arriba</span></a>
+      <div class="steps-in-place"><div class="section-steps" role="group" aria-label="Secciones">
+  <button type="button" aria-label="Sección anterior"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg></button>
+  <button type="button" aria-label="Sección siguiente"><svg class="icon icon-section-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 10.1 12 14.2l4.1-4.1" /></svg></button>
+</div></div>
+      <div class="day">
+  <div class="day-sky-track at-foot" aria-hidden="true">
+  <div class="window-foot">
+    <canvas class="day-sky" width="1"></canvas>
+  </div>
+</div>
+  <section class="intro" id="features" tabindex="-1">
+    <div class="container">
+      <p class="caps eyebrow">Next&nbsp;Up</p>
+      <h2>Tus podcasts de cada día,<br />desde que despiertas<br />hasta que descansas.</h2>
+    </div>
+    <div class="plain-steps"><div><a class="back-to-top" href="#tour"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg>Arriba</a><a href="#tour" style="--goes-to: var(--moss)" aria-label="Sección anterior"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg></a><a href="#podcasts" style="--goes-to: var(--coral)" aria-label="Sección siguiente"><svg class="icon icon-section-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 10.1 12 14.2l4.1-4.1" /></svg></a></div></div>
+  </section>
+  <nav class="section-nav" aria-label="Secciones">
+    <div class="container">
+      <ul class="section-links">
+        <li>
+          <a href="#podcasts" style="--tint: var(--coral)"><span>Podcasts</span></a>
+        </li>
+        <li>
+          <a href="#alarms" style="--tint: var(--peach)"><span>Alarmas</span></a>
+        </li>
+        <li>
+          <a href="#sleep" style="--tint: var(--lavender)"><span>Dormir</span></a>
+        </li>
+        <li>
+          <a href="#sky" style="--tint: var(--moonlight)"><span>Cielo</span></a>
+        </li>
+        <li>
+          <a href="#accessibility" style="--tint: #eee"><span>Accesibilidad</span></a>
+        </li>
+        <li>
+          <a href="#price" style="--tint: var(--moss)"><span>Descargar</span></a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+    <section class="section" id="podcasts" style="--tint: var(--coral)">
+    <div class="container section-grid">
+      <header>
+        <p class="caps eyebrow">De&nbsp;día</p>
+        <h2>Todo lo que esperas de una <span class="accent">app de podcasts</span>.</h2>
+      </header>
+      <div class="section-body">
+        <ul class="feature-list">
+          <li>
+            <svg class="icon icon-search" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+            <div>
+              <b>Busca o importa programas</b>
+              <p>Busca programas, episodios y temas, pega un enlace o importa desde Apple Podcasts, Overcast y otras apps de&nbsp;podcasts.</p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-download" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>
+            <div>
+              <b>Suscríbete y descarga</b>
+              <p>Los episodios nuevos llegan solos. Guárdalos en tu iPhone para escucharlos sin&nbsp;conexión.</p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-queue" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M12.5 18H20"/><path d="M4 15.2v5.6l5-2.8z"/></svg>
+            <div>
+              <b>Arma tu cola</b>
+              <p>Usa Agregar a la cola o Reproducir a continuación, y escucha en el orden que&nbsp;quieras.</p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-chapters" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6H20M8.5 12H20M8.5 18H20"/><path d="M4.3 6h.1M4.3 12h.1M4.3 18h.1" stroke-width="2.6"/></svg>
+            <div>
+              <b>Capítulos y transcripciones</b>
+              <p>
+                Si un programa tiene capítulos, salta entre ellos. Si un episodio no tiene transcripción, tu iPhone puede hacer una (la precisión&nbsp;varía).
+              </p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 5.3L10.4 2.9L13.6 2.9L13.8 5.3A6.9 6.9 0 0 1 15.4 6.0L17.3 4.5L19.5 6.7L18.0 8.6A6.9 6.9 0 0 1 18.7 10.2L21.1 10.4L21.1 13.6L18.7 13.8A6.9 6.9 0 0 1 18.0 15.4L19.5 17.3L17.3 19.5L15.4 18.0A6.9 6.9 0 0 1 13.8 18.7L13.6 21.1L10.4 21.1L10.2 18.7A6.9 6.9 0 0 1 8.6 18.0L6.7 19.5L4.5 17.3L6.0 15.4A6.9 6.9 0 0 1 5.3 13.8L2.9 13.6L2.9 10.4L5.3 10.2A6.9 6.9 0 0 1 6.0 8.6L4.5 6.7L6.7 4.5L8.6 6.0A6.9 6.9 0 0 1 10.2 5.3z"/><circle cx="12" cy="12" r="2.9"/></svg>
+            <div>
+              <b>Ajustes para cada programa</b>
+              <p>Sáltate la intro larga de un programa y elige cuántos episodios&nbsp;guardar.</p>
+            </div>
+          </li>
+          <li class="is-extra">
+            <svg class="icon icon-speed" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="6.9" cy="14.9" r="0.9" fill="currentColor" stroke="none"/><circle cx="6.9" cy="9.0" r="0.9" fill="currentColor" stroke="none"/><circle cx="12.0" cy="6.1" r="0.9" fill="currentColor" stroke="none"/><circle cx="17.1" cy="14.9" r="0.9" fill="currentColor" stroke="none"/><path d="M12 12l3.9-3.9"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></svg>
+            <div>
+              <b>Velocidad de reproducción</b>
+              <p>Acelera el paso o ve con&nbsp;calma.</p>
+            </div>
+          </li>
+          <li class="is-extra">
+            <svg class="icon icon-resume" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 7.4A9 9 0 1 1 3 12"/><path d="M4.2 3.6v4.2h4.2"/><path d="M12 7v5.2l3.4 2"/></svg>
+            <div>
+              <b>Sigue donde te quedaste</b>
+              <p>Next Up recuerda dónde ibas y retrocede unos segundos para que no pierdas&nbsp;el&nbsp;hilo.</p>
+            </div>
+          </li>
+          <li class="is-extra">
+            <svg class="icon icon-favorite" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>
+            <div>
+              <b>Guarda tus favoritos</b>
+              <p>Ten los episodios que más te gustan en un solo&nbsp;lugar.</p>
+            </div>
+          </li>
+        </ul>
+        <button class="show-more" type="button">Más<span class="visually-hidden"> funciones de podcasts</span><svg class="icon icon-section-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 10.1 12 14.2l4.1-4.1" /></svg></button>
+        <div class="shows" role="group" aria-label="Pasa el día con">
+  <div class="shows-header">
+    <h3>Pasa el&nbsp;día&nbsp;con</h3>
+    <div class="shows-controls">
+      <button type="button" aria-label="Pausar los programas">
+        <svg class="turn-ring" viewBox="0 0 44 44" aria-hidden="true">
+          <circle cx="22" cy="22" r="17" />
+          <circle cx="22" cy="22" r="17" />
+        </svg>
+        <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg><svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6l9 6-9 6z" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button type="button" aria-label="Los tres programas anteriores"><svg class="icon icon-arrow-left" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" aria-label="Los tres programas siguientes"><svg class="icon icon-arrow-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+  <ul class="shows-list" role="list">
+    <li class="is-showing" data-group="0" style="--column: 1">
+  <img src="/preview/title-over-bar/img/art/527614348.webp?v=88a24000" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Radio Ambulante</b>
+    <small>Historias de toda América Latina</small>
+  </span>
+</li>
+<li class="is-showing" data-group="0" style="--column: 2">
+  <img src="/preview/title-over-bar/img/art/1559468560.webp?v=c5b89465" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Psicología al Desnudo</b>
+    <small>Las emociones, explicadas con calma</small>
+  </span>
+</li>
+<li class="is-showing" data-group="0" style="--column: 3">
+  <img src="/preview/title-over-bar/img/art/1440323217.webp?v=53deca4e" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>DianaUribe.fm</b>
+    <small>La historia, contada como un viaje</small>
+  </span>
+</li>
+<li data-group="1" style="--column: 1">
+  <img src="/preview/title-over-bar/img/art/1599797786.webp?v=f7c5d0fa" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Historia para Tontos</b>
+    <small>Historia con mucho humor</small>
+  </span>
+</li>
+<li data-group="1" style="--column: 2">
+  <img src="/preview/title-over-bar/img/art/1499411102.webp?v=c3b2dbb9" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>La Ciencia Pop</b>
+    <small>Historias de ciencia para todos</small>
+  </span>
+</li>
+<li data-group="1" style="--column: 3">
+  <img src="/preview/title-over-bar/img/art/1801803563.webp?v=9c4035dd" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Caso 63</b>
+    <small>Un thriller de viajes en el tiempo</small>
+  </span>
+</li>
+<li data-group="2" style="--column: 1">
+  <img src="/preview/title-over-bar/img/art/933453534.webp?v=18f2f6f5" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Futbol Picante</b>
+    <small>Debate de fútbol, casi a diario</small>
+  </span>
+</li>
+<li data-group="2" style="--column: 2">
+  <img src="/preview/title-over-bar/img/art/1631712279.webp?v=1851668c" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Gastropolítica</b>
+    <small>Historias detrás de la comida</small>
+  </span>
+</li>
+<li data-group="2" style="--column: 3">
+  <img src="/preview/title-over-bar/img/art/1504713161.webp?v=15f5b806" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>El hilo</b>
+    <small>Una noticia a fondo cada semana</small>
+  </span>
+</li>
+<li data-group="3" style="--column: 1">
+  <img src="/preview/title-over-bar/img/art/1470511654.webp?v=f7391910" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Un Libro Una Hora</b>
+    <small>Un gran libro, contado en una hora</small>
+  </span>
+</li>
+<li data-group="3" style="--column: 2">
+  <img src="/preview/title-over-bar/img/art/1628209214.webp?v=36ec933c" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Músicos de Sillón</b>
+    <small>Dos músicos hablan de música</small>
+  </span>
+</li>
+<li data-group="3" style="--column: 3">
+  <img src="/preview/title-over-bar/img/art/1712562172.webp?v=296a2e67" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Glotones</b>
+    <small>A comer por la Ciudad de México</small>
+  </span>
+</li>
+<li data-group="4" style="--column: 1">
+  <img src="/preview/title-over-bar/img/art/1632319916.webp?v=1c806493" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Expertas en Nada</b>
+    <small>Una charla con humor, sin expertos</small>
+  </span>
+</li>
+<li data-group="4" style="--column: 2">
+  <img src="/preview/title-over-bar/img/art/1096749594.webp?v=79eae253" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Aprender de Grandes</b>
+    <small>Conversaciones largas y curiosas</small>
+  </span>
+</li>
+<li data-group="4" style="--column: 3">
+  <img src="/preview/title-over-bar/img/art/1679203927.webp?v=e98c5636" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Conversemos de astronomía</b>
+    <small>El universo, en palabras simples</small>
+  </span>
+</li>
+  </ul>
+</div>
+      </div>
+    </div>
+    <div class="plain-steps"><div><a class="back-to-top" href="#tour"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg>Arriba</a><a href="#features" style="--goes-to: var(--moss)" aria-label="Sección anterior"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg></a><a href="#alarms" style="--goes-to: var(--peach)" aria-label="Sección siguiente"><svg class="icon icon-section-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 10.1 12 14.2l4.1-4.1" /></svg></a></div></div>
+  </section>
+    <section class="section" id="alarms" style="--tint: var(--peach)">
+    <div class="container section-grid">
+      <header>
+        <p class="caps eyebrow">Antes&nbsp;de&nbsp;dormir</p>
+        <h2>Un <span class="accent">despertador</span> con&nbsp;el que da gusto despertar.</h2>
+        <p class="summary">Haz cada alarma a tu medida, con ajustes distintos para cada&nbsp;programa.</p>
+      </header>
+      <div class="section-body">
+        <ul class="feature-list is-lead">
+          <li>
+            <svg class="icon icon-alarm-ringing" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="5.6"/><path d="M12 10v3l2 1.4M8.4 5.2L6.2 7M15.6 5.2L17.8 7M8.4 17.6l-1.2 1.5M15.6 17.6l1.2 1.5"/><path d="M3.4 10a8 8 0 000 6M20.6 10a8 8 0 010 6"/></svg>
+            <div>
+              <b>Suena con Next Up cerrado</b>
+              <p>
+                Next Up le entrega cada alarma a tu propio iPhone, así que el sonido de la alarma suena a tiempo, aun con el modo silencio o un enfoque activado. Un toque en el aviso pone tu&nbsp;podcast.
+              </p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-play-square" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M10 8.5v7l5.5-3.5z"/></svg>
+            <div>
+              <b>Se reproduce con Next Up abierto</b>
+              <p>Déjalo abierto en tu mesita de noche, o pon un sonido para dormir, y tu podcast empieza solo. Sin tocar&nbsp;nada.</p>
+            </div>
+          </li>
+        </ul>
+        <ul class="feature-list">
+          <li>
+            <svg class="icon icon-document" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.8"/><path d="M8.8 8.5h6.4M8.8 12h6.4M8.8 15.5h3.6"/></svg>
+            <div>
+              <b>Elige un episodio</b>
+              <p>El más reciente, el más antiguo, uno al azar o el que tú quieras. Los episodios nuevos se descargan durante&nbsp;la&nbsp;noche.</p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-calendar" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+            <div>
+              <b>Repetir</b>
+              <p>
+                Elige qué días suena cada alarma. Haz que coincidan con los días en que salen episodios nuevos, o despierta con un programa distinto cada día de la&nbsp;semana.
+              </p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-jump-start" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.2 12h1.2M4.2 12h1.2M7.6 6v12l7.6-6zM15.2 6v12l7.6-6z"/></svg>
+            <div>
+              <b>Saltar el inicio</b>
+              <p>Sáltate los primeros anuncios y las intros&nbsp;largas.</p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-fade-in" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.5C8.5 17.5 11 6.5 21 6.5v11z"/></svg>
+            <div>
+              <b>Subida gradual</b>
+              <p>Empieza suave y sube hasta tu&nbsp;volumen.</p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-snooze" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14.5h4.8L3 20.5h4.8M10 9h4l-4 5h4M16.5 3.5H20l-3.5 4.5H20"/></svg>
+            <div>
+              <b>Posponer</b>
+              <p>Elige cuánto se pospone cada&nbsp;alarma.</p>
+            </div>
+          </li>
+          <li class="is-extra">
+            <svg class="icon icon-play-list" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.2v6.6l5.2-3.3zM13 7.5h7M4 14h16M4 19h11"/></svg>
+            <div>
+              <b>Sigue escuchando</b>
+              <p>Escucha un solo episodio o reproduce toda&nbsp;tu&nbsp;cola.</p>
+            </div>
+          </li>
+          <li class="is-extra">
+            <svg class="icon icon-volume" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a7.5 7.5 0 010 11"/></svg>
+            <div>
+              <b>Volumen del podcast</b>
+              <p>Cada alarma se reproduce al volumen que&nbsp;elijas.</p>
+            </div>
+          </li>
+          <li class="is-extra">
+            <svg class="icon icon-speed" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="6.9" cy="14.9" r="0.9" fill="currentColor" stroke="none"/><circle cx="6.9" cy="9.0" r="0.9" fill="currentColor" stroke="none"/><circle cx="12.0" cy="6.1" r="0.9" fill="currentColor" stroke="none"/><circle cx="17.1" cy="14.9" r="0.9" fill="currentColor" stroke="none"/><path d="M12 12l3.9-3.9"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></svg>
+            <div>
+              <b>Velocidad</b>
+              <p>Cada alarma puede tener su propia velocidad.</p>
+            </div>
+          </li>
+        </ul>
+        <button class="show-more" type="button">Más<span class="visually-hidden"> ajustes de alarma</span><svg class="icon icon-section-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 10.1 12 14.2l4.1-4.1" /></svg></button>
+        <div class="shows" role="group" aria-label="Despierta con">
+  <div class="shows-header">
+    <h3>Despierta&nbsp;con</h3>
+    <div class="shows-controls">
+      <button type="button" aria-label="Pausar los programas">
+        <svg class="turn-ring" viewBox="0 0 44 44" aria-hidden="true">
+          <circle cx="22" cy="22" r="17" />
+          <circle cx="22" cy="22" r="17" />
+        </svg>
+        <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg><svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6l9 6-9 6z" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button type="button" aria-label="Los tres programas anteriores"><svg class="icon icon-arrow-left" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" aria-label="Los tres programas siguientes"><svg class="icon icon-arrow-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+  <ul class="shows-list" role="list">
+    <li class="is-showing" data-group="0" style="--column: 1">
+  <img src="/preview/title-over-bar/img/art/1504753252.webp?v=004ef9ce" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Despertando</b>
+    <small>Una intención para tu día</small>
+  </span>
+</li>
+<li class="is-showing" data-group="0" style="--column: 2">
+  <img src="/preview/title-over-bar/img/art/1533055764.webp?v=a2e73275" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Efemérides con Nibaldo Mosciatti</b>
+    <small>Una historia para cada fecha</small>
+  </span>
+</li>
+<li class="is-showing" data-group="0" style="--column: 3">
+  <img src="/preview/title-over-bar/img/art/1693657645.webp?v=b377adce" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Despierta tu curiosidad</b>
+    <small>Historia y ciencia en diez minutos</small>
+  </span>
+</li>
+<li data-group="1" style="--column: 1">
+  <img src="/preview/title-over-bar/img/art/1432202620.webp?v=ccfaeb6c" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Audiolibros Por qué leer</b>
+    <small>Un cuento corto, leído en voz alta</small>
+  </span>
+</li>
+<li data-group="1" style="--column: 2">
+  <img src="/preview/title-over-bar/img/art/1234030579.webp?v=472b86e8" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Medita Podcast</b>
+    <small>Meditaciones guiadas</small>
+  </span>
+</li>
+<li data-group="1" style="--column: 3">
+  <img src="/preview/title-over-bar/img/art/1511423098.webp?v=f3d87634" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Mándarax</b>
+    <small>Ciencia en tu vida diaria</small>
+  </span>
+</li>
+<li data-group="2" style="--column: 1">
+  <img src="/preview/title-over-bar/img/art/1805187568.webp?v=5cd1e637" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Aprendemos Juntos México</b>
+    <small>Ideas de gente que inspira</small>
+  </span>
+</li>
+<li data-group="2" style="--column: 2">
+  <img src="/preview/title-over-bar/img/art/1533597906.webp?v=c5b1ee96" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Filosofía, Psicología, Historias</b>
+    <small>Grandes ideas en pocos minutos</small>
+  </span>
+</li>
+<li data-group="2" style="--column: 3">
+  <img src="/preview/title-over-bar/img/art/1569262262.webp?v=d73ba358" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Descarga Cultura.UNAM</b>
+    <small>Literatura y cultura en voz alta</small>
+  </span>
+</li>
+<li data-group="3" style="--column: 1">
+  <img src="/preview/title-over-bar/img/art/1468806244.webp?v=c6094851" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Por el Placer de Vivir</b>
+    <small>Ánimo para empezar el día</small>
+  </span>
+</li>
+<li data-group="3" style="--column: 2">
+  <img src="/preview/title-over-bar/img/art/650657153.webp?v=4a4d7598" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>El Podcast de Marco Antonio Regil</b>
+    <small>Conversaciones para crecer</small>
+  </span>
+</li>
+<li data-group="3" style="--column: 3">
+  <img src="/preview/title-over-bar/img/art/1055137706.webp?v=c9dabfb2" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Inglés desde cero</b>
+    <small>Lecciones de inglés</small>
+  </span>
+</li>
+<li data-group="4" style="--column: 1">
+  <img src="/preview/title-over-bar/img/art/1877949422.webp?v=68327623" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>El arte de agradecer</b>
+    <small>Una pausa para dar gracias</small>
+  </span>
+</li>
+<li data-group="4" style="--column: 2">
+  <img src="/preview/title-over-bar/img/art/1543723532.webp?v=0247991d" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Cuida Tu Mente</b>
+    <small>Consejos para una vida más plena</small>
+  </span>
+</li>
+<li data-group="4" style="--column: 3">
+  <img src="/preview/title-over-bar/img/art/1599545264.webp?v=37cd202c" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Universo curioso de la NASA</b>
+    <small>Viajes por el espacio con la NASA</small>
+  </span>
+</li>
+  </ul>
+</div>
+      </div>
+    </div>
+    <div class="plain-steps"><div><a class="back-to-top" href="#tour"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg>Arriba</a><a href="#podcasts" style="--goes-to: var(--coral)" aria-label="Sección anterior"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg></a><a href="#sleep" style="--goes-to: var(--lavender)" aria-label="Sección siguiente"><svg class="icon icon-section-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 10.1 12 14.2l4.1-4.1" /></svg></a></div></div>
+  </section>
+    <section class="section" id="sleep" style="--tint: var(--lavender)">
+    <div class="container section-grid">
+      <header>
+        <p class="caps eyebrow">De&nbsp;noche</p>
+        <h2>Una <span class="accent">compañía</span> <span class="accent">para dormir</span>, con historias que contar.</h2>
+        <p class="summary">Déjate arrullar por el ruido blanco o por la voz de tus podcasters favoritos.</p>
+      </header>
+      <div class="section-body">
+        <ul class="feature-list">
+          <li>
+            <svg class="icon icon-timer" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3.4M12 3A9 9 0 1 1 4.5 7.0"/><path d="M12 12L7.4 7.4"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></svg>
+            <div>
+              <b>Temporizador para dormir</b>
+              <p>Duérmete con un podcast. Se detiene tras el tiempo que elijas o al final del&nbsp;episodio.</p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-waveform" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.6V13.4M6 8V16M9 4V20M12 9V15M15 6V18M18 8.8V15.2M21 11V13"/></svg>
+            <div>
+              <b>30 sonidos para dormir</b>
+              <p>Ruido blanco, lluvia, olas, un gato que ronronea. Lo que te ayude&nbsp;a&nbsp;dormir.</p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-swap" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13M13.5 4.5L17 8l-3.5 3.5M20 16H7M10.5 12.5L7 16l3.5 3.5"/></svg>
+            <div>
+              <b>Podcast y luego un sonido</b>
+              <p>Cuando termina el temporizador de tu podcast, puede seguir un sonido para&nbsp;dormir.</p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-nightstand" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="11" r="7.5"/><path d="M12 6.8V11l2.8 1.7"/><path d="M6.6 16.3L4.5 20.5h15l-2.1-4.2"/></svg>
+            <div>
+              <b>Mesita de noche</b>
+              <p>Un reloj tenue y silencioso junto a tu cama, en vertical u horizontal. Mira qué se está reproduciendo y con qué vas a despertar.</p>
+            </div>
+          </li>
+        </ul>
+        <div class="shows" role="group" aria-label="Relájate con">
+  <div class="shows-header">
+    <h3>Relájate&nbsp;con</h3>
+    <div class="shows-controls">
+      <button type="button" aria-label="Pausar los programas">
+        <svg class="turn-ring" viewBox="0 0 44 44" aria-hidden="true">
+          <circle cx="22" cy="22" r="17" />
+          <circle cx="22" cy="22" r="17" />
+        </svg>
+        <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg><svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6l9 6-9 6z" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button type="button" aria-label="Los tres programas anteriores"><svg class="icon icon-arrow-left" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" aria-label="Los tres programas siguientes"><svg class="icon icon-arrow-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+  <ul class="shows-list" role="list">
+    <li class="is-showing" data-group="0" style="--column: 1">
+  <img src="/preview/title-over-bar/img/art/1843450609.webp?v=8e02e825" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>El cuentista</b>
+    <small>Historias tranquilas para dormir</small>
+  </span>
+</li>
+<li class="is-showing" data-group="0" style="--column: 2">
+  <img src="/preview/title-over-bar/img/art/1820102037.webp?v=a56aead2" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Duerme Conmigo</b>
+    <small>Divagaciones que dan sueño</small>
+  </span>
+</li>
+<li class="is-showing" data-group="0" style="--column: 3">
+  <img src="/preview/title-over-bar/img/art/1565189361.webp?v=f45a81ed" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Durmiendo</b>
+    <small>Relajación para cada noche</small>
+  </span>
+</li>
+<li data-group="1" style="--column: 1">
+  <img src="/preview/title-over-bar/img/art/1693139666.webp?v=1af9f697" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>La Venganza Será Terrible</b>
+    <small>Radio de medianoche, con humor</small>
+  </span>
+</li>
+<li data-group="1" style="--column: 2">
+  <img src="/preview/title-over-bar/img/art/1471931289.webp?v=da2ad8bd" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Podcast para dormirse</b>
+    <small>Una voz lenta hasta que te duermas</small>
+  </span>
+</li>
+<li data-group="1" style="--column: 3">
+  <img src="/preview/title-over-bar/img/art/1535653268.webp?v=8381a42b" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>PuroJazz</b>
+    <small>Una hora de jazz</small>
+  </span>
+</li>
+<li data-group="2" style="--column: 1">
+  <img src="/preview/title-over-bar/img/art/389446869.webp?v=d0e2b15b" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Obsesión por el Cielo</b>
+    <small>El cielo nocturno, semana a semana</small>
+  </span>
+</li>
+<li data-group="2" style="--column: 2">
+  <img src="/preview/title-over-bar/img/art/1506811444.webp?v=b4c6966b" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Lecturas desde Santa María de los Buenos Ayres</b>
+    <small>Grandes novelas, capítulo a capítulo</small>
+  </span>
+</li>
+<li data-group="2" style="--column: 3">
+  <img src="/preview/title-over-bar/img/art/1540584612.webp?v=e06adf3d" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Meditaciones Mindfulness</b>
+    <small>Meditaciones con lluvia de fondo</small>
+  </span>
+</li>
+<li data-group="3" style="--column: 1">
+  <img src="/preview/title-over-bar/img/art/1573683289.webp?v=ba3bdd55" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Meditaaccion</b>
+    <small>Música suave y naturaleza</small>
+  </span>
+</li>
+<li data-group="3" style="--column: 2">
+  <img src="/preview/title-over-bar/img/art/1896769779.webp?v=4492b656" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Vuelve a ti con Yoga Nidra</b>
+    <small>Descanso guiado</small>
+  </span>
+</li>
+<li data-group="3" style="--column: 3">
+  <img src="/preview/title-over-bar/img/art/1472309632.webp?v=7ff16cad" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Salud Mental con Alan Disavia</b>
+    <small>Meditaciones de un psiquiatra</small>
+  </span>
+</li>
+<li data-group="4" style="--column: 1">
+  <img src="/preview/title-over-bar/img/art/1456033817.webp?v=9b043365" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Paredro Podcast</b>
+    <small>Conversaciones con escritores</small>
+  </span>
+</li>
+<li data-group="4" style="--column: 2">
+  <img src="/preview/title-over-bar/img/art/1713166680.webp?v=1ec663f5" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>El Podcast para Dormir</b>
+    <small>Cuentos para la hora de dormir</small>
+  </span>
+</li>
+<li data-group="4" style="--column: 3">
+  <img src="/preview/title-over-bar/img/art/292411568.webp?v=83dcf21c" alt="" width="60" height="60" loading="lazy" decoding="async" />
+  <span>
+    <b>Cuando los elefantes sueñan con la música</b>
+    <small>Bossa nova, jazz y sueños</small>
+  </span>
+</li>
+  </ul>
+</div>
+      </div>
+    </div>
+    <div class="plain-steps"><div><a class="back-to-top" href="#tour"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg>Arriba</a><a href="#alarms" style="--goes-to: var(--peach)" aria-label="Sección anterior"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg></a><a href="#sky" style="--goes-to: var(--moonlight)" aria-label="Sección siguiente"><svg class="icon icon-section-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 10.1 12 14.2l4.1-4.1" /></svg></a></div></div>
+  </section>
+    <section class="section" id="sky" style="--tint: var(--moonlight)">
+    <div class="container section-grid">
+      <header>
+        <p class="caps eyebrow">A cualquier&nbsp;hora</p>
+        <h2>El <span class="accent">cielo de afuera</span>, de un vistazo.</h2>
+        <p class="summary">Un cielo en vivo en la pantalla principal de Next Up sigue la hora del día donde&nbsp;estés.</p>
+      </header>
+      <div class="section-body">
+        <ul class="sky-views">
+          <li>
+            <img
+              src="/preview/title-over-bar/es/img/home/summer-sunrise-402.webp?v=7cc390a9"
+              srcset="/preview/title-over-bar/es/img/home/summer-sunrise-402.webp?v=7cc390a9 402w, /preview/title-over-bar/es/img/home/summer-sunrise-804.webp?v=6337ed69 804w"
+              sizes="(max-width:56.25em) 23vw, 160px"
+              alt="La pantalla principal de Next Up a las 7:13 a.m. del 15 de agosto. El sol acaba de salir junto al monte Hood."
+              width="402"
+              height="874"
+              loading="lazy"
+              decoding="async"
+            />
+          </li>
+          <li>
+            <img
+              src="/preview/title-over-bar/es/img/home/winter-midday-402.webp?v=202e417f"
+              srcset="/preview/title-over-bar/es/img/home/winter-midday-402.webp?v=202e417f 402w, /preview/title-over-bar/es/img/home/winter-midday-804.webp?v=caa18331 804w"
+              sizes="(max-width:56.25em) 23vw, 160px"
+              alt="La pantalla principal de Next Up a las 12:30 p.m. del 23 de enero. El cielo está azul, y el monte Hood y los árboles están cubiertos de nieve."
+              width="402"
+              height="874"
+              loading="lazy"
+              decoding="async"
+            />
+          </li>
+          <li>
+            <img
+              src="/preview/title-over-bar/es/img/home/autumn-sunset-look-up-402.webp?v=2cbb4e3c"
+              srcset="/preview/title-over-bar/es/img/home/autumn-sunset-look-up-402.webp?v=2cbb4e3c 402w, /preview/title-over-bar/es/img/home/autumn-sunset-look-up-804.webp?v=210bec51 804w"
+              sizes="(max-width:56.25em) 23vw, 160px"
+              alt="El cielo de Next Up a las 6:20 p.m. del 9 de octubre, solo con botones redondos para el sol, la luna, la montaña y la hora. El monte Hood y el lago se ven rosados antes del atardecer."
+              width="402"
+              height="874"
+              loading="lazy"
+              decoding="async"
+            />
+          </li>
+          <li>
+            <img
+              src="/preview/title-over-bar/es/img/home/lunar-eclipse-402.webp?v=f6d27428"
+              srcset="/preview/title-over-bar/es/img/home/lunar-eclipse-402.webp?v=f6d27428 402w, /preview/title-over-bar/es/img/home/lunar-eclipse-804.webp?v=9e4bc6c9 804w"
+              sizes="(max-width:56.25em) 23vw, 160px"
+              alt="La pantalla principal de Next Up durante un eclipse lunar. Una luna roja se asoma detrás de la ladera nevada del monte Hood, y una tarjeta pequeña muestra la alarma de mañana a las 7:20 a.m."
+              width="402"
+              height="874"
+              loading="lazy"
+              decoding="async"
+            />
+          </li>
+        </ul>
+        <ul class="feature-list">
+          <li>
+            <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>
+            <div>
+              <b>Sol y luna</b>
+              <p>El amanecer y el atardecer coinciden con los de afuera, y la luna muestra su fase&nbsp;de&nbsp;hoy.</p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-constellation" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17l5-9 5 4 4.5-7"/><circle cx="5" cy="17" r="1.5"/><circle cx="10" cy="8" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="19.5" cy="5" r="1.5"/></svg>
+            <div>
+              <b>Estrellas</b>
+              <p>Activa Constelaciones para ver sus figuras en&nbsp;tu&nbsp;cielo.</p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-binoculars" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="16" r="4"/><circle cx="17.5" cy="16" r="4"/><path d="M10.5 15.5c1-.7 2-.7 3 0M2.7 14.7L5 7.5C5.4 5.3 9 5.3 9.3 7.5L10.5 16M21.3 14.7L19 7.5c-.4-2.2-4-2.2-4.3 0L13.5 16M9.5 9h5"/></svg>
+            <div>
+              <b>Mira alrededor</b>
+              <p>Toca dos veces el cielo o toca los binoculares para ver la escena y mirar alrededor.</p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-frame" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5V5.5A1.5 1.5 0 0 1 5.5 4h3M15.5 4h3A1.5 1.5 0 0 1 20 5.5v3M20 15.5v3a1.5 1.5 0 0 1-1.5 1.5h-3M8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3"/><circle cx="12" cy="12" r="3.4"/></svg>
+            <div>
+              <b>Encuadra tu cielo</b>
+              <p>
+                Elige una escena predefinida, como un eclipse lunar. Mientras miras alrededor, arrastra y pellizca para encuadrar una vista nueva en tu pantalla principal.
+              </p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="plain-steps"><div><a class="back-to-top" href="#tour"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg>Arriba</a><a href="#sleep" style="--goes-to: var(--lavender)" aria-label="Sección anterior"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg></a><a href="#accessibility" style="--goes-to: #a9acb0" aria-label="Sección siguiente"><svg class="icon icon-section-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 10.1 12 14.2l4.1-4.1" /></svg></a></div></div>
+  </section>
+    <section class="section" id="accessibility" style="--tint: #a9acb0">
+    <div class="container section-grid">
+      <header>
+        <p class="caps eyebrow">Todos&nbsp;los&nbsp;días</p>
+                <h2><span class="visually-hidden">Accesibilidad: </span>Cómodo de&nbsp;usar, fácil&nbsp;de&nbsp;hacer&nbsp;tuyo.</h2>
+      </header>
+      <div class="section-body">
+        <ul class="feature-list">
+          <li class="is-hyperlegible">
+            <svg class="icon icon-text-size" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18.5L7.8 5.5l5.3 13M4.3 14h7"/><circle cx="18" cy="15.3" r="3.2"/><path d="M21.2 12v6.5"/></svg>
+            <div>
+              <b>Fácil de leer</b>
+              <p>
+                Ofrece Atkinson Hyperlegible, un tipo de letra que hace más fácil distinguir la I de la l y la O del 0. Funciona con todos los tamaños de texto de tu&nbsp;iPhone.
+              </p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-phone-bar" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.8"/><rect x="9.2" y="16.2" width="5.6" height="1.8" rx="0.6" fill="currentColor"/></svg>
+            <div>
+              <b>Fácil de alcanzar</b>
+              <p>Los títulos y botones de cada página están en la parte de abajo de la pantalla, cerca de tu pulgar. Si prefieres, pásalos&nbsp;arriba.</p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-accessibility" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="7.4" r="0.9" fill="currentColor"/><path d="M7.6 10.4c2.9.8 5.9.8 8.8 0M12 11v3M9.9 17.6L12 14l2.1 3.6"/></svg>
+            <div>
+              <b>VoiceOver y Control por voz</b>
+              <p>Nuestra meta es que todo en Next Up funcione de oído o con la voz, según las pautas de accesibilidad&nbsp;de&nbsp;Apple.</p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-still" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.3c3.2-3.2 6.3-3.2 9.5 0s6.3 3.2 9.5 0M2.5 16.2c3.2-3.2 6.3-3.2 9.5 0s6.3 3.2 9.5 0M4 21L20 3"/></svg>
+            <div>
+              <b>Reducir movimiento</b>
+              <p>Al activarlo, las pantallas aparecen poco a poco en lugar de deslizarse. También puedes desactivar el movimiento del cielo en los ajustes de&nbsp;la&nbsp;app.</p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-palette" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.6 0 2.2-1 1.9-2.3-.4-1.6.5-2.7 2.1-2.7h1.7c1.7 0 2.8-1.3 2.8-3.3C20.5 7.2 16.7 3.5 12 3.5z"/><g fill="currentColor"><circle cx="7.6" cy="12.4" r="0.7"/><circle cx="9.2" cy="8.4" r="0.7"/><circle cx="13.3" cy="7.2" r="0.7"/><circle cx="16.8" cy="10" r="0.7"/></g></svg>
+            <div>
+              <b>Personaliza el aspecto</b>
+              <p>Elige entre cinco colores, seis tipos de letra y 15 íconos de la app. Las listas y las páginas tienen modo claro&nbsp;y&nbsp;oscuro.</p>
+            </div>
+          </li>
+          <li>
+            <svg class="icon icon-message" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12A2.5 2.5 0 0 1 20.5 7v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5v-3.5H6A2.5 2.5 0 0 1 3.5 14V7A2.5 2.5 0 0 1 6 4.5z"/></svg>
+            <div>
+              <b>Ayúdanos a mejorar</b>
+              <p>
+                Cuéntanos de un obstáculo, una idea o una función que te gustaría ver. <!--email_off--><a href="mailto:support@nextup.fm?subject=Accesibilidad">Escríbenos sobre accesibilidad</a><!--/email_off-->, en español si quieres, o consulta la <a href="/preview/title-over-bar/accessibility/" hreflang="en">página de accesibilidad</a> (en&nbsp;inglés).
+              </p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="plain-steps"><div><a class="back-to-top" href="#tour"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg>Arriba</a><a href="#sky" style="--goes-to: var(--moonlight)" aria-label="Sección anterior"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg></a><a href="#price" style="--goes-to: var(--moss)" aria-label="Sección siguiente"><svg class="icon icon-section-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 10.1 12 14.2l4.1-4.1" /></svg></a></div></div>
+  </section>
+    <section class="section" id="price" style="--tint: var(--moss)">
+    <div class="container section-grid price-grid">
+      <header>
+        <p class="caps eyebrow">Siempre</p>
+        <h2><span class="accent">Gratis</span> para descargar.<br /><span class="accent">Gratis</span> para escuchar.</h2>
+        <p class="summary">
+          Tus primeros 7 despertares con podcast son gratis. Después, hazlos ilimitados con una compra&nbsp;única.
+        </p>
+      </header>
+      <div class="section-body">
+        <table class="price-table">
+          <thead>
+            <tr>
+              <td></td>
+              <th scope="col">Gratis</th>
+              <th scope="col">Unlimited<small>compra única</small></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Suscribirte a podcasts</th>
+              <td><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="visually-hidden">Sí</span></td>
+              <td><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="visually-hidden">Sí</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Descargar y escuchar donde sea</th>
+              <td><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="visually-hidden">Sí</span></td>
+              <td><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="visually-hidden">Sí</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Temporizador para dormir</th>
+              <td><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="visually-hidden">Sí</span></td>
+              <td><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="visually-hidden">Sí</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Sonidos para dormir</th>
+              <td><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="visually-hidden">Sí</span></td>
+              <td><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="visually-hidden">Sí</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Cielo en vivo</th>
+              <td><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="visually-hidden">Sí</span></td>
+              <td><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="visually-hidden">Sí</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Sin anuncios de Next Up</th>
+              <td><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="visually-hidden">Sí</span></td>
+              <td><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="visually-hidden">Sí</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Despertar con <span>sonido de alarma</span></th>
+              <td><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="visually-hidden">Sí</span></td>
+              <td><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="visually-hidden">Sí</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Despertar con <span>podcast</span></th>
+              <td><span class="count">7</span></td>
+              <td><svg class="icon icon-infinity" viewBox="0 0 30 24" aria-hidden="true"><path d="M15 12c-2.6-3.6-4.7-5-7-5a5 5 0 000 10c2.3 0 4.4-1.4 7-5s4.7-5 7-5a5 5 0 010 10c-2.3 0-4.4-1.4-7-5z"/></svg><span class="visually-hidden">Ilimitados</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="price-words">
+        Paga lo que puedas, o lo que valga para ti. Desbloquea los <span class="accent">despertares con podcast ilimitados por <span class="prices">US$2, US$5 o US$10</span></span>. Cualquier precio desbloquea&nbsp;lo&nbsp;mismo.
+      </p>
+            <p class="fine-print price-counts">
+        Un despertar con podcast cuenta cuando un podcast se reproduce en tu alarma, solo o tras un toque. Posponer, Probar alarma y las alarmas solo con sonido son siempre&nbsp;gratis.
+      </p>
+            <div class="price-get">
+        <img src="/preview/title-over-bar/img/app-store-qr.svg?v=3610074b" alt="" width="111" height="111" loading="lazy" decoding="async" />
+        <p class="app-store">
+  <a href="https://apps.apple.com/app/id1472608295"><img src="/preview/title-over-bar/img/app-store-badge.svg?v=2f2fe1cb" alt="Descárgalo en el App Store" width="162" height="54" loading="lazy" decoding="async"
+  /></a>
+</p>
+        <p class="fine-print">O apunta la cámara de tu iPhone al&nbsp;código.</p>
+      </div>
+      <p class="fine-print price-ads">
+        Los podcasts pueden traer sus propios anuncios, de quienes los hacen. Precios en dólares estadounidenses; el App Store muestra el precio de&nbsp;tu&nbsp;país.
+      </p>
+    </div>
+        <div class="container section-row" id="reviews" style="--tint: #eee">
+      <h3 class="visually-hidden">Lo que dice&nbsp;la&nbsp;gente</h3>
+      <div class="reviews">
+        <figure>
+          <span class="review-source">Lifehacker.com</span> <b><span lang="en">“Slick and well-executed”</span></b>
+          <blockquote><span lang="en">“[…] everything I’d want to see from a podcast alarm clock.”</span> <small>“Elegante y bien hecha. […] todo lo que querría ver en un despertador con podcasts.” (traducido del inglés)</small></blockquote>
+          <figcaption>Sobre la versión 2.2 de Next&nbsp;Up,&nbsp;2019</figcaption>
+        </figure>
+        <figure>
+          <span class="review-stars" role="img" aria-label="5 estrellas"><svg class="icon icon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8L3.6 9.6l5.8-.8z" fill="currentColor" stroke="none"/></svg><svg class="icon icon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8L3.6 9.6l5.8-.8z" fill="currentColor" stroke="none"/></svg><svg class="icon icon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8L3.6 9.6l5.8-.8z" fill="currentColor" stroke="none"/></svg><svg class="icon icon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8L3.6 9.6l5.8-.8z" fill="currentColor" stroke="none"/></svg><svg class="icon icon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8L3.6 9.6l5.8-.8z" fill="currentColor" stroke="none"/></svg></span>
+          <b><span lang="en">We ALL need this app</span></b>
+          <blockquote>
+            <span lang="en">Every morning I am able to listen to a twenty minute Modern Love podcast as my wake up call and start my day off on a productive and positive note.</span> <small>“TODOS necesitamos esta app. Cada mañana puedo despertarme con un podcast de Modern Love de veinte minutos y empezar el día de forma productiva y positiva.” (traducido del inglés)</small>
+          </blockquote>
+          <figcaption>layla_has, sobre la versión 2.2 de Next&nbsp;Up,&nbsp;2019</figcaption>
+        </figure>
+        <figure>
+          <span class="review-stars" role="img" aria-label="5 estrellas"><svg class="icon icon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8L3.6 9.6l5.8-.8z" fill="currentColor" stroke="none"/></svg><svg class="icon icon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8L3.6 9.6l5.8-.8z" fill="currentColor" stroke="none"/></svg><svg class="icon icon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8L3.6 9.6l5.8-.8z" fill="currentColor" stroke="none"/></svg><svg class="icon icon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8L3.6 9.6l5.8-.8z" fill="currentColor" stroke="none"/></svg><svg class="icon icon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8L3.6 9.6l5.8-.8z" fill="currentColor" stroke="none"/></svg></span>
+          <b><span lang="en">The app I’ve been wishing for!</span></b>
+          <blockquote>
+            <span lang="en">I have been wishing for app to offer podcast as a wake up alarm, and my dreams have come true! […] now I can gently wake up listening to motivational podcasts.</span> <small>“¡La app que tanto esperaba! Llevaba tiempo deseando una app que ofreciera podcasts como alarma, ¡y mis sueños se hicieron realidad! […] ahora puedo despertar suavemente escuchando podcasts motivacionales.” (traducido del inglés)</small>
+          </blockquote>
+          <figcaption>jodie19lo, sobre la versión 2.4 de Next&nbsp;Up,&nbsp;2020</figcaption>
+        </figure>
+      </div>
+    </div>
+        <div class="container section-row" id="good-to-know" style="--tint: #a9acb0">
+      <h3 class="visually-hidden">Conviene&nbsp;saber</h3>
+      <ul class="feature-list is-thirds">
+        <li>
+          <svg class="icon icon-shield" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          <div>
+            <b>Datos no recopilados</b>
+            <p>Sin cuenta, sin analíticas, sin rastreo. Los episodios llegan directo de quienes los&nbsp;publican.</p>
+          </div>
+        </li>
+        <li>
+          <svg class="icon icon-update" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16V8M8.5 11.5L12 8l3.5 3.5"/></svg>
+          <div>
+            <b>¿Ya tenías Next Up?</b>
+            <p>Actualiza y tus alarmas pasan a la nueva versión. Si ya tenías Unlimited, los despertares con podcast siguen siendo ilimitados.</p>
+          </div>
+        </li>
+        <li>
+          <svg class="icon icon-message" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12A2.5 2.5 0 0 1 20.5 7v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5v-3.5H6A2.5 2.5 0 0 1 3.5 14V7A2.5 2.5 0 0 1 6 4.5z"/></svg>
+          <div>
+            <b>¿Tienes una pregunta?</b>
+            <p>Consulta las <a href="/preview/title-over-bar/faq/" hreflang="en">preguntas frecuentes</a> (en inglés) o escribe a <!--email_off--><a href="mailto:support@nextup.fm">support@nextup.fm</a><!--/email_off-->. Puedes escribir en español: respondemos con ayuda de un traductor.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="plain-steps"><div><a class="back-to-top" href="#tour"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg>Arriba</a><a href="#accessibility" style="--goes-to: #a9acb0" aria-label="Sección anterior"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg></a><a href="#closing" style="--goes-to: var(--moss)" aria-label="Sección siguiente"><svg class="icon icon-section-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 10.1 12 14.2l4.1-4.1" /></svg></a></div></div>
+  </section>
+  <div class="day-sky-track is-over" aria-hidden="true">
+  <div class="sky-edge is-top" hidden></div>
+  <div class="sky-at-top"></div>
+</div>
+<div class="ridge-track at-foot">
+  <div class="sky-edge is-foot" aria-hidden="true" hidden></div>
+  <div class="window-foot">
+    <canvas class="day-sky is-foot" width="1" aria-hidden="true"></canvas>
+    <div class="ridge-marks">
+      <svg class="ridge-line" aria-hidden="true">
+        <image class="hood-light" href="/preview/title-over-bar/img/camp/hood-light.webp?v=d690608c" />
+        <clipPath id="over-ridge"><path /></clipPath>
+        <g clip-path="url(#over-ridge)">
+          <g class="orb" data-during="features" style="--tint: var(--coral)">
+            <circle data-along="0.14" r="7" />
+          </g>
+          <g class="orb" data-during="podcasts" style="--tint: var(--coral)">
+            <circle data-along="0.45" r="7" />
+          </g>
+          <g class="orb" data-during="alarms" data-moves="down" style="--tint: var(--peach)">
+            <circle data-along="0.82" r="7" />
+          </g>
+          <g
+            class="orb is-phase"
+            data-during="sleep sky"
+            data-moves="up"
+            style="--tint: var(--lavender); --tint-last: var(--moonlight); --turn: 0">
+            <g data-along="0.2">
+              <circle class="moon-dark" r="8" />
+              <path d="M0 -8A8 8 0 0 1 0 8A5.5 8 0 0 0 0 -8Z" />
+            </g>
+          </g>
+          <g class="orb is-phase" data-during="sky" style="--tint: var(--moonlight); --turn: 1">
+            <g data-along="0.35">
+              <circle class="moon-dark" r="8" />
+              <path d="M0 -8A8 8 0 0 1 0 8Z" />
+            </g>
+          </g>
+          <g class="orb is-phase" data-during="sky" style="--tint: var(--moonlight); --turn: 2">
+            <circle data-along="0.5" r="8" />
+          </g>
+          <g class="orb is-phase" data-during="sky" style="--tint: var(--moonlight); --turn: 3">
+            <g data-along="0.65">
+              <circle class="moon-dark" r="8" />
+              <path d="M0 -8A8 8 0 0 0 0 8Z" />
+            </g>
+          </g>
+          <g class="orb is-phase" data-during="sky accessibility price" data-moves="down" style="--tint: var(--moonlight); --turn: 4">
+            <g data-along="0.8">
+              <circle class="moon-dark" r="8" />
+              <path d="M0 -8A8 8 0 0 0 0 8A5.5 8 0 0 1 0 -8Z" />
+            </g>
+          </g>
+        </g>
+        <path class="outline" />
+      </svg>
+      <div class="section-steps" role="group" aria-label="Secciones">
+  <button type="button" aria-label="Sección anterior"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg></button>
+  <button type="button" aria-label="Sección siguiente"><svg class="icon icon-section-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 10.1 12 14.2l4.1-4.1" /></svg></button>
+</div>
+            <a class="back-to-top is-on-line" href="#tour"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg><span><span class="visually-hidden">Volver </span>Arriba</span></a>
+    </div>
+  </div>
+</div>
+</div>
+    </main>
+    <div class="ending">
+  <section class="closing" id="closing" aria-labelledby="closing-heading">
+    <div class="container">
+      <p class="caps eyebrow">Next&nbsp;Up</p>
+      <h2 id="closing-heading">Te damos la bienvenida a tu nuevo reproductor de podcasts para cada día.</h2>
+      <div class="get-the-app">
+  <img src="/preview/title-over-bar/tour/ui/icon.webp" alt="" width="54" height="54" loading="lazy" decoding="async" />
+  <p class="app-store">
+  <a href="https://apps.apple.com/app/id1472608295"><img src="/preview/title-over-bar/img/app-store-badge.svg?v=2f2fe1cb" alt="Descárgalo en el App Store" width="162" height="54" loading="lazy" decoding="async"
+  /></a>
+</p>
+</div>
+    </div>
+    <img
+      src="/preview/title-over-bar/img/camp/tue-2130-1280.webp?v=83827e87"
+      srcset="/preview/title-over-bar/img/camp/tue-2130-1280.webp?v=83827e87 1280w, /preview/title-over-bar/img/camp/tue-2130-2240.webp?v=57dbc7b0 2240w"
+      sizes="(max-width: 680px) 680px, 100vw"
+      width="2240"
+      height="1400"
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+    <img class="forest-below" src="/preview/title-over-bar/img/camp/forest-below.webp?v=56d907c0" width="1120" height="810" alt="" loading="lazy" decoding="async" />
+    <div class="shooting-star"></div>
+    <div class="plain-steps"><div><a class="back-to-top" href="#tour"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg>Arriba</a><a href="#price" style="--goes-to: var(--moss)" aria-label="Sección anterior"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg></a><span style="--goes-to: var(--moss)"><svg class="icon icon-section-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 10.1 12 14.2l4.1-4.1" /></svg></span></div></div>
+  </section>
+  <footer>
+    <div class="container footer-columns">
+      <div class="maker-note">
+        <h3>Acerca&nbsp;de</h3>
+        <p>
+          En 2019 buscaba una forma de despertar más suave que un sonido de alarma y más interesante que la música. No encontré ninguna app que me dejara despertar con un podcast, así que hice una&nbsp;yo&nbsp;mismo.
+        </p>
+        <p>
+          Hace poco reconstruí Next Up desde cero, como un reproductor de podcasts completo para todo el día. Con alarmas para la mañana, sonidos y un temporizador para dormir por la noche, y un cielo en vivo que sigue la hora del día donde estás, más que nada por diversión.
+        </p>
+        <p class="signature">‑&nbsp;Landon</p>
+      </div>
+      <div>
+        <h3>Ayuda (en&nbsp;inglés)</h3>
+        <ul class="footer-links">
+          <li><a href="/preview/title-over-bar/faq/" hreflang="en">Preguntas frecuentes</a></li>
+<li><a href="/preview/title-over-bar/support/" hreflang="en">Soporte</a></li>
+<li><a href="/preview/title-over-bar/accessibility/" hreflang="en">Accesibilidad</a></li>
+<li><a href="/preview/title-over-bar/privacy-policy/" hreflang="en">Política de privacidad</a></li>
+          <li><a href="/preview/title-over-bar/" lang="en" hreflang="en">English</a></li>
+        </ul>
+        <div class="get-the-app">
+  <img src="/preview/title-over-bar/tour/ui/icon.webp" alt="" width="54" height="54" loading="lazy" decoding="async" />
+  <p class="app-store">
+  <a href="https://apps.apple.com/app/id1472608295"><img src="/preview/title-over-bar/img/app-store-badge.svg?v=2f2fe1cb" alt="Descárgalo en el App Store" width="162" height="54" loading="lazy" decoding="async"
+  /></a>
+</p>
+</div>
+      </div>
+    </div>
+    <div class="footer-end">
+      <div class="container">
+        <div class="ways-back">
+          <a class="back-to-top" href="#tour"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg>Volver arriba</a>
+          <div class="section-steps" role="group" aria-label="Secciones">
+  <button type="button" aria-label="Sección anterior"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg></button>
+  <button type="button" aria-label="Sección siguiente"><svg class="icon icon-section-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 10.1 12 14.2l4.1-4.1" /></svg></button>
+</div>
+          <div class="plain-steps"><div><a class="back-to-top" href="#tour"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg>Arriba</a><a href="#price" style="--goes-to: var(--moss)" aria-label="Sección anterior"><svg class="icon icon-section-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 13.9 12 9.8l4.1 4.1" /></svg></a><span style="--goes-to: var(--moss)"><svg class="icon icon-section-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 10.1 12 14.2l4.1-4.1" /></svg></span></div></div>
+        </div>
+        <p class="legal">
+  © Landon J. Mitchell. Los podcasts pertenecen a sus creadores. Apple, el logotipo de Apple y iPhone son marcas comerciales de Apple Inc., registradas en EE. UU. y en otros países y regiones. App Store y Apple Podcasts son marcas de servicio de Apple Inc., registradas en EE. UU. y en otros países y&nbsp;regiones.
+</p>
+      </div>
+    </div>
+  </footer>
+</div>
+  </body>
+</html>
