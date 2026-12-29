@@ -2460,9 +2460,9 @@ function startDay() {
     const hasLinksOnTop = getComputedStyle(nav).position === 'sticky';
     const restsAt = rest + foot - height;
     const places = [intro, ...linked, find('#good-to-know'), ending].map(topOf);
-    const [atIntro, atPodcasts, atAlarms, atSleep, atSky, atPrice, atAccessibility, atFacts, atEnding] = places;
+    const [atIntro, atPodcasts, atAlarms, atSleep, atSky, atAccessibility, atPrice, atFacts, atEnding] = places;
     const { early, atLatest } = LINE_GOES_BEFORE;
-    const lineGoes = Math.max(restsAt - early, Math.min(atAccessibility, restsAt - atLatest));
+    const lineGoes = Math.max(restsAt - early, Math.min(atPrice, restsAt - atLatest));
     const hours = withPaces([
       { y: atIntro - height * 0.35, hour: 4.6 },
       { y: mix(atIntro, atPodcasts, 0.6), hour: 6.2 },
@@ -2472,7 +2472,7 @@ function startDay() {
       { y: mix(atAlarms, atSleep, 0.72), hour: 19.4 },
       { y: atSleep, hour: 20.6 },
       { y: atSky, hour: 24 },
-      { y: mix(atSky, atPrice, 0.85), hour: 28.4 },
+      { y: mix(atSky, atAccessibility, 0.85), hour: 28.4 },
       { y: atFacts, hour: 30 },
       { y: atEnding, hour: 31 },
     ]);
@@ -2487,8 +2487,8 @@ function startDay() {
       coversFrom: hasLinksOnTop ? row : start,
       restsAt,
       lineGoes,
-      setsAt: hasLinksOnTop ? lineGoes : Math.min(restsAt - atLatest, atFacts - height / 2),
-      linksGo: Math.max(atFacts - height * 0.32, atAccessibility),
+      setsAt: hasLinksOnTop ? lineGoes : Math.min(restsAt - atLatest, topOf(find('#reviews')) - height / 2),
+      linksGo: Math.max(atFacts - height * 0.32, atPrice),
       start,
     };
     turn();
