@@ -1517,8 +1517,10 @@ html:not(.js) .ways-back .section-steps {
   border-radius: 22.4%;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
-#site-header h1 {
+#site-header .title {
   min-width: 0;
+}
+#site-header h1 {
   margin: 0;
   overflow: hidden;
   font: 600 20px/1.2 var(--font-display);
@@ -1526,7 +1528,11 @@ html:not(.js) .ways-back .section-steps {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#site-header h1 span {
+#site-header .colon,
+#site-header p {
+  display: none;
+}
+#site-header .tagline {
   display: block;
   color: rgba(255, 255, 255, 0.7);
   font-weight: 500;
@@ -1577,6 +1583,20 @@ html:not(.js) .ways-back .section-steps {
   #site-header .get-app {
     display: none;
   }
+  #site-header :is(.colon, .tagline) {
+    display: inline;
+    color: inherit;
+    font: inherit;
+  }
+  #site-header p {
+    display: block;
+    margin: 0;
+    overflow: hidden;
+    color: rgba(255, 255, 255, 0.7);
+    font: 500 16px/1.35 var(--font-display);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 @media (min-width: 821px) and (min-height: 700px) {
   #site-header {
@@ -1595,7 +1615,7 @@ html:not(.js) .ways-back .section-steps {
   #site-header h1 {
     font-size: 18px;
   }
-  #site-header h1 span {
+  #site-header .tagline {
     font-size: 14px;
   }
 }
@@ -1604,12 +1624,12 @@ html:not(.js) .ways-back .section-steps {
     --art: 44px;
     gap: 10px;
   }
-  #site-header h1 span {
+  #site-header .tagline {
     font-size: 13px;
   }
 }
 @media (max-width: 359px) {
-  #site-header h1 span {
+  #site-header .tagline {
     position: absolute;
     clip-path: inset(50%);
   }
@@ -2362,7 +2382,7 @@ html:not(.tour-ready) .wash-part {
     --art: 40px;
     align-self: center;
   }
-  #site-header h1 {
+  #site-header .title {
     position: absolute;
     clip-path: inset(50%);
   }
