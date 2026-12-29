@@ -2083,10 +2083,10 @@ html:not(.tour-ready) :is(.wash-part, #previous-stop) {
   stop-color: var(--page);
 }
 #wash .wash-fill {
-  fill: rgba(8, 11, 18, 0.4);
+  fill: rgba(8, 11, 18, calc(0.4 + 0.15 * var(--first-stop, 1)));
 }
 .is-beside #wash .wash-fill {
-  fill: rgba(8, 11, 18, 0.25);
+  fill: rgba(8, 11, 18, calc(0.25 + 0.27 * var(--first-stop, 1)));
 }
 #wash-left {
   left: 0;

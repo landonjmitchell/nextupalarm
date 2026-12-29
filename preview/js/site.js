@@ -694,6 +694,7 @@ function drawWords() {
     mover.opacity = '';
   }
 }
+const FIRST_SHADE_ENDS = 0.35;
 function drawWash() {
   const { layout } = tour;
   if (!layout) return;
@@ -715,6 +716,7 @@ function drawWash() {
   const across = campWidth + 40;
   const feather = Math.round(height * 0.05);
   byId('camp').style.setProperty('--feather', px(feather));
+  byId('camp').style.setProperty('--first-stop', clamp((1 - tour.position) / (1 - FIRST_SHADE_ENDS), 0, 1).toFixed(3));
   const band = (top, bottom) => `M-20 ${top}H${across}V${bottom}H-20Z ${screenHole}`;
   const wash = byId('wash');
   wash.querySelector('.wash-fill').setAttribute('d', band(0, height));
