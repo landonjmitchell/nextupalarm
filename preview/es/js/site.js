@@ -35,13 +35,12 @@ const STOPS = [
     heading: 'Encuentra tu dosis diaria de<br><span class="turning tinted">{ending}</span>',
     line: ['Busca programas, episodios y temas, / o importa tus programas desde Apple Podcasts / y otras apps de podcasts.', 'Busca programas, episodios y temas, / o importa tus programas / desde Apple Podcasts / y otras apps de podcasts.'],
     stackedLine: ['Busca programas, episodios y temas, / o importa tus programas de Apple Podcasts / y otras apps de podcasts.', 'Busca programas, episodios y temas, / o importa tus programas / de Apple Podcasts y otras apps de podcasts.'],
-    spoken: 'Encuentra tu dosis diaria de cuentos, deportes, misterios, comedia o ciencia.',
+    spoken: 'Encuentra tu dosis diaria de inspiración, deportes, misterios, comedia o ciencia.',
     phone:
       'En el teléfono: Buscar, con búsquedas recientes de ciencia, cuentos, deportes, misterios, comedia, afirmaciones, clases de inglés e historias de fogata. Luego se busca “ciencia” y aparecen los resultados de podcasts de Apple.',
     screen: {
       picture: 's2-search',
-      ending: 'cuentos.',
-      highlight: searchRow(436),
+      ending: 'inspiración.',
       highlightLeads: true,
       turnsFrom: 2300,
       turnsEvery: 14710,
@@ -51,8 +50,8 @@ const STOPS = [
         [3600, { ending: 'comedia.', highlight: searchRow(668) }],
         [5400, { ending: 'ciencia.', highlight: searchRow(357) }],
         [7900, { picture: 's2-results', highlight: null }],
-        [12400, { picture: 's2-search', highlight: searchRow(357) }],
-        [12910, { ending: 'cuentos.', highlight: searchRow(436) }],
+        [12400, { picture: 's2-search' }],
+        [12910, { ending: 'inspiración.', highlight: null }],
       ],
     },
   },
@@ -235,7 +234,7 @@ const LAST = STOPS.length - 1;
 const LOOK_AROUND = 6;
 const WAKE_UP = 7;
 const CHAPTERS = [
-  { name: 'Next Up', stops: [0], tint: 'var(--moss)' },
+  { name: 'Intro', stops: [0], tint: 'var(--moss)' },
   { name: 'Podcasts', stops: [1, 2, 3], tint: 'var(--coral)' },
   { name: 'Alarmas', stops: [4], tint: 'var(--peach)' },
   { name: 'Dormir', stops: [5], tint: 'var(--lavender)' },
@@ -1602,32 +1601,19 @@ const STOP_STEP = { roomy: 500, short: 402 };
 const CAMP_SHARE = 0.44;
 const PHONE_TO_EDGE = 56;
 const MARGIN = 16;
-const SHORTEST_COLUMN = 340;
+const SHORTEST_COLUMN = 330;
 const LONGEST_ROW = 18.9;
-const nameLeft = () => byId('site-header').querySelector('h1').getBoundingClientRect().left;
+const wordsStart = () => byId('player').getBoundingClientRect().left;
 function layoutMode() {
   const wide = innerWidth >= 1000 && innerHeight >= 560;
   const onItsSide = innerHeight < 560 && innerWidth >= innerHeight * 1.3 && innerWidth >= 560;
   return wide || onItsSide ? 'beside' : 'stacked';
 }
-function sizeHeader({ width, height, narrow, short, onPhone }) {
-  let name = Math.round(clamp(width / 55, 23, 30));
-  if (onPhone) name = 21;
-  else if (narrow) name = height < 700 ? 19 : 23;
-  else if (short) name = 20;
-  const small = height < 700 ? 1.3 : 1.42;
-  const icon = name * (narrow || short ? small : 1.75);
-  const header = byId('site-header');
-  header.style.setProperty('--name-size', px(name));
-  header.style.setProperty('--icon-size', px(Math.round(icon)));
-  header.classList.toggle('has-rule', narrow);
-  return header.getBoundingClientRect().bottom - byId('stage').getBoundingClientRect().top;
-}
 function textSizes(mode, width, phoneHeight) {
   if (mode === 'stacked') {
     return {
-      heading: width < 400 ? Math.min(24, width * 0.065) : width < 600 ? 26 : width < 820 ? 30 : 34,
-      line: width < 600 ? clamp((width - nameLeft() - MARGIN) / LONGEST_ROW, 15, 17) : 17,
+      heading: width < 600 ? Math.min(24, width * 0.063) : width < 820 ? 30 : 34,
+      line: width < 600 ? clamp((width - wordsStart() - MARGIN) / LONGEST_ROW, 15, 16) : 17,
     };
   }
   const screenHeight = (phoneHeight * SCREEN.height) / PHONE.height;
@@ -1640,7 +1626,7 @@ function textSizes(mode, width, phoneHeight) {
 }
 const stackedHeight = (free, width) => Math.max(150, Math.min(free, clamp(width * 1.1, 660, TALLEST.stacked)));
 function columnFor({ width, top, bottom, onPhone }) {
-  if (onPhone) return width - nameLeft() - MARGIN;
+  if (onPhone) return width - wordsStart() - MARGIN;
   const smallestPhone = (stackedHeight(bottom - top - 210, width) * PHONE.width) / PHONE.height;
   return Math.max(SHORTEST_COLUMN, smallestPhone + PHONE_TO_EDGE - MARGIN);
 }
@@ -1744,15 +1730,14 @@ function layOut() {
     'has-room',
     tour.hasRoomForRows,
   ); 
-  const headerBottom = sizeHeader({ width, height, narrow, short, onPhone });
-  const top = headerBottom + (onPhone ? 14 : narrow ? 20 : short ? 10 : 18);
+  const top = onPhone || short ? 12 : narrow ? 20 : 28;
   const stageStyle = byId('stage').style;
   stageStyle.setProperty('--player-lift', '0px');
-  const lowest = byId('player').offsetTop - (narrow || short ? 6 : 12);
+  const lowest = byId('player').offsetTop - (short ? 6 : narrow ? 16 : 12);
   const spare = mode === 'beside' ? Math.max(0, lowest - top - 12 - TALLEST.beside) : 0;
   const bottom = lowest - spare / 3;
   stageStyle.setProperty('--player-lift', px(spare / 3));
-  const besideHeight = Math.min(bottom - top - 12, TALLEST.beside);
+  const besideHeight = Math.min(bottom - top - 12, TALLEST.beside, short ? width * 0.38 : Infinity);
   const sizes = textSizes(mode, width, besideHeight);
   const heading = byId('stop-heading');
   heading.style.fontSize = px(sizes.heading);
@@ -1770,7 +1755,7 @@ function layOut() {
   const scale = phoneHeight / PHONE.height;
   const centerX = width / 2;
   const phoneWidth = PHONE.width * scale;
-  const wordsLeft = onPhone ? nameLeft() : centerX - phoneWidth / 2;
+  const wordsLeft = onPhone ? wordsStart() : centerX - phoneWidth / 2;
   if (tour.isStacked) heading.style.left = line.style.left = px(wordsLeft);
   tour.layout = {
     mode,
@@ -2811,7 +2796,7 @@ function listenForSizes() {
     });
   };
   const observer = new ResizeObserver(layOutSoon);
-  ['site-header', 'player', 'stage'].forEach((id) => observer.observe(byId(id)));
+  ['player', 'stage'].forEach((id) => observer.observe(byId(id)));
   document.fonts.ready.then(layOutSoon);
   byId('site-header').querySelector('img').addEventListener('load', layOutSoon);
 }
