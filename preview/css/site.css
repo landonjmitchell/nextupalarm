@@ -1583,6 +1583,9 @@ html:not(.js) .ways-back .section-steps {
   #site-header .get-app {
     display: none;
   }
+  #site-header {
+    --art: 68px;
+  }
   #site-header :is(.colon, .tagline) {
     display: inline;
     color: inherit;
@@ -1591,21 +1594,28 @@ html:not(.js) .ways-back .section-steps {
   #site-header p {
     display: block;
     margin: 0;
-    overflow: hidden;
     color: rgba(255, 255, 255, 0.7);
     font: 500 16px/1.35 var(--font-display);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    text-wrap: balance;
   }
 }
 @media (min-width: 821px) and (min-height: 700px) {
   #site-header {
-    --art: 56px;
     gap: 14px;
     margin-bottom: 14px;
   }
   #site-header h1 {
     font-size: 23px;
+  }
+}
+@media (min-width: 821px) and (max-width: 1023px) and (min-height: 700px) {
+  #site-header {
+    --art: 56px;
+  }
+}
+@media (min-width: 1024px) and (min-height: 700px) {
+  #site-header {
+    --art: 72px;
   }
 }
 @media (max-width: 599px) {
