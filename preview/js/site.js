@@ -1704,7 +1704,6 @@ function placeCamp(layout) {
     left: px(inset),
     right: px(inset),
   });
-  byId('stage').style.setProperty('--camp-side', px(inset));
   campLayers().forEach(({ style }) => {
     style.left = px(width / 2 - inset + fromMiddle);
     style.width = px(campWidth);
@@ -1729,10 +1728,6 @@ function placePhone(layout) {
   download.left = px(screenLeft);
   download.width = px(screenWidth);
   download.top = px(screenMiddle - (135 * screenWidth) / PICTURE_WIDTH);
-  ['previous-stop', 'next-stop'].forEach((id) => {
-    const arrow = byId(id);
-    arrow.style.top = px(screenMiddle - (arrow.offsetHeight || 96) / 2);
-  });
   Object.assign(byId('phone-body').style, {
     left: px(centerX - layout.phoneWidth / 2),
     top: px(phoneTop),
@@ -1861,8 +1856,6 @@ function showStop() {
   const stop = STOPS[current];
   loadStripsNear(current);
   loadButtonsNear(current);
-  byId('previous-stop').disabled = current === 0;
-  byId('next-stop').classList.toggle('is-again', current === LAST);
   byId('step-on').setAttribute('aria-disabled', current === LAST);
   byId('announcer').textContent = `Stop ${current + 1} of ${STOPS.length}, ${timeOf(current)}: ${stop.spoken}`;
   byId('stop-heading-spoken').textContent = stop.spoken;
@@ -2067,8 +2060,6 @@ function listenForGestures() {
     area.classList.remove('is-dragging');
   });
   byId('stage').addEventListener('wheel', scrollSideways, { passive: false });
-  byId('previous-stop').addEventListener('click', () => goTo(placeAhead() - 1));
-  byId('next-stop').addEventListener('click', () => goTo(tour.current === LAST ? 0 : placeAhead() + 1));
   addEventListener('keydown', pressKey);
 }
 const HINT_WAIT = 900; 
@@ -2109,6 +2100,61 @@ function lean() {
     else requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
+}
+const speedButton = byId('speed');
+const speedMenu = byId('speed-menu');
+const speedItems = [...speedMenu.children];
+const isChosen = (item) => item.getAttribute('aria-checked') === 'true';
+function openSpeeds() {
+  speedMenu.hidden = false;
+  speedButton.setAttribute('aria-expanded', 'true');
+  speedItems.find(isChosen).focus({ preventScroll: true });
+}
+function closeSpeeds() {
+  speedMenu.hidden = true;
+  speedButton.setAttribute('aria-expanded', 'false');
+}
+function backToPill() {
+  closeSpeeds();
+  speedButton.focus({ preventScroll: true });
+}
+function pressInMenu(event) {
+  const { key } = event;
+  const at = speedItems.indexOf(document.activeElement);
+  const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: -1 }[key];
+  if (to !== undefined) speedItems.at(to % speedItems.length).focus({ preventScroll: true });
+  else if (key === 'Escape') backToPill();
+  else if (key === 'Tab') {
+    backToPill();
+    return;
+  } else if (key !== 'ArrowLeft' && key !== 'ArrowRight') return;
+  event.preventDefault();
+}
+function listenForSpeedMenu(choose) {
+  speedButton.addEventListener('click', () => (speedMenu.hidden ? openSpeeds() : closeSpeeds()));
+  speedButton.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    openSpeeds();
+  });
+  speedMenu.addEventListener('keydown', pressInMenu);
+  speedMenu.addEventListener('click', ({ target }) => {
+    const item = target.closest('button');
+    if (!item) {
+      closeSpeeds();
+      return;
+    }
+    speedItems.forEach((other) => other.setAttribute('aria-checked', other === item));
+    byId('speed-now').textContent = item.textContent.trim();
+    backToPill();
+    choose(Number(item.value));
+  });
+  addEventListener('pointerdown', ({ target }) => {
+    if (!speedMenu.hidden && !target.closest?.('.speed')) closeSpeeds();
+  });
+  speedMenu.addEventListener('focusout', ({ relatedTarget }) => {
+    if (relatedTarget && !relatedTarget.closest('.speed')) closeSpeeds();
+  });
 }
 const LABELS = { play: 'Play the day', pause: 'Pause the day', again: 'Play the day again' };
 let playing = false;
@@ -2173,17 +2219,15 @@ function listenForSkips() {
     }),
   );
 }
-function listenForSpeed() {
-  byId('speed').addEventListener('change', ({ target }) => {
-    keepClock(() =>
-      changePace(() => {
-        pace.speed = Number(target.value);
-      }),
-    );
-    byId('tour').style.setProperty('--speed', pace.speed);
-    showState(byId('play').dataset.state);
-    if (tour.arrivedAt !== null) restAt(tour.arrivedAt);
-  });
+function changeSpeed(speed) {
+  keepClock(() =>
+    changePace(() => {
+      pace.speed = speed;
+    }),
+  );
+  byId('tour').style.setProperty('--speed', speed);
+  showState(byId('play').dataset.state);
+  if (tour.arrivedAt !== null) restAt(tour.arrivedAt);
 }
 function listenForPlay() {
   byId('play').addEventListener('click', () => {
@@ -2191,7 +2235,7 @@ function listenForPlay() {
     togglePlaying();
   });
   listenForSkips();
-  listenForSpeed();
+  listenForSpeedMenu(changeSpeed);
   showState('play');
   const stopUnlessControl = ({ target }) => {
     if (!target.closest('#player')) stopPlaying();
@@ -2205,7 +2249,7 @@ function listenForPlay() {
     (event) => {
       const { target, key, shiftKey } = event;
       if (!target.closest?.('#tour')) return;
-      if (target.id === 'speed') return;
+      if (target.closest('.speed')) return;
       if (target.closest('#controls') && (shiftKey || [' ', 'Enter', 'Tab'].includes(key))) return;
       if (key === ' ' && !target.closest('button, a')) {
         event.preventDefault();

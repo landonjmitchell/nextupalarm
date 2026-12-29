@@ -13,7 +13,7 @@
 <link rel="icon" href="/preview/icon-192.png" sizes="192x192" type="image/png" />
 <link rel="apple-touch-icon" href="/preview/apple-touch-icon.png" />
 <link rel="preload" as="font" type="font/woff" href="/preview/fonts/national-park-400.woff?v=6a48c406" crossorigin />
-<link rel="stylesheet" href="/preview/css/site.css?v=af93b7c7" />
+<link rel="stylesheet" href="/preview/css/site.css?v=d41bec68" />
     <link rel="canonical" href="https://nextup.fm/es/" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Next&nbsp;Up:&nbsp;Daily Podcast Player" />
@@ -79,7 +79,7 @@
         true,
       );
     </script>
-    <script src="/preview/es/js/site.js?v=f564e4b6" defer></script>
+    <script src="/preview/es/js/site.js?v=09d8e3b4" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#features">Saltar el recorrido</a>
@@ -135,21 +135,6 @@
             <p id="measure-line"></p>
           </div>
           <div id="drag-area" aria-hidden="true"></div>
-          <button type="button" class="arrow" id="previous-stop" tabindex="-1" aria-hidden="true">
-            <svg viewBox="0 0 22 44" aria-hidden="true">
-              <path d="M16 4L5 22l11 18" />
-            </svg>
-          </button>
-          <button type="button" class="arrow" id="next-stop" tabindex="-1" aria-hidden="true">
-            <svg class="forward" viewBox="0 0 22 44" aria-hidden="true">
-              <path d="M6 4l11 18L6 40" />
-            </svg>
-            <svg class="restart" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" />
-              <path d="M4 3.5v4.2h4.2" />
-            </svg>
-            <span class="restart">De nuevo</span>
-          </button>
           <div id="player">
             <header id="site-header">
               <img src="/preview/tour/ui/icon.webp" alt="" width="52" height="52" />
@@ -165,18 +150,37 @@
             <span id="time-left" class="play-time" aria-hidden="true"></span>
             <div id="controls">
               <span class="speed">
-                <select id="speed" aria-label="Velocidad" autocomplete="off">
-                  <option value="0.8">0.8×</option>
-                  <option value="1" selected>1×</option>
-                  <option value="1.2">1.2×</option>
-                  <option value="1.5">1.5×</option>
-                  <option value="2">2×</option>
-                </select>
+                <button id="speed" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="speed-menu">
+                  <span class="visually-hidden">Velocidad</span>
+                  <span id="speed-now">1×</span>
+                </button>
+                <div id="speed-menu" role="menu" aria-label="Velocidad" hidden>
+                  <button type="button" role="menuitemradio" tabindex="-1" value="0.8" aria-checked="false">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.6l3.2 3.4L13 4.6" /></svg>
+                    0.8×
+                  </button>
+                  <button type="button" role="menuitemradio" tabindex="-1" value="1" aria-checked="true">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.6l3.2 3.4L13 4.6" /></svg>
+                    1×
+                  </button>
+                  <button type="button" role="menuitemradio" tabindex="-1" value="1.2" aria-checked="false">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.6l3.2 3.4L13 4.6" /></svg>
+                    1.2×
+                  </button>
+                  <button type="button" role="menuitemradio" tabindex="-1" value="1.5" aria-checked="false">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.6l3.2 3.4L13 4.6" /></svg>
+                    1.5×
+                  </button>
+                  <button type="button" role="menuitemradio" tabindex="-1" value="2" aria-checked="false">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.6l3.2 3.4L13 4.6" /></svg>
+                    2×
+                  </button>
+                </div>
               </span>
               <button id="step-back" type="button" aria-label="Retroceder" aria-disabled="true">
                 <svg viewBox="0 0 28 28" aria-hidden="true">
-                  <path d="M14 5A10.8 10.8 0 1 1 7.8 7" />
-                  <path class="arrowhead" d="M9.8 5l6.8-3.9v7.8z" />
+                  <path class="is-solid" d="M22 6.6v14.8L10.4 14z" />
+                  <path d="M6.6 6v16" />
                 </svg>
               </button>
               <button id="play" type="button" data-state="play" aria-label="Reproducir el día">
@@ -190,8 +194,8 @@
               </button>
               <button id="step-on" type="button" aria-label="Adelantar">
                 <svg viewBox="0 0 28 28" aria-hidden="true">
-                  <path d="M14 5A10.8 10.8 0 1 0 20.2 7" />
-                  <path class="arrowhead" d="M18.2 5l-6.8-3.9v7.8z" />
+                  <path class="is-solid" d="M6 6.6v14.8L17.6 14z" />
+                  <path d="M21.4 6v16" />
                 </svg>
               </button>
               <button id="pause-motion" type="button" aria-pressed="false" aria-label="Pausar el movimiento">
