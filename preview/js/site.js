@@ -2424,7 +2424,7 @@ function startDay() {
   const heading = find('.intro h2');
   const intro = find('.intro');
   const nav = find('.section-nav');
-  const links = findAll('.section-links li:not(.phones-only) a');
+  const links = findAll('.section-links a');
   const linked = links.map((link) => find(link.getAttribute('href')));
   const skies = findAll('.day-sky');
   const skyAtFoot = find('.day-sky.is-foot');
@@ -2493,7 +2493,7 @@ function startDay() {
     const atReviews = topOf(find('#reviews'));
     const restsAt = rest + foot - height;
     const places = [intro, ...linked, find('#good-to-know'), ending].map(topOf);
-    const [atIntro, atPodcasts, atAlarms, atSleep, atSky, atPrice, atFacts, atEnding] = places;
+    const [atIntro, atPodcasts, atAlarms, atSleep, atSky, atAccessibility, atPrice, atFacts, atEnding] = places;
     const { early, atLatest } = LINE_GOES_BEFORE;
     const lineGoes = Math.max(restsAt - early, Math.min(atPrice, restsAt - atLatest));
     const hours = withPaces([
@@ -2505,7 +2505,7 @@ function startDay() {
       { y: mix(atAlarms, atSleep, 0.72), hour: 19.4 },
       { y: atSleep, hour: 20.6 },
       { y: atSky, hour: 24 },
-      { y: mix(atSky, atPrice, 0.85), hour: 28.4 },
+      { y: mix(atSky, atAccessibility, 0.85), hour: 28.4 },
       { y: atFacts, hour: 30 },
       { y: atEnding, hour: 31 },
     ]);
@@ -2636,7 +2636,6 @@ const GLIDE_TIME = 1200;
 const LEFT_THE_TOP = 0.25;
 const NUDGE = { by: 4, time: 450 };
 const PAST = { section: 8, ending: 100 };
-const ROWS = ['accessibility', 'good-to-know'];
 const NEXT_UP_TINT = 'var(--moss)';
 function nudge(arrow, by) {
   if (reduceMotion) return;
@@ -2658,7 +2657,7 @@ function startSectionSteps() {
     const end = document.documentElement.scrollHeight - innerHeight;
     return sections.reduce((found, section) => {
       const { top, bottom } = section.getBoundingClientRect();
-      if (ROWS.includes(section.id) && bottom + scrollY <= found.at(-1).y + innerHeight) return found;
+      if (section.id === 'good-to-know' && bottom + scrollY <= found.at(-1).y + innerHeight) return found;
       const over = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
       const y = Math.min(end, Math.max(0, Math.round(top + scrollY - over - (section === ending ? 0 : room))));
       const past = section === ending ? PAST.ending : PAST.section;

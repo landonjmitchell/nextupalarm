@@ -39,6 +39,7 @@
   --peach: #ffd5a9;
   --lavender: #c9b5f4;
   --moonlight: #c9d4f2;
+  --seafoam: #b4ddd6; 
   --tint: var(--moss);
   --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
@@ -247,11 +248,8 @@ footer a {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0 20px;
-}
-.section-links .phones-only {
-  display: none;
 }
 .section-links a {
   display: block;
@@ -350,18 +348,9 @@ footer a {
 .facts .feature-list {
   grid-column: 1/-1;
 }
-.facts a {
+.feature-list a {
   color: var(--text);
   padding: 4px 0;
-}
-.section .facts {
-  row-gap: 24px;
-}
-.facts-note {
-  grid-column: 1/-1;
-  margin: 0;
-  color: var(--text-secondary);
-  line-height: 1.5;
 }
 .is-hyperlegible {
   --font-text: "Atkinson Hyperlegible Next", sans-serif;
@@ -576,7 +565,7 @@ html:not(.js) .shows-controls {
 .price-get {
   display: none;
 }
-.day :is(#reviews, #accessibility, #good-to-know) {
+.day :is(#reviews, #good-to-know) {
   --section-space: 3.5rem;
 }
 #good-to-know {
@@ -772,9 +761,6 @@ html:not(.js) .shows-controls {
     grid-template-columns: 1fr 1fr;
     gap: 6px 16px;
   }
-  .section-links .phones-only {
-    display: block;
-  }
   .section-links span {
     transform: none;
   }
@@ -849,7 +835,7 @@ html:not(.js) .shows-controls {
     margin: 0 -3px;
     font-size: 0.78125rem;
   } 
-  .day :is(#reviews, #accessibility, #good-to-know) {
+  .day :is(#reviews, #good-to-know) {
     --section-space: 3rem;
   }
   .reviews {
