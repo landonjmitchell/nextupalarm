@@ -837,6 +837,9 @@ function showProgress() {
   Object.entries(times).forEach(([id, time]) => {
     if (byId(id).textContent !== time) byId(id).textContent = time;
   });
+  const isAtStart = String(share === 0);
+  const back = byId('step-back');
+  if (back.getAttribute('aria-disabled') !== isAtStart) back.setAttribute('aria-disabled', isAtStart);
 }
 const FADE = 450; 
 const ENDING_GAP = 600; 
@@ -1843,7 +1846,6 @@ function showStop() {
   loadButtonsNear(current);
   byId('previous-stop').disabled = current === 0;
   byId('next-stop').classList.toggle('is-again', current === LAST);
-  byId('step-back').setAttribute('aria-disabled', current === 0);
   byId('step-on').setAttribute('aria-disabled', current === LAST);
   byId('announcer').textContent = `Parada ${current + 1} de ${STOPS.length}, ${timeOf(current)}: ${stop.spoken}`;
   byId('stop-heading-spoken').textContent = stop.spoken;
@@ -2145,7 +2147,12 @@ function listenForSkips() {
     byId(id).addEventListener('click', ({ currentTarget }) => {
       if (currentTarget.getAttribute('aria-disabled') === 'true') return;
       holdPlay();
-      goTo(placeAhead() + steps);
+      const stop = placeAhead() + steps;
+      if (stop >= 0) goTo(stop);
+      else {
+        seek(0);
+        if (tour.arrivedAt === 0) restAt(0);
+      }
     }),
   );
 }
