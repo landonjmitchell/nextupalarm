@@ -22,7 +22,7 @@ const STOPS = [
     line: ['With a built-in alarm clock, / sleep timer, and white noise machine, / under a sky that follows your day.'],
     spoken: 'Meet Next Up, a daily podcast player.',
     phone:
-      'On the phone: Next Up’s home screen at 9:41 AM, with Mt. Hood under a morning sky. Liftoff’s episode “171: Apollo 17” plays in Now Playing, its chapters marked along the bar, with the play controls, the sleep timer and the volume, and tomorrow’s 7:15 AM alarm with History Daily sits above it.',
+      'On the phone: Next Up’s home screen at 9:41 AM, with Mt. Hood under a morning sky. BatChat’s episode “The Night the Bats Came Downstairs” plays in Now Playing, its chapters marked along the bar, with the play controls, the sleep timer and the volume, and tomorrow’s 7:15 AM alarm with History Daily sits above it.',
     screen: { picture: 's1-opening-view' },
   },
   {
@@ -307,7 +307,7 @@ const tour = {
   hasRoomForRows: true,
   isStacked: false,
 };
-const MEDIA_VERSION = '?v=a423bb04';
+const MEDIA_VERSION = '?v=23480fa7';
 const pictureURL = (name) => `tour/screens/${name}.webp${MEDIA_VERSION}`;
 const interfaceURL = (name) => `tour/ui/${name}.webp${MEDIA_VERSION}`;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;

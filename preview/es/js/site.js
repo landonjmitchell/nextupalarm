@@ -22,7 +22,7 @@ const STOPS = [
     line: ['Con despertador, temporizador para dormir / y ruido blanco incluidos, / bajo un cielo que sigue el ritmo de tu día.', 'Con despertador, temporizador para dormir / y ruido blanco incluidos, bajo un cielo / que sigue el ritmo de tu día.', 'Con despertador, temporizador / para dormir y ruido blanco incluidos, / bajo un cielo que sigue el ritmo de tu día.'],
     spoken: 'Conoce Next Up, tu reproductor de podcasts para cada día.',
     phone:
-      'En el teléfono: la pantalla principal de Next Up a las 9:41 a.m., con el monte Hood bajo un cielo de mañana. El episodio “María Antonieta y el pollo Mike” de La Ciencia Pop suena en Reproduciendo ahora, con sus capítulos marcados en la barra, los controles, el temporizador para dormir y el volumen, y arriba la alarma de mañana a las 7:15 a.m. con Efemérides.',
+      'En el teléfono: la pantalla principal de Next Up a las 9:41 a.m., con el monte Hood bajo un cielo de mañana. El episodio “Eleanor Oliphant Está Perfectamente” de MentesLiterales suena en Reproduciendo ahora, con sus capítulos marcados en la barra, los controles, el temporizador para dormir y el volumen, y arriba la alarma de mañana a las 7:15 a.m. con Efemérides.',
     screen: { picture: 's1-opening-view' },
   },
   {
@@ -275,7 +275,7 @@ const tour = {
   hasRoomForRows: true,
   isStacked: false,
 };
-const MEDIA_VERSION = '?v=e07d9ab1';
+const MEDIA_VERSION = '?v=34e1a93b';
 const pictureURL = (name) => `tour/screens/${name}.webp${MEDIA_VERSION}`;
 const interfaceURL = (name) => `tour/ui/${name}.webp${MEDIA_VERSION}`;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
