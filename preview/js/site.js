@@ -302,6 +302,7 @@ const tour = {
   direction: 1,
   visit: 0,
   moved: false,
+  leaning: false,
   sliderHeld: false,
   inView: true,
   layout: null,
@@ -687,7 +688,8 @@ function drawWords() {
     const stop = wordsStop();
     words.transform = 'none';
     mover.transform = shift(layout.width / 2 + layout.phoneShift - phoneX(stop));
-    mover.opacity = Math.max(0, 1 - (Math.abs(position - stop) / 0.42) ** 2).toFixed(3);
+    const distance = tour.leaning ? 0 : Math.abs(position - stop);
+    mover.opacity = Math.max(0, 1 - (distance / 0.42) ** 2).toFixed(3);
   } else {
     words.transform = shift(layout.onPhone ? 0 : Math.min(layout.phoneShift, layout.wordsReach));
     mover.transform = '';
@@ -2134,6 +2136,7 @@ function lean() {
     const share =
       elapsed < LEAN_TIME ? easeLean(elapsed / LEAN_TIME) : 1 - easeReturn((elapsed - LEAN_TIME) / RETURN_TIME);
     tour.position = done ? from : from + distance * share;
+    tour.leaning = !done;
     drawPosition();
     drawLeaningScreen(Math.abs(tour.position - from));
     if (done) hintFrom = null;
