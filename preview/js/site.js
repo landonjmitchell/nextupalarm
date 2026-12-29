@@ -1071,6 +1071,8 @@ const GLIMPSES = STOPS.map(({ screen }, stop) => {
   return screen.picture ? pictureURL(screen.picture) : '';
 });
 const TAB_BARS = [...new Set(STOPS.map(({ tabBar }) => tabBar).filter(Boolean))];
+const GONE = 0.42;
+const shareAt = (distance) => (distance < GONE ? 1 - (distance / GONE) ** 2 : 0);
 let ownScreen = null;
 let takeOverTimer = 0;
 let barTimer = 0;
@@ -1080,9 +1082,8 @@ function drawGlimpses() {
   GLIMPSES.forEach((url, stop) => {
     const image = box.children[stop];
     const distance = Math.abs(tour.position - stop);
-    const shows = url && stop !== ownScreen && distance < 0.42;
     if (url && distance < 1.3 && !image.src) image.src = url;
-    image.style.opacity = shows ? (1 - (distance / 0.42) ** 2).toFixed(3) : 0;
+    image.style.opacity = url && stop !== ownScreen ? shareAt(distance).toFixed(3) : 0;
   });
 }
 function drawTabBar() {
@@ -1111,6 +1112,12 @@ function drawTabBar() {
   box.querySelectorAll('.tabs img').forEach((image) => {
     image.style.opacity = (amounts[image.dataset.name] || 0).toFixed(3);
   });
+}
+function drawLeaningScreen(distance) {
+  const { style } = byId('screen');
+  style.transition = distance ? 'none' : '';
+  style.opacity = distance ? shareAt(distance).toFixed(3) : '';
+  drawTabBar();
 }
 function handOver(stop) {
   ownScreen = stop;
@@ -2108,7 +2115,7 @@ function hintOnce() {
     ([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-      setTimeout(lean, HINT_WAIT);
+      setTimeout(() => whenCampIsIn(tour.current, tour.current).then(lean), HINT_WAIT);
     },
     { threshold: 0.6 },
   );
@@ -2128,6 +2135,7 @@ function lean() {
       elapsed < LEAN_TIME ? easeLean(elapsed / LEAN_TIME) : 1 - easeReturn((elapsed - LEAN_TIME) / RETURN_TIME);
     tour.position = done ? from : from + distance * share;
     drawPosition();
+    drawLeaningScreen(Math.abs(tour.position - from));
     if (done) hintFrom = null;
     else requestAnimationFrame(step);
   };
