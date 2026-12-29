@@ -560,7 +560,7 @@ function rowsOf(stop, width, size) {
   measure.style.cssText = `width:max-content;font-size:${size}px`;
   const fits = (row) => {
     measure.textContent = row;
-    return measure.offsetWidth <= width;
+    return measure.getBoundingClientRect().width <= width;
   };
   const { line, stackedLine } = STOPS[stop];
   const versions = (tour.isStacked && stackedLine) || line;
@@ -623,7 +623,7 @@ function placeBeside(stop) {
   const { stops } = chapterOf(stop);
   const leftRoom = phoneX(stops[0]) - phoneWidth / 2 - fromPhone - (layout.campLeft + fromEdge);
   const rightRoom = layout.campRight - fromEdge - (phoneX(stops.at(-1)) + phoneWidth / 2 + fromPhone);
-  const onRight = rightRoom >= leftRoom;
+  const onRight = rightRoom > leftRoom - 1;
   const width = Math.min(680, onRight ? rightRoom : leftRoom);
   const left = phoneX(stop) + (onRight ? phoneWidth / 2 + fromPhone : -phoneWidth / 2 - fromPhone - width);
   const heading = byId('stop-heading').style;
@@ -1649,8 +1649,9 @@ const PICTURE_HEIGHT = 1311;
 const SCREEN_POINTS = 402;
 const TALLEST = { beside: 700, stacked: 820 };
 const ISLAND = { width: 126, height: 37.33, top: 11 };
-const FACING_STEP = 402;
-const PHONE_TO_EDGE = 70;
+const STOP_STEP = { roomy: 500, short: 402 };
+const CAMP_SHARE = 0.44;
+const PHONE_TO_EDGE = 56;
 const MARGIN = 16;
 const SHORTEST_COLUMN = 352;
 const LONGEST_ROW = 18.9;
@@ -1711,11 +1712,11 @@ function stackWords({ width, height, top, bottom }, sizes, wordsWidth) {
   return { phoneHeight, phoneTop };
 }
 function placeCamp(layout) {
-  const { mode, width } = layout;
+  const { mode, short, width } = layout;
   const beside = mode === 'beside';
   const scale = layout.screenHeight / CAMP_HEIGHT;
   const campWidth = CAMP_WIDTH * scale;
-  layout.trackReach = ((FACING_STEP * STOPS[LAST].facing) / 2) * scale;
+  layout.trackReach = ((STOP_STEP[short ? 'short' : 'roomy'] * STOPS[LAST].facing) / 2) * scale;
   const fromMiddle = trackX(LOOK_AROUND) - campWidth / 2;
   const inset = beside ? Math.max(28, width * 0.025, width / 2 + fromMiddle) : 0;
   layout.campLeft = inset;
@@ -1723,7 +1724,7 @@ function placeCamp(layout) {
   layout.phoneReach = Math.max(
     0,
     beside
-      ? (width - 2 * inset) * 0.38 - layout.screenWidth / 2 - 6
+      ? (width - 2 * inset) * CAMP_SHARE - layout.screenWidth / 2 - 6
       : width / 2 - layout.phoneWidth / 2 - PHONE_TO_EDGE,
   );
   layout.stopWidth = (2 * layout.trackReach) / LAST;

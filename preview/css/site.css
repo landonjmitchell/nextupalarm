@@ -1469,8 +1469,8 @@ html:not(.js) .ways-back .section-steps {
   --whole: 48px;
 }
 #camp.is-beside {
-  --half-gone: 5%;
-  --whole: 12%;
+  --half-gone: 3.5%;
+  --whole: 8%;
 }
 #camp::after {
   content: "";
