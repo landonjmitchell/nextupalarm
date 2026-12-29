@@ -863,7 +863,7 @@ html:not(.js) .shows-controls {
   --foot: 20;
   --climb: 30;
   --clear-sky: 68px;
-  --words-whole: 96px;
+  --fade: 64px;
   --line: #ffffff28;
   --text-secondary: #b3bac6;
   --text-tertiary: #959cab;
@@ -880,7 +880,7 @@ html:not(.js) .shows-controls {
   scroll-margin-top: calc(-1 * var(--higher));
 }
 html:has(.day) {
-  scroll-padding: 24px 0 130px;
+  scroll-padding: 24px 0 144px;
 }
 .at-foot {
   display: flex;
@@ -929,11 +929,18 @@ html:has(.day) {
 }
 .day-sky.is-foot {
   opacity: 0;
-  --line-up: calc(var(--past-window) + var(--foot) * 1px);
+  --fades-from: calc(var(--past-window) + var(--foot) * 1px + var(--clear-sky) - var(--fade) / 8);
   mask-image: linear-gradient(
     to top,
-    #000 calc(var(--line-up) + var(--clear-sky)),
-    transparent calc(var(--line-up) + var(--words-whole))
+    #000 var(--fades-from),
+    #000000fb calc(var(--fades-from) + var(--fade) / 8),
+    #000000e5 calc(var(--fades-from) + var(--fade) / 4),
+    #000000b9 calc(var(--fades-from) + var(--fade) * 3 / 8),
+    #00000080 calc(var(--fades-from) + var(--fade) / 2),
+    #00000046 calc(var(--fades-from) + var(--fade) * 5 / 8),
+    #0000001a calc(var(--fades-from) + var(--fade) * 3 / 4),
+    #00000004 calc(var(--fades-from) + var(--fade) * 7 / 8),
+    transparent calc(var(--fades-from) + var(--fade))
   );
 }
 .sky-at-top {
@@ -1066,7 +1073,7 @@ html:has(.day) {
   background: none;
   color: var(--goes-to);
   cursor: pointer;
-  scroll-margin-bottom: -130px;
+  scroll-margin-bottom: -144px;
   transition: color 0.4s;
   -webkit-tap-highlight-color: transparent;
 }
@@ -1158,7 +1165,7 @@ html:has(.day) {
     --foot: 44;
     --climb: 22;
     --clear-sky: 58px;
-    --words-whole: 78px;
+    --fade: 40px; 
     --section-space: 4rem;
     --higher: 2.5rem;
   }
