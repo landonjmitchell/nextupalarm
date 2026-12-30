@@ -814,9 +814,10 @@ const startsAt = (stop) => (stop ? arrivesAt(stop) - travelTime(1) / 2 : 0);
 let place = { stop: 0, time: 0, sought: false };
 let leg = null;
 let clockFrame = 0;
+let leansBy = 0;
 function playedNow() {
   if (leg) return Math.min(leg.to, leg.from + (performance.now() - leg.startedAt) * pace.speed);
-  if (tour.sliderHeld || (place.sought && tour.headedFor === place.stop)) return place.time;
+  if (tour.leaning || tour.sliderHeld || (place.sought && tour.headedFor === place.stop)) return place.time;
   const at = (stop) => (stop === place.stop ? place.time : arrivesAt(stop));
   const stop = Math.floor(tour.position);
   return mix(at(stop), at(Math.min(stop + 1, LAST)), tour.position - stop);
@@ -857,10 +858,14 @@ function keepPlace() {
   showProgress();
   return place.stop;
 }
+function leanBar(share) {
+  leansBy = share * startsAt(1);
+  showProgress();
+}
 const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 function showProgress() {
   const share = playedNow() / dayLength();
-  fillBar(share);
+  fillBar(share + leansBy / dayLength());
   const length = Math.round(dayLength() / 1000);
   const played = Math.floor(share * length + 0.001);
   const left = Math.ceil(((1 - share) * length) / pace.speed - 0.001);
@@ -2096,6 +2101,7 @@ function lean() {
     tour.leaning = !done;
     drawPosition();
     drawLeaningScreen(Math.abs(tour.position - from));
+    leanBar(done ? 0 : Math.sign(distance) * share);
     if (done) hintFrom = null;
     else requestAnimationFrame(step);
   };
