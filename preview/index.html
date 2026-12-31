@@ -13,7 +13,7 @@
 <link rel="icon" href="/preview/icon-192.png" sizes="192x192" type="image/png" />
 <link rel="apple-touch-icon" href="/preview/apple-touch-icon.png" />
 <link rel="preload" as="font" type="font/woff" href="/preview/fonts/national-park-400.woff?v=6a48c406" crossorigin />
-<link rel="stylesheet" href="/preview/css/site.css?v=017b935e" />
+<link rel="stylesheet" href="/preview/css/site.css?v=d3e1b77b" />
     <link rel="canonical" href="https://nextup.fm/" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Next&nbsp;Up:&nbsp;Daily Podcast Player" />
@@ -79,7 +79,7 @@
         true,
       );
     </script>
-    <script src="/preview/js/site.js?v=e5294be9" defer></script>
+    <script src="/preview/js/site.js?v=7a48b5c4" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#features">Skip the tour</a>
@@ -87,7 +87,7 @@
       <section id="tour" aria-label="A day with Next Up" aria-roledescription="carousel">
         <div id="stage">
           <div id="camp" aria-hidden="true">
-            <svg class="wash-part" id="wash">
+            <svg id="wash">
               <defs>
                 <linearGradient id="wash-top-fade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0">
                   <stop offset="0" />
@@ -102,10 +102,12 @@
               <path class="wash-top" fill="url(#wash-top-fade)" fill-rule="evenodd" />
               <path class="wash-foot" fill="url(#wash-foot-fade)" fill-rule="evenodd" />
             </svg>
-            <div class="wash-part" id="wash-left"></div>
-            <div class="wash-part" id="wash-right"></div>
             <div class="shooting-star" id="shooting-star"></div>
             <div id="camp-strips"></div>
+            <div id="word-shades">
+              <div class="shade" id="heading-shade"></div>
+              <div class="shade" id="line-shade"></div>
+            </div>
           </div>
           <div id="phone">
             <div id="phone-body" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -121,8 +123,6 @@
           </a>
           <div id="stop-words">
             <div id="words-mover">
-              <div class="shade" id="heading-shade" aria-hidden="true"></div>
-              <div class="shade" id="line-shade" aria-hidden="true"></div>
               <h2 class="visually-hidden" id="stop-heading-spoken"></h2>
               <h2 id="stop-heading" aria-hidden="true"></h2>
               <p id="stop-line"></p>

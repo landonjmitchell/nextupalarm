@@ -608,10 +608,10 @@ function placeBeside(stop) {
   heading.bottom = 'auto';
   line.top = 'auto';
   line.bottom = px(layout.height - (screenTop + screenHeight * 0.93));
+  const { campLeft, campRight, screenWidth } = layout;
+  const toScreen = onRight ? phoneX(stop) + screenWidth / 2 - campLeft : campRight - phoneX(stop) + screenWidth / 2;
+  byId('word-shades').style.clipPath = onRight ? `inset(0 0 0 ${px(toScreen)})` : `inset(0 ${px(toScreen)} 0 0)`;
   byId('stop-words').classList.add('is-beside-phone');
-  byId('wash-right').classList.toggle('is-on', onRight);
-  byId('wash-left').classList.toggle('is-on', !onRight);
-  byId('wash').classList.add('is-on');
   drawWash();
 }
 function fitHeading() {
@@ -642,8 +642,6 @@ function placeWords() {
     const line = byId('stop-line');
     writeLine(line, stop, tour.layout.wordsWidth, parseFloat(line.style.fontSize));
     line.style.maxWidth = 'none';
-    ['wash-left', 'wash-right'].forEach((id) => byId(id).classList.remove('is-on'));
-    byId('wash').classList.add('is-on');
     byId('stop-words').classList.remove('is-beside-phone');
   }
   fitHeading();
@@ -652,12 +650,15 @@ function drawWords() {
   const { layout, position } = tour;
   const words = byId('stop-words').style;
   const mover = byId('words-mover').style;
+  const shades = byId('word-shades').style;
   if (layout.mode === 'beside') {
     const stop = wordsStop();
     words.transform = 'none';
     mover.transform = shift(layout.width / 2 + layout.phoneShift - phoneX(stop));
     const distance = tour.leaning ? 0 : Math.abs(position - stop);
     mover.opacity = Math.max(0, 1 - (distance / 0.42) ** 2).toFixed(3);
+    shades.transform = mover.transform;
+    shades.opacity = mover.opacity;
   } else {
     words.transform = shift(layout.onPhone ? 0 : Math.min(layout.phoneShift, layout.wordsReach));
     mover.transform = '';
@@ -672,11 +673,6 @@ function drawWash() {
   const campWidth = layout.campRight - layout.campLeft;
   const left = layout.screenLeft + layout.phoneShift - layout.campLeft;
   const right = left + screenWidth;
-  const washLeft = byId('wash-left').style;
-  const washRight = byId('wash-right').style;
-  washLeft.width = px(Math.max(0, left + 1));
-  washRight.left = px(right - 1);
-  washRight.width = px(Math.max(0, campWidth - right + 1));
   const radius = Math.min(layout.screenRadius, screenWidth / 2);
   const corner = `A${radius} ${radius} 0 0 1`;
   const screenHole =
@@ -698,17 +694,18 @@ function drawWash() {
 }
 function placeShades() {
   placeShade(byId('heading-shade').style, byId('stop-heading'), 0.32);
-  placeShade(byId('line-shade').style, byId('stop-line'), tour.layout?.mode === 'beside' ? 0.7 : 0.45);
+  placeShade(byId('line-shade').style, byId('stop-line'), 0.7);
 }
 function placeShade(shade, words, strength) {
-  if (!tour.layout || tour.layout.mode === 'stacked' || !words.textContent.trim()) {
+  const { layout } = tour;
+  if (!layout || layout.mode === 'stacked' || !words.textContent.trim()) {
     shade.opacity = 0;
     return;
   }
   const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = words;
   shade.setProperty('--shade', strength);
-  shade.left = px(offsetLeft - offsetWidth * 0.35);
-  shade.top = px(offsetTop - offsetHeight * 0.6);
+  shade.left = px(offsetLeft - offsetWidth * 0.35 - layout.campLeft);
+  shade.top = px(offsetTop - offsetHeight * 0.6 - layout.screenTop);
   shade.width = px(offsetWidth * 1.7);
   shade.height = px(offsetHeight * 2.2);
   shade.opacity = 1;
