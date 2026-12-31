@@ -154,23 +154,24 @@ const STOPS = [
     strip: 'tue-2230',
     facing: 5,
     tabBar: 'lav-sleep',
-    dwell: 8350,
+    dwell: 9350,
     heading: 'Que te arrulle<br><span class="turning tinted">{ending}</span>',
     line: ['Escucha un podcast o sonidos para dormir. // Pon un temporizador o escucha hasta el final del episodio.', 'Escucha un podcast o sonidos para dormir. // Pon un temporizador o escucha / hasta el final del episodio.', 'Escucha un podcast / o sonidos para dormir. // Pon un temporizador o escucha / hasta el final del episodio.'],
     stackedLine: ['Escucha un podcast o sonidos para dormir. // Pon un temporizador o escucha hasta el final del episodio.', 'Escucha un podcast o sonidos para dormir. // Pon un temporizador o escucha / hasta el final del episodio.', 'Escucha un podcast / o sonidos para dormir. // Pon un temporizador o escucha / hasta el final del episodio.'],
     spoken: 'Que te arrulle tu podcast favorito, el ruido blanco o algo aburrido.',
     phone:
-      'En el teléfono: la pestaña Dormir a las 10:30 p.m., bajo la luna sobre el monte Hood. El temporizador muestra cada opción: un podcast hasta el final del episodio, un sonido hasta la alarma de las 7:15 a.m., o 30 minutos.',
+      'En el teléfono: la pestaña Dormir a las 10:30 p.m., bajo la luna sobre el monte Hood. El temporizador muestra cada opción: un podcast hasta el final del episodio y después ruido blanco, un sonido hasta la alarma de las 7:15 a.m., o 30 minutos.',
     screen: {
       picture: 's6-a',
       recording: 's6',
       ending: 'tu podcast favorito.',
-      turnsFrom: 3200,
+      opening: [[2300, { picture: 's6-g' }]],
+      turnsFrom: 4200,
       turnsEvery: 8000,
       turns: [
         [0, { ending: 'el ruido blanco.', picture: 's6-b' }],
         [2650, { ending: 'algo aburrido.', picture: 's6-c' }],
-        [5300, { ending: 'tu podcast favorito.', picture: 's6-a' }],
+        [5300, { ending: 'tu podcast favorito.', picture: 's6-g' }],
       ],
     },
   },
@@ -273,7 +274,7 @@ const tour = {
   hasRoomForRows: true,
   isStacked: false,
 };
-const MEDIA_VERSION = '?v=ffde3490';
+const MEDIA_VERSION = '?v=83faf5b3';
 const pictureURL = (name) => `tour/screens/${name}.webp${MEDIA_VERSION}`;
 const interfaceURL = (name) => `tour/ui/${name}.webp${MEDIA_VERSION}`;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -22,7 +22,7 @@ const STOPS = [
     line: ['With a built-in alarm clock, / sleep timer, and white noise machine, / under a sky that follows your day.'],
     spoken: 'Meet Next Up, a daily podcast player.',
     phone:
-      'On the phone: Next Up’s home screen at 9:41 AM, with Mt. Hood under a morning sky. BatChat’s episode “The Night the Bats Came Downstairs” plays in Now Playing, its chapters marked along the bar, with the play controls, the sleep timer and the volume, and tomorrow’s 7:15 AM alarm with History Daily sits above it.',
+      'On the phone: Next Up’s home screen at 9:41 AM, with Mt. Hood under a morning sky. Super Good Camping’s episode “We Had Zero Cell Service And Loved It” plays in Now Playing, its chapters marked along the bar, with the play controls, the sleep timer and the volume, and tomorrow’s 7:15 AM alarm with History Daily sits above it.',
     screen: { picture: 's1-opening-view' },
   },
   {
@@ -171,7 +171,7 @@ const STOPS = [
     strip: 'tue-2230',
     facing: 5,
     tabBar: 'lav-sleep',
-    dwell: 8350,
+    dwell: 9350,
     heading: 'Drift off to<br><span class="turning tinted">{ending}</span>',
     line: [
       'Fall asleep to a podcast or sleep sounds. // Start a timer, or play to the end of the episode.',
@@ -184,17 +184,18 @@ const STOPS = [
     ],
     spoken: 'Drift off to your favorite podcast, white noise, or something boring.',
     phone:
-      'On the phone: the Sleep tab at 10:30 PM, under the moon over Mt. Hood. A sleep timer plays each choice in turn: a podcast to the end of its episode, a sound until the 7:15 AM alarm, or a 30-minute timer.',
+      'On the phone: the Sleep tab at 10:30 PM, under the moon over Mt. Hood. A sleep timer plays each choice in turn: a podcast to the end of its episode, with White Noise after it, a sound until the 7:15 AM alarm, or a 30-minute timer.',
     screen: {
       picture: 's6-a',
       recording: 's6',
       ending: 'your favorite podcast.',
-      turnsFrom: 3200,
+      opening: [[2300, { picture: 's6-g' }]],
+      turnsFrom: 4200,
       turnsEvery: 8000,
       turns: [
         [0, { ending: 'white noise.', picture: 's6-b' }],
         [2650, { ending: 'something boring.', picture: 's6-c' }],
-        [5300, { ending: 'your favorite podcast.', picture: 's6-a' }],
+        [5300, { ending: 'your favorite podcast.', picture: 's6-g' }],
       ],
     },
   },
@@ -305,7 +306,7 @@ const tour = {
   hasRoomForRows: true,
   isStacked: false,
 };
-const MEDIA_VERSION = '?v=665b9661';
+const MEDIA_VERSION = '?v=9a93b302';
 const pictureURL = (name) => `tour/screens/${name}.webp${MEDIA_VERSION}`;
 const interfaceURL = (name) => `tour/ui/${name}.webp${MEDIA_VERSION}`;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
