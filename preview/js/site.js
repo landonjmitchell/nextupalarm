@@ -171,7 +171,7 @@ const STOPS = [
     strip: 'tue-2230',
     facing: 5,
     tabBar: 'lav-sleep',
-    dwell: 11000,
+    dwell: 8350,
     heading: 'Drift off to<br><span class="turning tinted">{ending}</span>',
     line: [
       'Fall asleep to a podcast or sleep sounds. // Start a timer, or play to the end of the episode.',
@@ -182,20 +182,19 @@ const STOPS = [
       'Fall asleep to a podcast or sleep sounds. // Start a timer, or play / to the end of the episode.',
       'Fall asleep to a podcast / or sleep sounds. // Start a timer, or play / to the end of the episode.',
     ],
-    spoken: 'Drift off to a bedtime story, white noise, your favorite podcast, or something boring.',
+    spoken: 'Drift off to your favorite podcast, white noise, or something boring.',
     phone:
       'On the phone: the Sleep tab at 10:30 PM, under the moon over Mt. Hood. A sleep timer plays each choice in turn: a podcast to the end of its episode, a sound until the 7:15 AM alarm, or a 30-minute timer.',
     screen: {
       picture: 's6-a',
       recording: 's6',
-      ending: 'a bedtime story.',
+      ending: 'your favorite podcast.',
       turnsFrom: 3200,
-      turnsEvery: 10650,
+      turnsEvery: 8000,
       turns: [
         [0, { ending: 'white noise.', picture: 's6-b' }],
-        [2650, { ending: 'your favorite podcast.', picture: 's6-f' }],
-        [5300, { ending: 'something boring.', picture: 's6-c' }],
-        [7950, { ending: 'a bedtime story.', picture: 's6-a' }],
+        [2650, { ending: 'something boring.', picture: 's6-c' }],
+        [5300, { ending: 'your favorite podcast.', picture: 's6-a' }],
       ],
     },
   },
@@ -204,7 +203,7 @@ const STOPS = [
     minute: MIDNIGHT + 1 * 60 + 15,
     strip: 'l0115',
     facing: 6,
-    dwell: 13600,
+    dwell: 12100,
     heading: 'See the <span class="tinted">night sky</span><br>where you are.',
     line: [
       'The sun, moon, and stars move / as they do outside your window. // Turn on Constellations / to see their shapes.',
@@ -212,7 +211,7 @@ const STOPS = [
     ],
     spoken: 'See the night sky where you are.',
     phone:
-      'On the phone: Look Around at 1:15 AM, stars over Mt. Hood and the lake. Beside it, the constellation lines of Lyra and the Northern Cross, and now and then a shooting star, reflected in the lake.',
+      'On the phone: Look Around at 1:15 AM, stars over Mt. Hood and the lake. Beside it, the constellation lines of Lyra and the Northern Cross, and now and then a shooting star.',
     screen: {},
   },
   {
@@ -306,7 +305,7 @@ const tour = {
   hasRoomForRows: true,
   isStacked: false,
 };
-const MEDIA_VERSION = '?v=23480fa7';
+const MEDIA_VERSION = '?v=665b9661';
 const pictureURL = (name) => `tour/screens/${name}.webp${MEDIA_VERSION}`;
 const interfaceURL = (name) => `tour/ui/${name}.webp${MEDIA_VERSION}`;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -384,7 +383,6 @@ const stripElement = (name) => byId('camp-strips').querySelector(`[data-strip="$
 const allStrips = () => byId('camp-strips').querySelectorAll('[data-strip]');
 const campLayers = () => [...byId('camp-strips').children];
 const nightCamp = () => stripElement(STOPS[LOOK_AROUND].strip);
-const nightCampURL = () => (ready.has(STOPS[LOOK_AROUND].strip) ? stripURL(STOPS[LOOK_AROUND].strip) : '');
 function drawCamp() {
   const soft = tour.current === 0 ? '<i class="soft-camp"></i>' : '';
   byId('camp-strips').innerHTML = soft + STRIPS.map((name) => `<i data-strip="${name}"></i>`).join('');
@@ -1299,10 +1297,8 @@ function drawStar(star, { x, y, angle, length, thickness }) {
 const BUTTONS_FADE = 1500;
 const HEADING_FADES = 3500;
 const LINE_FADES = 5500;
-const SHADING_FADES = 7000;
-const PHONE_LEAVES = 8500;
+const PHONE_LEAVES = 7000;
 const FIRST_STAR = PHONE_LEAVES + 1300;
-const RIPPLES_START = 2000;
 const PHONE_RETURNS = FIRST_STAR + STAR_TIME + 700;
 const isHere = () => tour.arrivedAt === LOOK_AROUND;
 let buttonsTimer = 0;
@@ -1333,9 +1329,6 @@ function openLookAround() {
   showHushedWords();
   hushWords();
   openSky();
-  setTimeout(() => {
-    if (isHere()) startRipples();
-  }, RIPPLES_START / pace.speed);
 }
 function closeLookAround() {
   clearTimeout(buttonsTimer);
@@ -1360,8 +1353,10 @@ function openSky() {
   clearSky();
   if (reduceMotion || isResting()) return;
   skyTimers = [
-    after(SHADING_FADES, () => document.body.classList.add('hush-wash')),
-    after(PHONE_LEAVES, () => byId('phone').classList.add('is-gone')),
+    after(PHONE_LEAVES, () => {
+      document.body.classList.add('hush-wash');
+      byId('phone').classList.add('is-gone');
+    }),
     after(FIRST_STAR, () => crossSky(true)),
     after(PHONE_RETURNS, () => {
       byId('phone').classList.remove('is-gone');
@@ -1378,7 +1373,6 @@ function clearSky() {
 function endSky() {
   wordTimers.forEach(clearTimeout);
   clearSky();
-  stopRipples();
   document.body.classList.remove('hush-wash');
 }
 function stopSky() {
@@ -1386,9 +1380,7 @@ function stopSky() {
   showHushedWords();
 }
 function resumeSky() {
-  if (!isHere()) return;
-  openSky();
-  startRipples();
+  if (isHere()) openSky();
 }
 const SKYLINE = [
   1294, 1203, 1282, 1277, 1260, 1256, 1236, 1217, 1209, 1203, 1200, 1199, 1199, 1169, 1111, 1098, 1073, 1034, 978, 915,
@@ -1399,8 +1391,6 @@ const SKYLINE_STEP = 200;
 const CLEAR_OF_LAND = 70;
 const FIRST_PATH = { x: 5900, y: 560, angle: 156 };
 const COMPUTER_SCALE = 0.26;
-let crossing = null;
-const starNow = () => crossing;
 function skylineAt(x) {
   const place = clamp(x / SKYLINE_STEP, 0, SKYLINE.length - 1.001);
   const i = Math.floor(place);
@@ -1441,192 +1431,7 @@ function crossSky(isFirst) {
   const headX = strip.left - camp.left + path.x * scale;
   const headY = strip.top - camp.top + path.y * scale;
   drawStar(byId('shooting-star'), { x: headX, y: headY, angle: path.angle, length, thickness: size < 0.7 ? 1.5 : 2 });
-  crossing = {
-    startedAt: performance.now(),
-    headX,
-    headY: headY + 1,
-    ...starTravel(path.angle, length),
-    length,
-    angle: (path.angle * Math.PI) / 180,
-  };
   nextStarTimer = setTimeout(() => crossSky(false), 4500 + Math.random() * 5000);
-}
-const LAKE = {
-  x: 4280,
-  y: 1870,
-  halfWidth: 1580,
-  halfHeight: 352,
-  top: 1515,
-  shore: [
-    [3840, 1954],
-    [5360, 2050],
-    [8442, 1930],
-  ],
-};
-const WATERLINE = 1365;
-const FRAME_TIME = 33; 
-let rippling = false;
-let frame = 0;
-let reflection = null;
-let mask = null;
-let maskFor = '';
-function startRipples() {
-  if (reduceMotion || rippling || isResting()) return;
-  const url = nightCampURL();
-  if (!url) return;
-  if (!reflection) {
-    reflection = new Image();
-    reflection.src = url;
-  }
-  rippling = true;
-  byId('ripples').classList.add('is-on');
-  let last = 0;
-  const draw = (now) => {
-    if (!rippling) return;
-    frame = requestAnimationFrame(draw);
-    if (now - last < FRAME_TIME) return;
-    last = now;
-    if (reflection.complete && reflection.naturalWidth) drawRipples(now / 1000);
-  };
-  frame = requestAnimationFrame(draw);
-}
-function stopRipples() {
-  rippling = false;
-  cancelAnimationFrame(frame);
-  const canvas = byId('ripples');
-  canvas.classList.remove('is-on');
-  setTimeout(() => {
-    if (!rippling) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-  }, 300);
-}
-function forgetLake() {
-  maskFor = '';
-}
-function measureCanvas() {
-  const canvas = byId('ripples');
-  const box = canvas.getBoundingClientRect();
-  const density = Math.min(2, devicePixelRatio || 1);
-  const width = Math.round(box.width * density);
-  const height = Math.round(box.height * density);
-  if (canvas.width !== width || canvas.height !== height) {
-    canvas.width = width;
-    canvas.height = height;
-  }
-  const strip = nightCamp().getBoundingClientRect();
-  return {
-    context: canvas.getContext('2d'),
-    box,
-    density,
-    width,
-    height,
-    scale: (strip.width / CAMP_WIDTH) * density,
-    left: (strip.left - box.left) * density,
-    top: (strip.top - box.top) * density,
-  };
-}
-function drawRipples(time) {
-  const view = measureCanvas();
-  const { context, width, height, scale, left, top } = view;
-  const lakeLeft = left + (LAKE.x - LAKE.halfWidth) * scale;
-  const lakeTop = top + LAKE.top * scale;
-  const lakeWidth = 2 * LAKE.halfWidth * scale;
-  const lakeHeight = (LAKE.y + LAKE.halfHeight - LAKE.top) * scale;
-  const pictureScale = reflection.naturalWidth / CAMP_WIDTH;
-  context.clearRect(0, 0, width, height);
-  context.save();
-  context.beginPath();
-  context.rect(lakeLeft, lakeTop, lakeWidth, lakeHeight);
-  context.clip();
-  for (let row = 0; row < Math.ceil(lakeHeight); row++) {
-    const y = (lakeTop + row - top) / scale;
-    const nearness = clamp((y - LAKE.top) / (LAKE.y + LAKE.halfHeight - LAKE.top), 0, 1);
-    const strength = (2 + 9 * nearness * nearness) * (0.75 + 0.25 * Math.sin(time * 0.7 + y * 0.01));
-    const wavelength = 14 + 46 * nearness;
-    const sway =
-      strength *
-      (Math.sin((y / wavelength) * 6.283 - time * 1.6) * 0.7 +
-        Math.sin((y / (wavelength * 0.53)) * 6.283 + time * 1.1 + 1.3) * 0.3);
-    context.drawImage(
-      reflection,
-      (LAKE.x - LAKE.halfWidth - sway) * pictureScale,
-      y * pictureScale,
-      2 * LAKE.halfWidth * pictureScale,
-      Math.max(1, pictureScale / scale),
-      lakeLeft,
-      lakeTop + row,
-      lakeWidth,
-      1,
-    );
-  }
-  context.restore();
-  mirrorStar(view);
-  context.globalCompositeOperation = 'destination-in';
-  context.drawImage(lakeMask(view), 0, 0);
-  context.globalCompositeOperation = 'source-over';
-}
-function lakeMask({ width, height, scale, left, top }) {
-  const key = [width, height, Math.round(left), Math.round(top), scale.toFixed(4)].join();
-  if (key === maskFor) return mask;
-  maskFor = key;
-  mask = document.createElement('canvas');
-  mask.width = width;
-  mask.height = height;
-  const context = mask.getContext('2d');
-  const lineTo = (x, y) => context.lineTo(left + x * scale, top + y * scale);
-  context.filter = `blur(${Math.max(1, 6 * scale).toFixed(1)}px)`;
-  context.fillStyle = '#fff';
-  context.beginPath();
-  for (let i = 0; i <= 160; i++) {
-    const angle = Math.PI + (i / 160) * Math.PI;
-    lineTo(
-      LAKE.x + Math.cos(angle) * (LAKE.halfWidth - 30),
-      Math.max(LAKE.top + 10, LAKE.y + Math.sin(angle) * (LAKE.halfHeight - 12)),
-    );
-  }
-  for (let i = 0; i <= 120; i++) {
-    const x = LAKE.x + (LAKE.halfWidth - 30) * (1 - i / 60);
-    const [, shore] = LAKE.shore.find(([end]) => x < end);
-    const ellipse = LAKE.y + Math.sqrt(Math.max(0, 1 - ((x - LAKE.x) / LAKE.halfWidth) ** 2)) * LAKE.halfHeight;
-    lineTo(x, Math.min(shore, ellipse));
-  }
-  context.closePath();
-  context.fill();
-  return mask;
-}
-function mirrorStar({ context, box, density }) {
-  const star = starNow();
-  if (!star) return;
-  const share = (performance.now() - star.startedAt) / STAR_TIME;
-  if (share >= 1) return;
-  const strip = nightCamp().getBoundingClientRect();
-  const camp = byId('camp').getBoundingClientRect();
-  const waterline = strip.top - camp.top + WATERLINE * (strip.width / CAMP_WIDTH);
-  const eased = 1 - (1 - share) ** 2;
-  const light = eased < 0.25 ? eased / 0.25 : (1 - eased) / 0.75;
-  const headX = star.headX + star.across * eased;
-  const headY = star.headY + star.down * eased;
-  const sway = Math.sin(performance.now() / 90) * 1.2;
-  const mirrored = (x, y) => [
-    (camp.left - box.left + x + sway) * density,
-    (camp.top - box.top + 2 * waterline - y) * density,
-  ];
-  const head = mirrored(headX, headY);
-  const tail = mirrored(headX - star.length * Math.cos(star.angle), headY - star.length * Math.sin(star.angle));
-  const glow = context.createLinearGradient(...tail, ...head);
-  glow.addColorStop(0, 'rgba(255,255,255,0)');
-  glow.addColorStop(0.7, `rgba(220,230,250,${(0.3 * light).toFixed(3)})`);
-  glow.addColorStop(1, `rgba(240,245,255,${(0.65 * light).toFixed(3)})`);
-  context.save();
-  context.strokeStyle = glow;
-  context.lineWidth = 2 * density;
-  context.lineCap = 'round';
-  context.shadowColor = `rgba(220,232,255,${(0.4 * light).toFixed(3)})`;
-  context.shadowBlur = 5 * density;
-  context.beginPath();
-  context.moveTo(...tail);
-  context.lineTo(...head);
-  context.stroke();
-  context.restore();
 }
 const PHONE = { width: 260, height: 544.13, radius: 44 };
 const SCREEN = { inset: 9, width: 242, height: 526.13 };
@@ -2866,10 +2671,7 @@ function startEnding() {
   onPauseChange(schedule);
 }
 function listenForSizes() {
-  addEventListener('resize', () => {
-    forgetLake();
-    layOut();
-  });
+  addEventListener('resize', layOut);
   let frame = 0;
   const layOutSoon = () => {
     if (frame) return;
