@@ -2042,7 +2042,7 @@ body.hush-line #line-shade {
   fill: rgba(8, 11, 18, calc(0.4 + 0.15 * var(--first-stop, 1)));
 }
 .is-beside #wash .wash-fill {
-  fill: rgba(8, 11, 18, calc(0.55 + 0.16 * var(--first-stop, 1)));
+  fill: rgba(8, 11, 18, calc(0.45 + 0.2 * var(--first-stop, 1)));
 }
 #shooting-star {
   z-index: 2;
