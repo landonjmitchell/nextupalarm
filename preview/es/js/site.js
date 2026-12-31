@@ -31,11 +31,11 @@ const STOPS = [
     strip: 'tue-1120',
     facing: 1,
     tabBar: 'coral-pod',
-    dwell: 13200,
+    dwell: 11400,
     heading: 'Encuentra tu dosis diaria de<br><span class="turning tinted">{ending}</span>',
     line: ['Busca programas, episodios y temas, / o importa tus programas desde Apple Podcasts / y otras apps de podcasts.', 'Busca programas, episodios y temas, / o importa tus programas / desde Apple Podcasts / y otras apps de podcasts.'],
     stackedLine: ['Busca programas, episodios y temas, / o importa tus programas de Apple Podcasts / y otras apps de podcasts.', 'Busca programas, episodios y temas, / o importa tus programas / de Apple Podcasts y otras apps de podcasts.'],
-    spoken: 'Encuentra tu dosis diaria de inspiración, deportes, misterios, comedia o ciencia.',
+    spoken: 'Encuentra tu dosis diaria de inspiración, misterios, comedia o ciencia.',
     phone:
       'En el teléfono: Buscar, con búsquedas recientes de ciencia, cuentos, deportes, misterios, comedia, afirmaciones, clases de inglés e historias de fogata. Luego se busca “ciencia” y aparecen los resultados de podcasts de Apple.',
     screen: {
@@ -43,15 +43,14 @@ const STOPS = [
       ending: 'inspiración.',
       highlightLeads: true,
       turnsFrom: 2300,
-      turnsEvery: 14710,
+      turnsEvery: 12910,
       turns: [
-        [0, { ending: 'deportes.', highlight: searchRow(515) }],
-        [1800, { ending: 'misterios.', highlight: searchRow(592) }],
-        [3600, { ending: 'comedia.', highlight: searchRow(668) }],
-        [5400, { ending: 'ciencia.', highlight: searchRow(357) }],
-        [7900, { picture: 's2-results', highlight: null }],
-        [12400, { picture: 's2-search' }],
-        [12910, { ending: 'inspiración.', highlight: null }],
+        [0, { ending: 'misterios.', highlight: searchRow(592) }],
+        [1800, { ending: 'comedia.', highlight: searchRow(668) }],
+        [3600, { ending: 'ciencia.', highlight: searchRow(357) }],
+        [6100, { picture: 's2-results', highlight: null }],
+        [10600, { picture: 's2-search' }],
+        [11110, { ending: 'inspiración.', highlight: null }],
       ],
     },
   },
@@ -719,6 +718,7 @@ const SLIDE = 18;
 const LEAVE_TIME = 230; 
 let wordsFor = null;
 let changeTimer = 0;
+const showHushedWords = () => document.body.classList.remove('hush-heading', 'hush-line');
 function showWords(stop, fades) {
   const words = byId('stop-words');
   const put = () => {
@@ -731,6 +731,7 @@ function showWords(stop, fades) {
     placeShades();
     if (tour.layout) drawWords();
     words.classList.add('no-transition');
+    showHushedWords();
     words.style.setProperty('--slide', px(tour.direction * SLIDE));
     void words.offsetWidth; 
     words.classList.remove('no-transition');
@@ -1081,6 +1082,11 @@ const shareAt = (distance) => (distance < GONE ? 1 - (distance / GONE) ** 2 : 0)
 let ownScreen = null;
 let takeOverTimer = 0;
 let barTimer = 0;
+let buttonsLeft = 1;
+const buttonsShare = () => buttonsLeft;
+function leaveButtons(share) {
+  buttonsLeft = share;
+}
 function drawGlimpses() {
   const box = byId('glimpse');
   if (!box.children.length) box.innerHTML = GLIMPSES.map(() => '<img alt="">').join('');
@@ -1088,7 +1094,12 @@ function drawGlimpses() {
     const image = box.children[stop];
     const distance = Math.abs(tour.position - stop);
     if (url && distance < 1.3 && !image.src) image.src = url;
-    image.style.opacity = url && stop !== ownScreen ? shareAt(distance).toFixed(3) : 0;
+    let share = shareAt(distance);
+    if (stop === LOOK_AROUND) {
+      if (!share) buttonsLeft = 1; 
+      share *= buttonsLeft;
+    }
+    image.style.opacity = url && stop !== ownScreen ? share.toFixed(3) : 0;
   });
 }
 function drawTabBar() {
@@ -1261,7 +1272,6 @@ const PHONE_LEAVES = 8500;
 const FIRST_STAR = PHONE_LEAVES + 1300;
 const RIPPLES_START = 2000;
 const PHONE_RETURNS = FIRST_STAR + STAR_TIME + 700;
-const HUSHES = ['hush-heading', 'hush-line', 'hush-wash'];
 const isHere = () => tour.arrivedAt === LOOK_AROUND;
 let buttonsTimer = 0;
 let wordTimers = [];
@@ -1274,19 +1284,21 @@ function loadButtonsNear(stop) {
 }
 function openLookAround() {
   const buttons = byId('look-around');
+  const image = buttons.querySelector('img');
   const glimpse = byId('glimpse');
-  buttons.style.transition = 'none';
+  image.style.transition = buttonsShare() < 1 ? '' : 'none';
   glimpse.classList.remove('is-live');
   buttons.classList.remove('is-quiet');
   buttons.classList.add('is-on');
   handOver(LOOK_AROUND);
   void buttons.offsetWidth;
   requestAnimationFrame(() => {
-    buttons.style.transition = '';
+    image.style.transition = '';
     if (isHere()) glimpse.classList.add('is-live');
   });
   clearTimeout(buttonsTimer);
   buttonsTimer = setTimeout(() => buttons.classList.add('is-quiet'), BUTTONS_FADE / pace.speed);
+  showHushedWords();
   hushWords();
   openSky();
   setTimeout(() => {
@@ -1295,8 +1307,10 @@ function openLookAround() {
 }
 function closeLookAround() {
   clearTimeout(buttonsTimer);
-  stopSky();
-  byId('look-around').classList.remove('is-on', 'is-quiet');
+  endSky();
+  const buttons = byId('look-around');
+  leaveButtons(Number(getComputedStyle(buttons.querySelector('img')).opacity));
+  buttons.classList.remove('is-on');
 }
 const after = (delay, action) =>
   setTimeout(() => {
@@ -1319,7 +1333,8 @@ function openSky() {
     after(FIRST_STAR, () => crossSky(true)),
     after(PHONE_RETURNS, () => {
       byId('phone').classList.remove('is-gone');
-      document.body.classList.remove(...HUSHES);
+      document.body.classList.remove('hush-wash');
+      showHushedWords();
     }),
   ];
 }
@@ -1328,11 +1343,15 @@ function clearSky() {
   clearTimeout(nextStarTimer);
   byId('phone').classList.remove('is-gone');
 }
-function stopSky() {
+function endSky() {
   wordTimers.forEach(clearTimeout);
   clearSky();
   stopRipples();
-  document.body.classList.remove(...HUSHES);
+  document.body.classList.remove('hush-wash');
+}
+function stopSky() {
+  endSky();
+  showHushedWords();
 }
 function resumeSky() {
   if (!isHere()) return;
@@ -1446,7 +1465,7 @@ function stopRipples() {
   canvas.classList.remove('is-on');
   setTimeout(() => {
     if (!rippling) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-  }, 1500);
+  }, 300);
 }
 function forgetLake() {
   maskFor = '';
@@ -1513,7 +1532,7 @@ function drawRipples(time) {
   context.drawImage(lakeMask(view), 0, 0);
   context.globalCompositeOperation = 'source-over';
 }
-function lakeMask({ box, density, width, height, scale, left, top }) {
+function lakeMask({ width, height, scale, left, top }) {
   const key = [width, height, Math.round(left), Math.round(top), scale.toFixed(4)].join();
   if (key === maskFor) return mask;
   maskFor = key;
@@ -1540,24 +1559,6 @@ function lakeMask({ box, density, width, height, scale, left, top }) {
   }
   context.closePath();
   context.fill();
-  const phone = byId('phone-body').getBoundingClientRect();
-  const screen = byId('look-around').getBoundingClientRect();
-  if (phone.width && screen.width) {
-    const addRectangle = (rectangle, radius) =>
-      context.roundRect(
-        (rectangle.left - box.left) * density,
-        (rectangle.top - box.top) * density,
-        rectangle.width * density,
-        rectangle.height * density,
-        radius * density,
-      );
-    context.filter = 'none';
-    context.globalCompositeOperation = 'destination-out';
-    context.beginPath();
-    addRectangle(phone, 56);
-    addRectangle(screen, 44);
-    context.fill('evenodd');
-  }
   return mask;
 }
 function mirrorStar({ context, box, density }) {
